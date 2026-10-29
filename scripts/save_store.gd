@@ -3,6 +3,8 @@ extends RefCounted
 const District := preload("res://scripts/district.gd")
 const Reservoir := preload("res://scripts/reservoir.gd")
 const Station := preload("res://scripts/station.gd")
+const FORMAT_VERSION: int = 2
+const MAX_SAVE_BYTES: int = 262144
 
 var path: String
 var error: String = ""
@@ -24,13 +26,16 @@ func _read(file_path: String) -> Dictionary:
 	if not FileAccess.file_exists(file_path):
 		return {"status": "missing", "data": {}}
 	var file := FileAccess.open(file_path, FileAccess.READ)
-	if file == null or file.get_length() > 262144:
+	if file == null or file.get_length() > MAX_SAVE_BYTES:
 		return {"status": "corrupt", "data": {}}
 	var parser := JSON.new()
 	if parser.parse(file.get_as_text()) != OK:
 		return {"status": "corrupt", "data": {}}
 	var wrapper: Variant = parser.data
-	if not wrapper is Dictionary or wrapper.get("version") != 1 or not wrapper.get("payload") is String:
+	if not wrapper is Dictionary or not wrapper.get("payload") is String:
+		return {"status": "corrupt", "data": {}}
+	var version: Variant = wrapper.get("version")
+	if not (version is int or version is float) or version != 1 and version != FORMAT_VERSION:
 		return {"status": "corrupt", "data": {}}
 	var body: String = wrapper.payload
 	if wrapper.get("checksum") != body.sha256_text():
@@ -69,6 +74,11 @@ func valid_data(data: Variant) -> bool:
 		return false
 	if data.has("station") and not Station.valid_data(data.station):
 		return false
+	var upgraded: Variant = data.get("spatial_meter_upgraded", false)
+	if not upgraded is bool:
+		return false
+	if upgraded and (not data.player_has_spatial_meter or not data.get("reservoir", {}).get("service", {}).get("cache_taken", false)):
+		return false
 	if data.get("region", "district") == "reservoir":
 		if not data.has("reservoir") or not (data.old_record_found or data.get("district", {}).get("archive_found", false)):
 			return false
@@ -96,7 +106,7 @@ func valid_data(data: Variant) -> bool:
 			return false
 		ids.append(int(id))
 	var log_data: Variant = data.get("investigation")
-	if not log_data is Dictionary or not log_data.get("facts") is Dictionary or log_data.facts.size() > 64:
+	if not log_data is Dictionary or not log_data.get("facts") is Dictionary or log_data.facts.size() > 128:
 		return false
 	for key: Variant in log_data.facts:
 		if not key is String or not log_data.facts[key] is String or log_data.facts[key].length() > 2048:
@@ -137,7 +147,10 @@ func write_progress(data: Dictionary) -> bool:
 		error = "无法创建存档目录：" + error_string(result)
 		return false
 	var body := JSON.stringify(data)
-	var encoded := JSON.stringify({"version": 1, "payload": body, "checksum": body.sha256_text()})
+	var encoded := JSON.stringify({"version": FORMAT_VERSION, "payload": body, "checksum": body.sha256_text()})
+	if encoded.to_utf8_buffer().size() > MAX_SAVE_BYTES:
+		error = "存档内容超过大小限制，已保留原文件。"
+		return false
 	if not _write_file(path + ".tmp", encoded):
 		return false
 	if _read(path + ".tmp").status != "valid":

@@ -2,6 +2,7 @@ extends Node2D
 
 const Art := preload("res://scripts/art.gd")
 const ResidentBody := preload("res://scripts/resident_body.gd")
+const ServiceCage := preload("res://scripts/service_cage.gd")
 
 signal changed(message: String)
 signal observed(id: String, text: String)
@@ -12,7 +13,7 @@ const GATE := Rect2(1220, 850, 40, 140)
 const OBSTACLES: Array[Rect2] = [Rect2(920, 300, 700, 550), Rect2(920, 990, 700, 410), Rect2(1940, 350, 280, 220)]
 const POINTS := {"reservoir_return": Vector2(450, 1200), "reservoir_west": Vector2(840, 960), "reservoir_east": Vector2(1750, 1000), "reservoir_latch": Vector2(1700, 830), "reservoir_muffle": Vector2(1840, 1150), "reservoir_archive": Vector2(2100, 620), "reservoir_sign": Vector2(650, 900), "keeper": Vector2(2010, 1150)}
 const NAMES := {"reservoir_return": "返回调查据点", "reservoir_west": "敲响西岸钟", "reservoir_east": "敲响东岸钟", "reservoir_latch": "锁定 / 释放机械闸钩", "reservoir_muffle": "开合消音闸", "reservoir_archive": "查看泵房原始记录", "reservoir_sign": "查看长堤指示", "keeper": "与周弥交谈"}
-const DEFAULTS := {"bridge_latched": false, "silenced": false, "archive_found": false, "met_keeper": false}
+const DEFAULTS := {"bridge_latched": false, "silenced": false, "archive_found": false, "met_keeper": false, "service": ServiceCage.DEFAULTS}
 
 @onready var player: CharacterBody2D = get_parent().get_node("Player")
 var bridge_latched: bool = false
@@ -29,6 +30,7 @@ var gate_shape: CollisionShape2D
 var font: Font
 var cue := AudioStreamPlayer.new()
 var resident_body := ResidentBody.new()
+var service := ServiceCage.new()
 
 func _ready() -> void:
 	position = ORIGIN
@@ -36,15 +38,25 @@ func _ready() -> void:
 	for rect in OBSTACLES + [Rect2(-40, -40, 2680, 40), Rect2(-40, 1800, 2680, 40), Rect2(-40, 0, 40, 1800), Rect2(2600, 0, 40, 1800)]:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
+	add_child(service)
+	service.changed.connect(changed.emit)
+	service.observed.connect(observed.emit)
+	service.latch_changed.connect(_sync_keeper)
 	resident_body.display_name = "周弥"
 	resident_body.portrait_index = 1
 	add_child(resident_body)
-	resident_body.position = POINTS.keeper
+	_sync_keeper()
 	cue.bus = &"SFX"
 	cue.volume_db = -7.0
 	cue.stream = _bell_sound()
 	add_child(cue)
 	process_physics_priority = 2
+
+func keeper_position() -> Vector2:
+	return Vector2(2340, 1120) if service.latched else POINTS.keeper
+
+func _sync_keeper() -> void:
+	resident_body.position = keeper_position()
 
 func _add_collision(rect: Rect2) -> CollisionShape2D:
 	var body := StaticBody2D.new()
@@ -65,13 +77,17 @@ func _physics_process(delta: float) -> void:
 	for index in range(pulses.size() - 1, -1, -1):
 		pulses[index].remaining -= delta
 		if pulses[index].remaining <= 0.0:
-			last_receiver = pulses[index].receiver
-			echo_remaining = 6.0
+			var receiver: String = pulses[index].receiver
+			if receiver == "service":
+				service.receive_echo()
+			else:
+				last_receiver = receiver
+				echo_remaining = 6.0
+				observed.emit("echo_" + last_receiver, "实际敲响%s岸钟后，%s岸的收音台延迟响应，桥闸开启。" % ["西" if last_receiver == "east" else "东", "东" if last_receiver == "east" else "西"])
 			pulses.remove_at(index)
-			cue.pitch_scale = 0.8 if last_receiver == "east" else 1.0
+			cue.pitch_scale = 0.8 if receiver == "east" else 1.0
 			cue.volume_db = -7.0
 			cue.play()
-			observed.emit("echo_" + last_receiver, "实际敲响%s岸钟后，%s岸的收音台延迟响应，桥闸开启。" % ["西" if last_receiver == "east" else "东", "东" if last_receiver == "east" else "西"])
 	var desired: bool = bridge_latched or echo_remaining > 0.0
 	safety_hold = gate_open and not desired and GATE.grow(16).has_point(to_local(player.global_position))
 	if gate_open != (desired or safety_hold):
@@ -80,6 +96,9 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func nearby_activity(point: Vector2) -> String:
+	var service_activity: String = service.nearby_activity(point)
+	if not service_activity.is_empty():
+		return service_activity
 	var local := point - ORIGIN
 	for id: String in POINTS:
 		if id == "keeper":
@@ -91,6 +110,9 @@ func nearby_activity(point: Vector2) -> String:
 	return ""
 
 func interact(id: String) -> void:
+	if service.NAMES.has(id):
+		service.interact(id)
+		return
 	match id:
 		"reservoir_west", "reservoir_east":
 			if ring_cooldown > 0.0:
@@ -105,8 +127,9 @@ func interact(id: String) -> void:
 				return
 			if pulses.size() >= 4:
 				return
-			pulses.append({"receiver": "east" if id == "reservoir_west" else "west", "remaining": 1.2})
-			changed.emit("钟声离开了钟口。留意对岸收音台的波纹与桥闸指示。")
+			var target: String = "service" if service.receiver_target == "service" else ("east" if id == "reservoir_west" else "west")
+			pulses.append({"receiver": target, "source": id, "remaining": 1.2})
+			changed.emit("钟声离开了钟口。" + ("当前接线通往检修笼，留意笼旁收音台。" if target == "service" else "留意对岸收音台的波纹与桥闸指示。"))
 		"reservoir_latch":
 			bridge_latched = not bridge_latched
 			observed.emit("bridge_latch_" + str(bridge_latched), "已" + ("用机械闸钩固定桥闸，无需维持回声即可通行。" if bridge_latched else "释放机械闸钩，桥闸重新依赖回声窗口。"))
@@ -128,13 +151,16 @@ func meet() -> void:
 	observed.emit("keeper_met", "水库看守周弥希望检修时不再等待回声窗口，也希望不再反复敲钟。东岸的机械闸钩和消音闸分别控制通行与新回声。")
 
 func keeper_text() -> String:
+	if service.latched:
+		return "周弥：撑杆挂上了，我能自己进去检查。分线器能把同一阵回声送给桥，也能送给检修笼。\n" + ("接收头已经取走了，拿回据点给测距器加装吧。" if service.cache_taken else "笼里还有备用接收头，可以拿去给测距器用；没有仪器也能先收着。") + "\n" + ("桥也固定了，消音后仍能自由检修。" if bridge_latched else "桥还按原来的响应开关，北岸也能绕。")
+	var service_note := "\n东南检修笼还关着，可试分线器改接线。里面有备用接收头，内侧撑杆能让检修人员自由出入。"
 	if bridge_latched and silenced:
-		return "周弥：桥固定了，也终于安静了。我可以自己沿桥检查管线。沈砚当时怕人把方便当作没有代价，他把每一种处理都写进了记录。\n机械通路已打开，新的远端回声已停止；两处装置仍可恢复。"
+		return "周弥：桥固定了，也终于安静了。我可以自己沿桥检查管线。沈砚当时怕人把方便当作没有代价，他把每一种处理都写进了记录。\n机械通路已打开，新的远端回声已停止；两处装置仍可恢复。" + service_note
 	if bridge_latched:
-		return "周弥：闸钩固定后，走桥不用等钟了。你还想保留回声做实验的话，也行；做完再决定要不要合上东岸的消音闸。"
+		return "周弥：闸钩固定后，走桥不用等钟了。你还想保留回声做实验的话，也行；做完再决定要不要合上东岸的消音闸。" + service_note
 	if silenced:
-		return "周弥：现在安静了，不过桥还没固定。得走北岸长堤检修，或重新打开消音闸再试。还好这条路一直在。"
-	return "周弥：钟声从对岸回来，桥只肯开一会儿。我沿北岸走了好多年，比较慢，倒不用等。\n东岸的闸钩能固定桥。桥通了之后，也许就不用反复敲钟了。沈砚留下的纸在泵房门口。"
+		return "周弥：现在安静了，不过桥还没固定。得走北岸长堤检修，或重新打开消音闸再试。还好这条路一直在。" + service_note
+	return "周弥：钟声从对岸回来，桥只肯开一会儿。我沿北岸走了好多年，比较慢，倒不用等。\n东岸的闸钩能固定桥，沈砚的纸在泵房门口。东南检修笼还关着，分线器可以改接线；我想进去检查，里面有备用接收头可给测距器用。"
 
 func clear_transient() -> void:
 	pulses.clear()
@@ -144,26 +170,28 @@ func clear_transient() -> void:
 	safety_hold = false
 	gate_open = bridge_latched
 	gate_shape.set_deferred("disabled", gate_open)
+	service.clear_transient()
 	cue.stop()
 	queue_redraw()
 
 func to_data() -> Dictionary:
-	return {"bridge_latched": bridge_latched, "silenced": silenced, "archive_found": archive_found, "met_keeper": met_keeper}
+	return {"bridge_latched": bridge_latched, "silenced": silenced, "archive_found": archive_found, "met_keeper": met_keeper, "service": service.to_data()}
 
 func from_data(data: Dictionary) -> void:
 	bridge_latched = data.bridge_latched
 	silenced = data.silenced
 	archive_found = data.archive_found
 	met_keeper = data.met_keeper
+	service.from_data(data.get("service", ServiceCage.DEFAULTS))
 	clear_transient()
 
 static func valid_data(data: Variant) -> bool:
 	if not data is Dictionary:
 		return false
-	for key: String in DEFAULTS:
+	for key: String in ["bridge_latched", "silenced", "archive_found", "met_keeper"]:
 		if not data.get(key) is bool:
 			return false
-	return true
+	return not data.has("service") or ServiceCage.valid_data(data.service)
 
 func walkable_position(point: Vector2) -> bool:
 	var local := point - ORIGIN
@@ -172,12 +200,18 @@ func walkable_position(point: Vector2) -> bool:
 	for rect in OBSTACLES:
 		if rect.grow(14).has_point(local):
 			return false
+	if not service.walkable_position(local):
+		return false
 	return gate_open or not GATE.grow(14).has_point(local)
 
-func measurement(target: Vector2) -> String:
+func measurement(target: Vector2, reach: float = 95.0) -> String:
 	var local := target - ORIGIN
-	if player.position.distance_to(target) > 95.0:
+	if player.position.distance_to(target) > reach:
 		return ""
+	if local.distance_to(service.RECEIVER) < 75.0:
+		return "检修笼撑杆固定" if service.latched else "检修笼响应 %.1f 秒" % service.remaining
+	if local.distance_to(service.POINTS.reservoir_service_route) < 70.0:
+		return "分线接收端：" + ("桥闸" if service.receiver_target == "bridge" else "检修笼")
 	if local.distance_to(Vector2(1240, 920)) < 120.0:
 		return "桥闸固定" if bridge_latched else ("接收脉冲，剩余 %.1f 秒" % echo_remaining if echo_remaining > 0.0 else "无接收脉冲，桥闸待机")
 	for point: Vector2 in [Vector2(1050, 920), Vector2(1460, 920), POINTS.reservoir_west, POINTS.reservoir_east]:
@@ -229,8 +263,8 @@ func _draw() -> void:
 		if receiving:
 			draw_arc(point, 30.0 + fmod(echo_remaining, 1.0) * 35.0, 0, TAU, 40, Color("81bbb5"), 3, true)
 	for pulse: Dictionary in pulses:
-		var from: Vector2 = POINTS.reservoir_west if pulse.receiver == "east" else POINTS.reservoir_east
-		var to := Vector2(1460, 920) if pulse.receiver == "east" else Vector2(1050, 920)
+		var from: Vector2 = POINTS[pulse.source]
+		var to: Vector2 = service.RECEIVER if pulse.receiver == "service" else (Vector2(1460, 920) if pulse.receiver == "east" else Vector2(1050, 920))
 		draw_circle(from.lerp(to, 1.0 - pulse.remaining / 1.2), 8, Color("c1d9c1"))
 	for id: String in POINTS:
 		var point: Vector2 = POINTS[id]

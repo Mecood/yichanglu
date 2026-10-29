@@ -22,7 +22,7 @@ func landmarks() -> Dictionary:
 			places["旧建筑"] = Vector2(2050, 1480)
 		return places
 	if game.region == "reservoir":
-		return {"返程码头": Vector2(450, 1100), "西岸钟": Vector2(840, 960), "东岸平台": Vector2(1790, 1000), "泵房": Vector2(2100, 490), "北岸长堤": Vector2(1280, 210)}
+		return {"返程码头": Vector2(450, 1100), "西岸钟": Vector2(840, 960), "东岸平台": Vector2(1790, 1000), "泵房": Vector2(2100, 490), "北岸长堤": Vector2(1280, 210), "检修笼": Vector2(2290, 880), "分线器": Vector2(1880, 1360)}
 	return {"出发台": Vector2(550, 1100), "校准源": Vector2(900, 1000), "记录终端": Vector2(1800, 1000), "沈砚": Vector2(1680, 720), "北侧栈道": Vector2(1020, 250)}
 
 func _point(local: Vector2) -> Vector2:
@@ -56,6 +56,7 @@ func _draw() -> void:
 		_path([Vector2(650, 1100), Vector2(760, 210), Vector2(1790, 210), Vector2(1800, 1000)], Color("998a68"), 5)
 		_path([Vector2(900, 920), Vector2(1640, 920)], Color("998a68"), 5)
 		draw_rect(_rect(Rect2(1940, 350, 280, 220)), Color("687e6d"))
+		draw_rect(_rect(Rect2(2120, 820, 340, 240)), Color("687e6d"), false, 2)
 	else:
 		draw_rect(_rect(Rect2(460, 330, 1790, 1150)), Color("a5af98"))
 		_path([Vector2(550, 1100), Vector2(620, 250), Vector2(1400, 250), Vector2(1450, 1000)], Color("998a68"), 5)

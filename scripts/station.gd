@@ -152,6 +152,20 @@ func walkable_position(point: Vector2) -> bool:
 			return false
 	return gate_open or not GATE.grow(14).has_point(local)
 
+func measurement(target: Vector2, reach: float = 95.0) -> Dictionary:
+	if player.position.distance_to(target) > reach:
+		return {}
+	var local := target - ORIGIN
+	if local.distance_to(Vector2(1100, 800)) < 75.0:
+		return {"id": "upper", "reading": "上台响应 %.1f 秒" % response_on}
+	if local.distance_to(Vector2(1100, 1200)) < 75.0:
+		return {"id": "lower", "reading": "下台响应 %.1f 秒" % response_off}
+	if local.distance_to(GATE.get_center()) < 90.0:
+		return {"id": "gate", "reading": "屏障闸" + ("打开" if gate_open else "关闭")}
+	if local.distance_to(POINTS.station_source) < 70.0:
+		return {"id": "source", "reading": "新脉冲已停止" if disposition == "sealed" else "待发条件：手电" + ("开启" if player.flashlight_on else "关闭")}
+	return {}
+
 func _draw() -> void:
 	Art.ground(self, Color("3d4c44"), 891)
 	Art.surface(self, Rect2(460, 330, 1790, 1150), Color("636e63"), 341)

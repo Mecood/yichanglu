@@ -155,6 +155,15 @@ func walkable_position(point: Vector2) -> bool:
 			return false
 	return gate_open or not GATE.grow(14).has_point(point)
 
+func measurement(target: Vector2, reach: float = 95.0) -> Dictionary:
+	if player.position.distance_to(target) > reach:
+		return {}
+	if target.distance_to(POINTS.factory_A) <= 55.0:
+		return {"id": "A", "reading": "A 台负载：" + ("有" if source_loaded else "无") + "；车间灯" + ("亮" if lamp_on else "灭")}
+	if target.distance_to(POINTS.factory_B) <= 55.0:
+		return {"id": "B", "reading": "B 台响应：" + ("有" if receiver_loaded else "无") + "；闸门" + ("打开" if gate_open else "关闭")}
+	return {}
+
 func _draw() -> void:
 	Art.surface(self, Rect2(140, 100, 900, 520), Color("384844"), 331)
 	Art.surface(self, Rect2(164, 124, 532, 472), Color("545f53"), 332)

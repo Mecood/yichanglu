@@ -1,0 +1,218 @@
+extends "res://tests/reservoir.gd"
+
+func _run() -> void:
+	create_timer(300.0).timeout.connect(func() -> void:
+		push_error("检修笼流程测试超时")
+		quit(1)
+	)
+	game = load("res://scenes/main.tscn").instantiate()
+	game.save_path = fixture_path
+	game.force_new_game = true
+	root.add_child(game)
+	current_scene = game
+	player = game.get_node("World/Player")
+	await _frames(4)
+	await _departure()
+	await _service_journey()
+	await _upgrade_journey()
+	await _service_boundaries()
+	game.road.cue.stop()
+	game.reservoir.cue.stop()
+	game.queue_free()
+	await process_frame
+	OS.delay_msec(100)
+	print("Service event: %d checks, %d failures; fixture: %s" % [checks, failures, fixture_path])
+	quit(1 if failures > 0 else 0)
+
+func _service_journey() -> void:
+	for point in [Vector2(3840, 1100), Vector2(3840, 210), Vector2(4800, 210), Vector2(4800, 960), Vector2(5050, 940)]:
+		_check(await _walk_to(point), "经开放长堤走到检修笼 %s" % point)
+	Input.action_press("move_right")
+	await _frames(60)
+	Input.action_release("move_right")
+	_check(player.position.x < 5110 and player.position.x > 5090 and not game.reservoir.service.gate_open, "检修笼门实体阻挡，靠近不会自动开启")
+	_key(KEY_E)
+	await _frames(3)
+	_check(not game.reservoir.service.cache_taken, "笼外不能隔墙取走接收头")
+	await _interact_at(Vector2(4880, 1360))
+	_check(game.reservoir.service.receiver_target == "service", "实际操作分线器，目标改为检修笼")
+	await _interact_at(Vector2(4750, 1000))
+	await _frames(30)
+	_check(game.reservoir.pulses.size() == 1 and not game.reservoir.service.gate_open, "改线后的钟声仍有传播延迟")
+	await _frames(50)
+	_check(game.reservoir.service.gate_open and not game.reservoir.gate_open, "笼门接收回声，桥闸没有被同时打开")
+	_check(await _walk_to(Vector2(4750, 940)), "对准笼门开放的高度")
+	_check(await _walk_to(Vector2(5300, 940)), "实际在六秒窗口中进入检修笼")
+	await _interact_at(Vector2(5300, 900))
+	_check(game.reservoir.service.cache_taken and not game.player_has_spatial_meter and not game.spatial_meter_upgraded, "没制作测距器也能先取回零件")
+	_key(KEY_E)
+	await _frames(3)
+	_check("不会重复" in game.hint.text, "接收头只能取一次")
+	await _frames(420)
+	_check(not game.reservoir.service.gate_open, "回声到期后笼门关闭，玩家留在内部")
+	await _capture("service-cage-closed-preview")
+	await _interact_at(Vector2(5380, 1000))
+	_check(game.reservoir.service.latched and game.reservoir.service.gate_open, "内侧撑杆可重新开门，无需外侧钟声")
+	_check(game.reservoir.resident_body.global_position == Vector2(5340, 1120), "撑杆改变周弥的实际位置和碰撞")
+	for point in [Vector2(5200, 940), Vector2(5050, 940), Vector2(5050, 1120), Vector2(5300, 1120)]:
+		_check(await _walk_to(point), "从检修笼退出并绕到人物旁 %s" % point)
+	await _interact_at(Vector2(5340, 1120))
+	_check(game.reservoir.met_keeper and "撑杆" in game.reservoir.keeper_text(), "可以先完成现场事件，再认识人物")
+	await _capture("service-keeper-preview")
+	_key(KEY_ESCAPE)
+	_check(game._save_progress(), "检修支线可保存")
+	await _resume_fixture()
+	_check(game.reservoir.service.latched and game.reservoir.service.cache_taken and game.reservoir.service.receiver_target == "service", "重启保留撑杆、接收头和接线")
+	_check(game.reservoir.resident_body.global_position == Vector2(5340, 1120), "重启人物身体仍位于新岗位")
+	await _interact_at(Vector2(4880, 1360))
+	await _interact_at(Vector2(4750, 1000))
+	await _frames(80)
+	_check(game.reservoir.gate_open and game.reservoir.service.gate_open, "恢复桥闸接线后，已撑起的笼门独立保持开启")
+	_check(await _walk_to(Vector2(4750, 960)), "返回桥面高度")
+	_check(await _walk_to(Vector2(3840, 960)), "用原来的回声规则走过桥")
+	await _interact_at(Vector2(3450, 1200))
+	_check(game.region == "district", "完成支线后正常返回据点")
+
+func _upgrade_journey() -> void:
+	await _interact_at(Vector2(370, 1000))
+	_check(_activity_button("加装").disabled, "只有接收头、没有仪器时不能安装")
+	_key(KEY_ESCAPE)
+	await _interact_at(Vector2(1260, 1020))
+	await _interact_at(Vector2(370, 1000))
+	_click_button(_activity_button("组装"))
+	await _frames(3)
+	_check(game.player_has_spatial_meter and not _activity_button("加装").disabled, "制作仪器后可使用先前收集的接收头")
+	_key(KEY_ESCAPE)
+	await _walk_to_meter_position()
+	_key(KEY_2)
+	_mouse(MOUSE_BUTTON_LEFT, Vector2(2120, 510))
+	await _frames(3)
+	_check("走近" in game.hint.text and not game.investigation.facts.has("measurement_natural_true"), "原仪器无法在两百像素外读取接缝")
+	for point in [Vector2(1060, 710), Vector2(1060, 1000)]:
+		_check(await _walk_to(point), "沿普通道路回到据点 %s" % point)
+	await _interact_at(Vector2(370, 1000))
+	_click_button(_activity_button("加装"))
+	await _frames(3)
+	_check(game.spatial_meter_upgraded and _activity_button("加装").disabled, "实际按钮加装一次后禁用")
+	await _capture("service-workbench-preview")
+	_key(KEY_ESCAPE)
+	await _walk_to_meter_position()
+	_mouse(MOUSE_BUTTON_LEFT, Vector2(2120, 510))
+	await _frames(3)
+	_check("双回波" in game.hint.text, "加装后相同位置能读取开灯响应")
+	_key(KEY_F)
+	_mouse(MOUSE_BUTTON_LEFT, Vector2(2120, 510))
+	await _frames(3)
+	_check("单回波" in game.hint.text and "隐藏旧建筑" not in game.hint.text and game.investigation.total_passages == 0, "远距读数保留实际灯光条件，未亲历出口仍不泄露目的地")
+	_check(game._save_progress(), "远距工具状态可保存")
+	await _resume_fixture()
+	_check(game.spatial_meter_upgraded and game.reservoir.service.cache_taken, "升级与支线取得物品重启后仍在")
+
+func _walk_to_meter_position() -> void:
+	for point in [Vector2(1060, 1000), Vector2(1060, 620), Vector2(2120, 710)]:
+		_check(await _walk_to(point), "沿安全路线抵达接缝南侧 %s" % point)
+
+func _service_boundaries() -> void:
+	var store := preload("res://scripts/save_store.gd").new(fixture_path)
+	var saved: Dictionary = game._snapshot()
+	_check(JSON.parse_string(FileAccess.get_file_as_string(fixture_path)).version == 2, "新增字段使用第二版封装，防止旧客户端静默丢弃状态")
+	for field in ["meter", "cache", "route", "latch"]:
+		var invalid := saved.duplicate(true)
+		match field:
+			"meter":
+				invalid.player_has_spatial_meter = false
+				invalid.selected_tool = "marker"
+			"cache": invalid.reservoir.service.cache_taken = false
+			"route": invalid.reservoir.service.receiver_target = "unknown"
+			"latch": invalid.reservoir.service.latched = 1
+		_check(not store.valid_data(invalid), "拒绝不一致的升级或事件状态：" + field)
+	var legacy := saved.duplicate(true)
+	legacy.erase("spatial_meter_upgraded")
+	legacy.reservoir.erase("service")
+	var body := JSON.stringify(legacy)
+	var legacy_store := preload("res://scripts/save_store.gd").new(fixture_path + ".legacy.json")
+	_check(legacy_store._write_file(legacy_store.path, JSON.stringify({"version": 1, "payload": body, "checksum": body.sha256_text()})), "构造旧版真实 JSON 存档")
+	var loaded: Dictionary = legacy_store.load_progress()
+	_check(loaded.status == "valid", "旧版数字封装与缺失新增字段仍可读取")
+	game._apply_state(loaded.data)
+	_check(not game.spatial_meter_upgraded and not game.reservoir.service.cache_taken and not game.reservoir.service.latched and game.reservoir.service.receiver_target == "bridge", "旧档保留仪器但不凭空赠送升级或改变桥闸规则")
+	game._apply_state(saved)
+	# 以下直接布置边界，独立于上面的真实步行与按钮流程。
+	_place(Vector2(680, 400))
+	game._measure(Vector2(520, 400))
+	game._measure(Vector2(850, 400))
+	_check(game.investigation.facts.has("site_measurement_district_A") and game.investigation.facts.has("site_measurement_district_B"), "远距 A、B 读数分别保留，不相互覆盖")
+	game.reservoir.archive_found = true
+	game._travel_region("station")
+	_place(Vector2(7040, 1000))
+	game.station.response_on = 3.0
+	game.station.response_off = 5.0
+	game._measure(Vector2(7100, 800))
+	game._measure(Vector2(7100, 1200))
+	_check("3.0" in game.investigation.facts.get("site_measurement_station_upper", "") and "5.0" in game.investigation.facts.get("site_measurement_station_lower", ""), "远距工具可同时读取两台真实响应，记录分别保留")
+	game._travel_region("reservoir")
+	_place(Vector2(4750, 1000))
+	var water: Node2D = game.reservoir
+	water.service.latched = false
+	water.service.receiver_target = "service"
+	water.clear_transient()
+	water.interact("reservoir_east")
+	water.service.interact("reservoir_service_route")
+	await _frames(80)
+	_check(water.service.gate_open and not water.gate_open, "发送后改接桥闸，已发出的回声仍去检修笼")
+	water.clear_transient()
+	water.interact("reservoir_east")
+	water.service.interact("reservoir_service_route")
+	await _frames(80)
+	_check(water.gate_open and water.last_receiver == "west" and not water.service.gate_open, "发送后改接检修笼，原桥闸回声不被追回")
+	water.clear_transient()
+	water.silenced = true
+	water.interact("reservoir_east")
+	await _frames(80)
+	_check(water.pulses.is_empty() and not water.service.gate_open, "消音对改线后的新信号同样有效")
+	game.station.records_read = true
+	game.station.met_shen = true
+	game.station.disposition = "research"
+	_key(KEY_3)
+	_mouse(MOUSE_BUTTON_LEFT, Vector2(4750, 1000))
+	await _frames(80)
+	_check(water.pulses.is_empty() and not water.service.gate_open, "便携发射器同样遵守消音，不能跳过现场条件")
+	water.silenced = false
+	_mouse(MOUSE_BUTTON_LEFT, Vector2(4750, 1000))
+	await _frames(80)
+	_check(water.service.gate_open and not water.gate_open, "便携发射器使用当前分线目标，打开检修笼")
+	_place(Vector2(5129, 940))
+	await _frames(420)
+	_check(water.service.gate_open and water.service.remaining == 0.0, "门洞有人时只延迟已开门的关闭，不夹住玩家")
+	_check(game._save_progress(), "临时笼门门洞内保存")
+	await _resume_fixture()
+	water = game.reservoir
+	_check(player.position == Vector2(3450, 1100) and not water.service.gate_open and water.service.cache_taken, "读档不虚构回声，闭门内回退码头但保留物品")
+	water.service.interact("reservoir_service_latch")
+	await _frames(3)
+	water.service.interact("reservoir_service_latch")
+	await _frames(3)
+	_check(not water.service.latched and water.resident_body.global_position == Vector2(5010, 1150), "撑杆可撤销，人物回到原岗位")
+	game._apply_state(saved)
+	_check(game._save_progress(), "边界测试恢复原来的有效进度")
+	root.size = Vector2i(960, 600)
+	game._set_preference(true, "large_text")
+	await _frames(6)
+	_key(KEY_ESCAPE)
+	_key(KEY_ESCAPE)
+	game._open_activity("workbench")
+	await _frames(4)
+	_check(root.get_visible_rect().encloses(_activity_button("返回现场").get_global_rect()) and root.get_visible_rect().encloses(_activity_button("加装").get_global_rect()), "最低窗口及大字号中加装与返回按钮仍可用")
+	await _capture("service-workbench-small-preview")
+	_key(KEY_ESCAPE)
+	game._set_preference(false, "large_text")
+	await _frames(6)
+	_key(KEY_ESCAPE)
+	_key(KEY_ESCAPE)
+	var before := FileAccess.get_file_as_string(fixture_path)
+	var oversized := saved.duplicate(true)
+	oversized.investigation.facts.clear()
+	for index in 128:
+		oversized.investigation.facts["large_%d" % index] = "x".repeat(2048)
+	_check(store.valid_data(oversized) and not store.write_progress(oversized) and "大小限制" in store.error, "格式有效但超出字节上限的记录在落盘前拒绝")
+	_check(FileAccess.get_file_as_string(fixture_path) == before and store.load_progress().status == "valid", "大小拒绝保留原存档，继续入口仍有效")
