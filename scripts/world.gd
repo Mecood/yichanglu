@@ -5,10 +5,10 @@ const BUILDINGS: Array[Rect2] = [Rect2(290, 735, 330, 205), Rect2(1790, 320, 180
 const ROCKS: Array[Rect2] = [Rect2(790, 790, 130, 110), Rect2(1330, 330, 180, 110), Rect2(1380, 1280, 140, 130)]
 const ROAD := [Vector2(480, 1050), Vector2(1060, 1050), Vector2(1060, 620), Vector2(2120, 620)]
 const SIGNS := [Vector2(650, 1010), Vector2(1970, 570), Vector2(2050, 1590)]
-const SIGN_TEXT := ["调查据点｜沿山路向东到道路监测点；向西北可调查停工车间，也可找林岚了解情况。", "旧试验纸｜仪器没动，灯灭以后，前方却出现了水塔。", "前任记录｜另一地区也发现了同样的接缝。调查员最后写道：别只相信地图。"]
+const SIGN_TEXT := ["调查据点｜沿山路向东到道路监测点；向西北可调查停工车间，也可找林岚了解情况。", "旧试验纸｜仪器没动，灯灭以后，前方却出现了水塔。", "前任记录｜另一地区——回声水库，也发现了类似的接缝。调查员最后写道：别只相信地图。记录中夹着从据点前往水库的路线。"]
 
-const ACTIVITIES := {"parts": Vector2(1260, 985), "workbench": Vector2(370, 1000), "control": Vector2(2260, 590)}
-const ACTIVITY_NAMES := {"parts": "设备棚零件箱", "workbench": "据点工作台", "control": "入口控制箱"}
+const ACTIVITIES := {"parts": Vector2(1260, 985), "workbench": Vector2(370, 1000), "control": Vector2(2260, 590), "expedition": Vector2(460, 1200)}
+const ACTIVITY_NAMES := {"parts": "设备棚零件箱", "workbench": "据点工作台", "control": "入口控制箱", "expedition": "据点出发牌"}
 const WALLS: Array[Rect2] = [Rect2(1750, 1190, 650, 24), Rect2(1750, 1660, 650, 24), Rect2(1750, 1190, 24, 494), Rect2(2376, 1190, 24, 494)]
 
 var parts_taken: bool = false
@@ -85,6 +85,7 @@ func _draw() -> void:
 			draw_rect(Rect2(point - Vector2(10, 7), Vector2(20, 14)), Color("ced3b3"))
 	_label(Vector2(1180, 795), "04  设备棚", Color("dfd6b2"))
 	_label(Vector2(300, 980), "01  调查据点", Color("dfd6b2"))
+	_label(Vector2(320, 1260), "地区出发牌 · E", Color("dfd6b2"))
 	_label(Vector2(1760, 240), "02  道路监测点", Color("cad8ca"))
 	_label(Vector2(1850, 1260), "03  隐藏旧建筑", Color("a2b4ab"))
 	_label(Vector2(1130, 1010), "山路 →", Color("c2bea3"))
@@ -105,6 +106,8 @@ func nearby_activity(point: Vector2) -> String:
 	return ""
 
 func walkable_position(point: Vector2) -> bool:
+	if point.x >= 3000.0:
+		return $Reservoir.walkable_position(point)
 	if not Rect2(14, 14, 2572, 1772).has_point(point):
 		return false
 	for rect in BUILDINGS + ROCKS + WALLS:
@@ -113,6 +116,8 @@ func walkable_position(point: Vector2) -> bool:
 	return $District.walkable_position(point)
 
 func location_name(point: Vector2) -> String:
+	if point.x >= 3000.0:
+		return "回声水库"
 	if Rect2(140, 100, 900, 620).has_point(point):
 		return "停工车间"
 	if Rect2(1750, 1190, 650, 494).has_point(point):

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const District := preload("res://scripts/district.gd")
+const Reservoir := preload("res://scripts/reservoir.gd")
 
 var path: String
 var error: String = ""
@@ -61,10 +62,19 @@ func valid_data(data: Variant) -> bool:
 	if data.has("district"):
 		if not District.valid_data(data.district):
 			return false
+	if data.get("region", "district") not in ["district", "reservoir"]:
+		return false
+	if data.has("reservoir") and not Reservoir.valid_data(data.reservoir):
+		return false
+	if data.get("region", "district") == "reservoir":
+		if not data.has("reservoir") or not (data.old_record_found or data.get("district", {}).get("archive_found", false)):
+			return false
 	if data.get("selected_tool") not in ["marker", "meter", "none"] or (data.selected_tool == "meter" and not data.player_has_spatial_meter):
 		return false
 	var player: Variant = data.get("player")
 	if not _point_valid(player) or not player.get("flashlight") is bool:
+		return false
+	if (player.x >= 3000.0) != (data.get("region", "district") == "reservoir"):
 		return false
 	var markers: Variant = data.get("markers")
 	if not markers is Array or markers.size() > 3:
@@ -106,7 +116,7 @@ func _point_valid(point: Variant) -> bool:
 	for key in ["x", "y"]:
 		if not (point.get(key) is int or point.get(key) is float) or not is_finite(float(point[key])):
 			return false
-	return point.x >= 14 and point.x <= 2586 and point.y >= 14 and point.y <= 1786
+	return (point.x >= 14 and point.x <= 2586 or point.x >= 3014 and point.x <= 5586) and point.y >= 14 and point.y <= 1786
 
 func write_progress(data: Dictionary) -> bool:
 	error = ""

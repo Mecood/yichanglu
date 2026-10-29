@@ -1,0 +1,243 @@
+extends Node2D
+
+signal changed(message: String)
+signal observed(id: String, text: String)
+
+const ORIGIN := Vector2(3000, 0)
+const SPAWN := Vector2(450, 1100)
+const GATE := Rect2(1220, 850, 40, 140)
+const OBSTACLES: Array[Rect2] = [Rect2(920, 300, 700, 550), Rect2(920, 990, 700, 410), Rect2(1940, 350, 280, 220)]
+const POINTS := {"reservoir_return": Vector2(450, 1200), "reservoir_west": Vector2(840, 960), "reservoir_east": Vector2(1750, 1000), "reservoir_latch": Vector2(1700, 830), "reservoir_muffle": Vector2(1840, 1150), "reservoir_archive": Vector2(2100, 620), "reservoir_sign": Vector2(650, 900), "keeper": Vector2(2010, 1150)}
+const NAMES := {"reservoir_return": "返回调查据点", "reservoir_west": "敲响西岸钟", "reservoir_east": "敲响东岸钟", "reservoir_latch": "锁定 / 释放机械闸钩", "reservoir_muffle": "开合消音闸", "reservoir_archive": "查看泵房原始记录", "reservoir_sign": "查看长堤指示", "keeper": "与周弥交谈"}
+const DEFAULTS := {"bridge_latched": false, "silenced": false, "archive_found": false, "met_keeper": false}
+
+@onready var player: CharacterBody2D = get_parent().get_node("Player")
+var bridge_latched: bool = false
+var silenced: bool = false
+var archive_found: bool = false
+var met_keeper: bool = false
+var gate_open: bool = false
+var safety_hold: bool = false
+var echo_remaining: float = 0.0
+var last_receiver: String = ""
+var pulses: Array[Dictionary] = []
+var ring_cooldown: float = 0.0
+var gate_shape: CollisionShape2D
+var font := SystemFont.new()
+var cue := AudioStreamPlayer.new()
+
+func _ready() -> void:
+	position = ORIGIN
+	font.font_names = PackedStringArray(["Hiragino Sans GB"])
+	for rect in OBSTACLES + [Rect2(-40, -40, 2680, 40), Rect2(-40, 1800, 2680, 40), Rect2(-40, 0, 40, 1800), Rect2(2600, 0, 40, 1800)]:
+		_add_collision(rect)
+	gate_shape = _add_collision(GATE)
+	cue.bus = &"SFX"
+	cue.volume_db = -7.0
+	cue.stream = _bell_sound()
+	add_child(cue)
+	process_physics_priority = 2
+
+func _add_collision(rect: Rect2) -> CollisionShape2D:
+	var body := StaticBody2D.new()
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = rect.size
+	collision.shape = shape
+	body.position = rect.get_center()
+	body.add_child(collision)
+	add_child(body)
+	return collision
+
+func _physics_process(delta: float) -> void:
+	if player.position.x < ORIGIN.x:
+		return
+	ring_cooldown = maxf(0.0, ring_cooldown - delta)
+	echo_remaining = maxf(0.0, echo_remaining - delta)
+	for index in range(pulses.size() - 1, -1, -1):
+		pulses[index].remaining -= delta
+		if pulses[index].remaining <= 0.0:
+			last_receiver = pulses[index].receiver
+			echo_remaining = 6.0
+			pulses.remove_at(index)
+			cue.pitch_scale = 0.8 if last_receiver == "east" else 1.0
+			cue.volume_db = -7.0
+			cue.play()
+			observed.emit("echo_" + last_receiver, "实际敲响%s岸钟后，%s岸的收音台延迟响应，桥闸开启。" % ["西" if last_receiver == "east" else "东", "东" if last_receiver == "east" else "西"])
+	var desired: bool = bridge_latched or echo_remaining > 0.0
+	safety_hold = gate_open and not desired and GATE.grow(16).has_point(to_local(player.global_position))
+	if gate_open != (desired or safety_hold):
+		gate_open = desired or safety_hold
+		gate_shape.set_deferred("disabled", gate_open)
+	queue_redraw()
+
+func nearby_activity(point: Vector2) -> String:
+	var local := point - ORIGIN
+	for id: String in POINTS:
+		if local.distance_to(POINTS[id]) <= 70.0:
+			return id
+	return ""
+
+func interact(id: String) -> void:
+	match id:
+		"reservoir_west", "reservoir_east":
+			if ring_cooldown > 0.0:
+				return
+			ring_cooldown = 0.5
+			if silenced:
+				cue.pitch_scale = 0.45
+				cue.volume_db = -18.0
+				cue.play()
+				changed.emit("消音闸已合上。钟只发出本地闷响，没有新的回声离开钟口。")
+				observed.emit("echo_muted", "合上消音闸后再次敲钟，没有新的远端响应。")
+				return
+			if pulses.size() >= 4:
+				return
+			pulses.append({"receiver": "east" if id == "reservoir_west" else "west", "remaining": 1.2})
+			changed.emit("钟声离开了钟口。留意对岸收音台的波纹与桥闸指示。")
+		"reservoir_latch":
+			bridge_latched = not bridge_latched
+			observed.emit("bridge_latch_" + str(bridge_latched), "已" + ("用机械闸钩固定桥闸，无需维持回声即可通行。" if bridge_latched else "释放机械闸钩，桥闸重新依赖回声窗口。"))
+			changed.emit("闸钩已" + ("锁定。桥闸保持打开，可以自由往返。" if bridge_latched else "释放。北岸长堤仍可绕行。"))
+		"reservoir_muffle":
+			silenced = not silenced
+			observed.emit("echo_muffle_" + str(silenced), "已" + ("合上消音闸。新钟声不再形成远端回声，已发出的信号继续传播。" if silenced else "打开消音闸，新钟声可以再次传播。"))
+			changed.emit("消音闸已" + ("合上。已在传播途中的回声不会取消。" if silenced else "打开。新的钟声会恢复远端响应。"))
+		"reservoir_archive":
+			archive_found = true
+			observed.emit("reservoir_archive", "沈砚的水库原始记录：道路把目的地移开，工厂把承重移开，水库把声音移开。共同点是条件先确定，作用再抵达别处。他带着原始刻度前往山顶校准站，试图给这些响应找到共同参照。")
+			changed.emit("原始记录已收录。下一条线索指向山顶校准站，可以先返程，也可继续实验水库。")
+		"reservoir_sign":
+			observed.emit("reservoir_detour", "水库指示：桥闸仅在收音台响应时开启。北岸长堤始终开放，不必等桥。东岸设有机械闸钩和消音闸。")
+			changed.emit("长堤指示：向北走到水面尽头，可沿北岸绕到东侧；桥边收音台亮起时也可过桥。")
+
+func meet() -> void:
+	met_keeper = true
+	observed.emit("keeper_met", "水库看守周弥希望检修时不再等待回声窗口，也希望不再反复敲钟。东岸的机械闸钩和消音闸分别控制通行与新回声。")
+
+func keeper_text() -> String:
+	if bridge_latched and silenced:
+		return "周弥：桥固定了，也终于安静了。我可以自己沿桥检查管线。沈砚当时怕人把方便当作没有代价，他把每一种处理都写进了记录。\n机械通路已打开，新的远端回声已停止；两处装置仍可恢复。"
+	if bridge_latched:
+		return "周弥：闸钩固定后，走桥不用等钟了。你还想保留回声做实验的话，也行；做完再决定要不要合上东岸的消音闸。"
+	if silenced:
+		return "周弥：现在安静了，不过桥还没固定。得走北岸长堤检修，或重新打开消音闸再试。还好这条路一直在。"
+	return "周弥：钟声从对岸回来，桥只肯开一会儿。我沿北岸走了好多年，比较慢，倒不用等。\n东岸的闸钩能固定桥。桥通了之后，也许就不用反复敲钟了。沈砚留下的纸在泵房门口。"
+
+func clear_transient() -> void:
+	pulses.clear()
+	echo_remaining = 0.0
+	ring_cooldown = 0.0
+	last_receiver = ""
+	safety_hold = false
+	gate_open = bridge_latched
+	gate_shape.set_deferred("disabled", gate_open)
+	cue.stop()
+	queue_redraw()
+
+func to_data() -> Dictionary:
+	return {"bridge_latched": bridge_latched, "silenced": silenced, "archive_found": archive_found, "met_keeper": met_keeper}
+
+func from_data(data: Dictionary) -> void:
+	bridge_latched = data.bridge_latched
+	silenced = data.silenced
+	archive_found = data.archive_found
+	met_keeper = data.met_keeper
+	clear_transient()
+
+static func valid_data(data: Variant) -> bool:
+	if not data is Dictionary:
+		return false
+	for key: String in DEFAULTS:
+		if not data.get(key) is bool:
+			return false
+	return true
+
+func walkable_position(point: Vector2) -> bool:
+	var local := point - ORIGIN
+	if not Rect2(14, 14, 2572, 1772).has_point(local):
+		return false
+	for rect in OBSTACLES:
+		if rect.grow(14).has_point(local):
+			return false
+	return gate_open or not GATE.grow(14).has_point(local)
+
+func measurement(target: Vector2) -> String:
+	var local := target - ORIGIN
+	if player.position.distance_to(target) > 95.0:
+		return ""
+	if local.distance_to(Vector2(1240, 920)) < 120.0:
+		return "桥闸固定" if bridge_latched else ("接收脉冲，剩余 %.1f 秒" % echo_remaining if echo_remaining > 0.0 else "无接收脉冲，桥闸待机")
+	for point: Vector2 in [Vector2(1050, 920), Vector2(1460, 920), POINTS.reservoir_west, POINTS.reservoir_east]:
+		if local.distance_to(point) < 75.0:
+			return "声路已消音" if silenced else ("回声正在传播" if not pulses.is_empty() else "收音电路待机，钟口与接收台分离")
+	return ""
+
+func _bell_sound() -> AudioStreamWAV:
+	var sound := AudioStreamWAV.new()
+	sound.format = AudioStreamWAV.FORMAT_16_BITS
+	sound.mix_rate = 22050
+	var samples := PackedByteArray()
+	samples.resize(11025 * 2)
+	for index in 11025:
+		var time := index / 22050.0
+		var value := (sin(TAU * 440.0 * time) + 0.3 * sin(TAU * 1133.0 * time)) * exp(-time * 8.0) * minf(1.0, time * 200.0)
+		samples.encode_s16(index * 2, int(value * 6000.0))
+	sound.data = samples
+	return sound
+
+func _draw() -> void:
+	draw_rect(Rect2(0, 0, 2600, 1800), Color("394c46"))
+	var detour := PackedVector2Array([Vector2(450, 1200), Vector2(650, 1100), Vector2(760, 210), Vector2(1790, 210), Vector2(1800, 1000), Vector2(2100, 1150)])
+	draw_polyline(detour, Color("667267"), 80, true)
+	draw_rect(Rect2(880, 260, 780, 1180), Color("566f68"))
+	draw_rect(Rect2(920, 300, 700, 1100), Color("27494f"))
+	for y in range(340, 1400, 85):
+		for x in range(950, 1600, 100):
+			draw_line(Vector2(x, y), Vector2(x + 44, y), Color("386067"), 2)
+	draw_rect(Rect2(900, 850, 740, 140), Color("958e72"))
+	for x in range(910, 1640, 25):
+		draw_line(Vector2(x, 855), Vector2(x, 985), Color("76775f"), 3)
+	draw_line(Vector2(900, 845), Vector2(1640, 845), Color("b7b293"), 5)
+	draw_line(Vector2(900, 995), Vector2(1640, 995), Color("b7b293"), 5)
+	if not gate_open:
+		draw_rect(GATE, Color("a6a57f"))
+		for y in range(860, 990, 22):
+			draw_line(Vector2(1220, y), Vector2(1260, y + 12), Color("4b6059"), 5)
+	_text(Vector2(1090, 815), "桥闸固定" if bridge_latched else ("防夹保持" if safety_hold else "回声窗口 %.1f 秒" % echo_remaining), 22)
+	for side: String in ["west", "east"]:
+		var point := Vector2(1050, 920) if side == "west" else Vector2(1460, 920)
+		var receiving: bool = echo_remaining > 0.0 and last_receiver == side
+		draw_circle(point, 20, Color("b3e3d6") if receiving else Color("496b6c"))
+		if receiving:
+			draw_arc(point, 30.0 + fmod(echo_remaining, 1.0) * 35.0, 0, TAU, 40, Color("81bbb5"), 3, true)
+	for pulse: Dictionary in pulses:
+		var from: Vector2 = POINTS.reservoir_west if pulse.receiver == "east" else POINTS.reservoir_east
+		var to := Vector2(1460, 920) if pulse.receiver == "east" else Vector2(1050, 920)
+		draw_circle(from.lerp(to, 1.0 - pulse.remaining / 1.2), 8, Color("c1d9c1"))
+	for id: String in POINTS:
+		var point: Vector2 = POINTS[id]
+		if id in ["reservoir_east", "reservoir_west"]:
+			draw_arc(point, 22, PI, TAU, 20, Color("d5c393"), 7)
+			draw_line(point + Vector2(-22, 0), point + Vector2(22, 0), Color("d5c393"), 5)
+		elif id == "keeper":
+			draw_circle(point - Vector2(0, 10), 10, Color("bca887"))
+			draw_rect(Rect2(point - Vector2(11, 0), Vector2(22, 23)), Color("729ba4"))
+		else:
+			draw_rect(Rect2(point - Vector2(22, 14), Vector2(44, 28)), Color("9b9981"))
+	_text(Vector2(300, 1050), "回声水库 / 安全码头", 25)
+	_text(Vector2(330, 1250), "E 返回据点", 20)
+	_text(Vector2(610, 850), "北岸长堤 ↑", 20)
+	_text(Vector2(730, 1030), "西岸钟", 22)
+	_text(Vector2(1690, 1060), "东岸钟", 22)
+	_text(Vector2(1640, 790), "机械闸钩：" + ("锁定" if bridge_latched else "释放"), 20)
+	_text(Vector2(1770, 1210), "消音闸：" + ("合上" if silenced else "打开"), 20)
+	_text(Vector2(1985, 1110), "周弥", 20)
+	draw_rect(OBSTACLES[2], Color("536861"))
+	draw_rect(OBSTACLES[2].grow(-12), Color("6c7970"))
+	_text(Vector2(1970, 320), "泵房 / 沈砚的记录", 22)
+	_text(Vector2(1990, 680), "原始记录" + ("（已收录）" if archive_found else ""), 20)
+	_text(Vector2(1050, 170), "北岸检修长堤 · 随时可走", 22)
+
+func _text(point: Vector2, text: String, size: int) -> void:
+	draw_string(font, point, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color("e0dcc7"))

@@ -10,6 +10,8 @@ var force_new_game: bool = false
 @onready var markers: Node2D = $World/Markers
 @onready var world: Node2D = $World
 @onready var district: Node2D = $World/District
+@onready var reservoir: Node2D = $World/Reservoir
+var region: String = "district"
 @onready var road: Node2D = $World/RoadAnomaly
 @onready var player: CharacterBody2D = $World/Player
 var hint: Label
@@ -61,6 +63,8 @@ func _ready() -> void:
 	road.blocked.connect(_show_message.bind("入口已封闭，可在控制箱拆除围挡。"))
 	district.changed.connect(_district_changed)
 	district.observed.connect(_district_observed)
+	reservoir.changed.connect(_district_changed)
+	reservoir.observed.connect(_district_observed)
 	get_tree().auto_accept_quit = false
 	get_tree().root.close_requested.connect(_quit_game)
 	_refresh_inventory()
@@ -99,7 +103,7 @@ func _process(delta: float) -> void:
 	elif not road.nearby_mouth(player.position).is_empty():
 		hint.text = "沿箭头向前跨过接缝；留意随身设备与路面线形。"
 	else:
-		hint.text = "东侧山路通往监测点；西北停工车间可调查，也可与林岚交谈。"
+		hint.text = "敲钟后观察对岸响应；也可从北岸长堤绕行。码头的出发牌可返回据点。" if region == "reservoir" else "东侧山路通往监测点；西北停工车间可调查，据点南侧出发牌可前往其他地区。"
 
 func _input(event: InputEvent) -> void:
 	# Tab 在 GUI 焦点切换之前处理，记录面板始终能用同一按键关闭。
@@ -466,6 +470,12 @@ func _continue_game() -> void:
 	_save_progress()
 
 func _open_activity(id: String) -> void:
+	if id == "reservoir_return":
+		_travel_region("district")
+		return
+	if id.begins_with("reservoir_"):
+		reservoir.interact(id)
+		return
 	if id.begins_with("factory_"):
 		district.interact(id)
 		return
@@ -486,6 +496,8 @@ func _open_activity(id: String) -> void:
 		_save_progress()
 	elif id == "resident":
 		district.meet()
+	elif id == "keeper":
+		reservoir.meet()
 	activity_id = id
 	markers.pending_placement = false
 	get_tree().paused = true
@@ -500,7 +512,12 @@ func _refresh_activity() -> void:
 	var description := _label("", 18)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	activity_content.add_child(description)
-	if activity_id == "resident":
+	if activity_id == "keeper":
+		description.text = reservoir.keeper_text()
+	elif activity_id == "expedition":
+		description.text = "根据已取得的路线自主前往另一地区，可随时从当地码头返回。\n正在传播的回声与临时开门计时不存档；跨区时结束这些瞬态。"
+		_menu_button(activity_content, "前往回声水库" + ("（已取得路线）" if _knows_reservoir() else "（需前任记录或工厂档案之一）"), _travel_region.bind("reservoir"), _knows_reservoir())
+	elif activity_id == "resident":
 		description.text = district.resident_text()
 		_menu_button(activity_content, "询问车间停工的原因", _resident_action.bind("factory"))
 		_menu_button(activity_content, "出示亲历的通行记录" + ("（已交流）" if district.shared_evidence else ""), _resident_action.bind("share"), investigation.total_passages > 0 and not district.shared_evidence)
@@ -523,11 +540,45 @@ func _refresh_activity() -> void:
 	close.grab_focus()
 
 func _nearby_activity() -> String:
+	if region == "reservoir":
+		return reservoir.nearby_activity(player.position)
 	var local: String = district.nearby_activity(player.position)
 	return local if not local.is_empty() else world.nearby_activity(player.position)
 
 func _activity_name(id: String) -> String:
+	if reservoir.NAMES.has(id):
+		return str(reservoir.NAMES[id])
 	return str(district.NAMES[id]) if district.NAMES.has(id) else str(world.ACTIVITY_NAMES[id])
+
+func _knows_reservoir() -> bool:
+	return old_record_found or district.archive_found
+
+func _set_camera_region() -> void:
+	var camera: Camera2D = player.get_node("Camera2D")
+	camera.limit_left = 3000 if region == "reservoir" else 0
+	camera.limit_right = camera.limit_left + 2600
+	camera.reset_smoothing()
+
+func _travel_region(destination: String) -> void:
+	if destination not in ["district", "reservoir"] or destination == region or road.travelling:
+		return
+	if destination == "reservoir" and not _knows_reservoir():
+		return
+	for action in ["move_left", "move_right", "move_up", "move_down"]:
+		Input.action_release(action)
+	_close_activity()
+	reservoir.clear_transient()
+	region = destination
+	player.position = reservoir.ORIGIN + reservoir.SPAWN if region == "reservoir" else Vector2(460, 1140)
+	player.velocity = Vector2.ZERO
+	player.movement_locked = false
+	road.previous_position = player.position
+	markers.pending_placement = false
+	safe_position = player.position
+	_set_camera_region()
+	investigation.add_fact("region_" + region, "已亲自抵达回声水库。" if region == "reservoir" else "已从外地返回山口据点。")
+	_save_progress()
+	_show_message("已抵达回声水库。码头可返回，北岸长堤始终开放。" if region == "reservoir" else "已返回调查据点，原地区的工具、标记与处理状态均保留。")
 
 func _district_observed(id: String, text: String) -> void:
 	if investigation.facts.has(id):
@@ -585,6 +636,14 @@ func _close_activity() -> void:
 func _measure(target: Vector2) -> void:
 	if not player_has_spatial_meter:
 		return
+	if region == "reservoir":
+		var water_reading: String = reservoir.measurement(target)
+		if water_reading.is_empty():
+			_show_message("请走近钟、收音台或桥闸，再点击测量。")
+		else:
+			_district_observed("reservoir_measurement", "水库测距读数：" + water_reading + "。")
+			_show_message("测距器：" + water_reading)
+		return
 	var mouth: Vector2 = road.MOUTHS["M"]
 	if player.position.distance_to(mouth) > 95.0 or target.distance_to(mouth) > 85.0:
 		_show_message("请走近监测点接缝，并点击接缝测量。")
@@ -619,7 +678,7 @@ func _snapshot() -> Dictionary:
 	for id: int in markers.points:
 		var point: Vector2 = markers.points[id]
 		placed.append({"id": id, "x": point.x, "y": point.y})
-	return {"player": {"x": safe_position.x, "y": safe_position.y, "flashlight": player.flashlight_on}, "entrance_mode": road.entrance_mode, "old_record_found": old_record_found, "meter_parts_collected": meter_parts_collected, "player_has_spatial_meter": player_has_spatial_meter, "handling_component_location": handling_component_location, "ending_returned": ending_returned, "selected_tool": selected_tool, "current_exit": road.current_exit, "markers": placed, "investigation": investigation.to_data(), "district": district.to_data()}
+	return {"player": {"x": safe_position.x, "y": safe_position.y, "flashlight": player.flashlight_on}, "entrance_mode": road.entrance_mode, "old_record_found": old_record_found, "meter_parts_collected": meter_parts_collected, "player_has_spatial_meter": player_has_spatial_meter, "handling_component_location": handling_component_location, "ending_returned": ending_returned, "selected_tool": selected_tool, "current_exit": road.current_exit, "markers": placed, "investigation": investigation.to_data(), "district": district.to_data(), "region": region, "reservoir": reservoir.to_data()}
 
 func _save_progress() -> bool:
 	if not session_ready:
@@ -636,11 +695,13 @@ func _apply_state(data: Dictionary) -> void:
 	ending_returned = data.ending_returned
 	selected_tool = data.selected_tool
 	district.from_data(data.get("district", district.DEFAULTS))
+	reservoir.from_data(data.get("reservoir", reservoir.DEFAULTS))
+	region = data.get("region", "district")
 	road.set_mode(data.entrance_mode)
 	road.current_exit = data.current_exit
 	player.position = Vector2(data.player.x, data.player.y)
 	if not world.walkable_position(player.position):
-		player.position = road.MOUTHS[data.current_exit] + road.LANDING_OFFSET
+		player.position = reservoir.ORIGIN + reservoir.SPAWN if region == "reservoir" else road.MOUTHS[data.current_exit] + road.LANDING_OFFSET
 	safe_position = player.position
 	road.previous_position = player.position
 	road.travelling = false
@@ -658,7 +719,7 @@ func _apply_state(data: Dictionary) -> void:
 	investigation.from_data(data.investigation)
 	world.parts_taken = meter_parts_collected
 	world.queue_redraw()
-	player.get_node("Camera2D").reset_smoothing()
+	_set_camera_region()
 	_update_flashlight(player.flashlight_on)
 	_update_markers(3 - markers.points.size())
 	_refresh_inventory()
