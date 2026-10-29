@@ -1,5 +1,7 @@
 extends Node2D
 
+const Art := preload("res://scripts/art.gd")
+
 signal changed(message: String)
 signal observed(id: String, text: String)
 
@@ -23,11 +25,11 @@ var pulses: Array[Dictionary] = []
 var cooldown: float = 0.0
 var gate_open: bool = false
 var gate_shape: CollisionShape2D
-var font := SystemFont.new()
+var font: Font
 
 func _ready() -> void:
 	position = ORIGIN
-	font.font_names = PackedStringArray(["Hiragino Sans GB"])
+	font = Art.font()
 	for rect in WALLS + [Rect2(-40, -40, 2680, 40), Rect2(-40, 1800, 2680, 40), Rect2(-40, 0, 40, 1800), Rect2(2600, 0, 40, 1800)]:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
@@ -45,7 +47,7 @@ func _add_collision(rect: Rect2) -> CollisionShape2D:
 	return collision
 
 func _physics_process(delta: float) -> void:
-	if player.position.x < ORIGIN.x:
+	if player.position.x < ORIGIN.x or player.position.x >= ORIGIN.x + 2600:
 		return
 	cooldown = maxf(0.0, cooldown - delta)
 	response_on = maxf(0.0, response_on - delta)
@@ -141,11 +143,12 @@ func walkable_position(point: Vector2) -> bool:
 	return gate_open or not GATE.grow(14).has_point(local)
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 2600, 1800), Color("34403e"))
-	draw_rect(Rect2(460, 330, 1790, 1150), Color("58635b"))
+	Art.ground(self, Color("3d4c44"), 891)
+	Art.surface(self, Rect2(460, 330, 1790, 1150), Color("636e63"), 341)
 	draw_polyline(PackedVector2Array([Vector2(550, 1100), Vector2(620, 250), Vector2(1400, 250), Vector2(1450, 1000)]), Color("8b8e75"), 70, true)
 	for rect in WALLS:
 		draw_rect(rect, Color("82938c"))
+	Art.prop(self, 2, WALLS[2])
 	if not gate_open:
 		draw_rect(GATE, Color("b9b18b"))
 	for light: bool in [true, false]:
@@ -159,10 +162,13 @@ func _draw() -> void:
 	for id: String in POINTS:
 		var point: Vector2 = POINTS[id]
 		if id == "shen":
-			draw_circle(point - Vector2(0, 12), 10, Color("b9b49b"))
-			draw_rect(Rect2(point - Vector2(12, 0), Vector2(24, 24)), Color("819082"))
+			Art.resident(self, 2, point)
+		elif id == "station_source":
+			Art.prop(self, 10, Rect2(point - Vector2(20, 30), Vector2(40, 60)))
+		elif id == "station_terminal":
+			Art.prop(self, 8, Rect2(point - Vector2(42, 24), Vector2(84, 48)))
 		else:
-			draw_rect(Rect2(point - Vector2(28, 16), Vector2(56, 32)), Color("b2a888"))
+			Art.prop(self, 14, Rect2(point - Vector2(34, 18), Vector2(68, 38)))
 	_text(Vector2(400, 1300), "出发台 / E 返回据点", 23)
 	_text(Vector2(680, 190), "北侧检修栈道 · 随时可走", 23)
 	_text(Vector2(700, 950), "校准源 · E 发出脉冲", 23)

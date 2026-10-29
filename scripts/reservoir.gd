@@ -1,5 +1,7 @@
 extends Node2D
 
+const Art := preload("res://scripts/art.gd")
+
 signal changed(message: String)
 signal observed(id: String, text: String)
 
@@ -23,12 +25,12 @@ var last_receiver: String = ""
 var pulses: Array[Dictionary] = []
 var ring_cooldown: float = 0.0
 var gate_shape: CollisionShape2D
-var font := SystemFont.new()
+var font: Font
 var cue := AudioStreamPlayer.new()
 
 func _ready() -> void:
 	position = ORIGIN
-	font.font_names = PackedStringArray(["Hiragino Sans GB"])
+	font = Art.font()
 	for rect in OBSTACLES + [Rect2(-40, -40, 2680, 40), Rect2(-40, 1800, 2680, 40), Rect2(-40, 0, 40, 1800), Rect2(2600, 0, 40, 1800)]:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
@@ -50,7 +52,7 @@ func _add_collision(rect: Rect2) -> CollisionShape2D:
 	return collision
 
 func _physics_process(delta: float) -> void:
-	if player.position.x < ORIGIN.x:
+	if player.position.x < ORIGIN.x or player.position.x >= ORIGIN.x + 2600:
 		return
 	ring_cooldown = maxf(0.0, ring_cooldown - delta)
 	echo_remaining = maxf(0.0, echo_remaining - delta)
@@ -187,14 +189,19 @@ func _bell_sound() -> AudioStreamWAV:
 	return sound
 
 func _draw() -> void:
-	draw_rect(Rect2(0, 0, 2600, 1800), Color("394c46"))
+	Art.ground(self, Color("40564c"), 223)
 	var detour := PackedVector2Array([Vector2(450, 1200), Vector2(650, 1100), Vector2(760, 210), Vector2(1790, 210), Vector2(1800, 1000), Vector2(2100, 1150)])
-	draw_polyline(detour, Color("667267"), 80, true)
+	for layer in 4:
+		draw_polyline(detour, Color(0.56, 0.58, 0.45, 0.10 + layer * 0.06), 100.0 - layer * 10.0, true)
 	draw_rect(Rect2(880, 260, 780, 1180), Color("566f68"))
-	draw_rect(Rect2(920, 300, 700, 1100), Color("27494f"))
+	Art.surface(self, Rect2(920, 300, 700, 1100), Color("2c5155"), 731)
 	for y in range(340, 1400, 85):
 		for x in range(950, 1600, 100):
-			draw_line(Vector2(x, y), Vector2(x + 44, y), Color("386067"), 2)
+			var wave := PackedVector2Array()
+			var time: float = 0.0 if Art.reduced_motion else Time.get_ticks_msec() * 0.0006
+			for sample in 6:
+				wave.append(Vector2(x + sample * 9, y + sin(sample * 0.6 + x + time) * 2.5))
+			draw_polyline(wave, Color(0.39, 0.57, 0.56, 0.24), 1.4, true)
 	draw_rect(Rect2(900, 850, 740, 140), Color("958e72"))
 	for x in range(910, 1640, 25):
 		draw_line(Vector2(x, 855), Vector2(x, 985), Color("76775f"), 3)
@@ -218,13 +225,15 @@ func _draw() -> void:
 	for id: String in POINTS:
 		var point: Vector2 = POINTS[id]
 		if id in ["reservoir_east", "reservoir_west"]:
-			draw_arc(point, 22, PI, TAU, 20, Color("d5c393"), 7)
-			draw_line(point + Vector2(-22, 0), point + Vector2(22, 0), Color("d5c393"), 5)
+			Art.prop(self, 11, Rect2(point - Vector2(26, 30), Vector2(52, 56)))
 		elif id == "keeper":
-			draw_circle(point - Vector2(0, 10), 10, Color("bca887"))
-			draw_rect(Rect2(point - Vector2(11, 0), Vector2(22, 23)), Color("729ba4"))
+			Art.resident(self, 1, point)
+		elif id == "reservoir_latch":
+			Art.prop(self, 15, Rect2(point - Vector2(27, 28), Vector2(54, 56)))
+		elif id == "reservoir_muffle":
+			Art.prop(self, 10, Rect2(point - Vector2(18, 24), Vector2(36, 54)))
 		else:
-			draw_rect(Rect2(point - Vector2(22, 14), Vector2(44, 28)), Color("9b9981"))
+			Art.prop(self, 14, Rect2(point - Vector2(30, 14), Vector2(60, 34)))
 	_text(Vector2(300, 1050), "回声水库 / 安全码头", 25)
 	_text(Vector2(330, 1250), "E 返回据点", 20)
 	_text(Vector2(610, 850), "北岸长堤 ↑", 20)
@@ -232,9 +241,8 @@ func _draw() -> void:
 	_text(Vector2(1690, 1060), "东岸钟", 22)
 	_text(Vector2(1640, 790), "机械闸钩：" + ("锁定" if bridge_latched else "释放"), 20)
 	_text(Vector2(1770, 1210), "消音闸：" + ("合上" if silenced else "打开"), 20)
-	_text(Vector2(1985, 1110), "周弥", 20)
-	draw_rect(OBSTACLES[2], Color("536861"))
-	draw_rect(OBSTACLES[2].grow(-12), Color("6c7970"))
+	_text(Vector2(1985, 1095), "周弥", 20)
+	Art.prop(self, 1, OBSTACLES[2])
 	_text(Vector2(1970, 320), "泵房 / 沈砚的记录", 22)
 	_text(Vector2(1990, 680), "原始记录" + ("（已收录）" if archive_found else ""), 20)
 	_text(Vector2(1050, 170), "北岸检修长堤 · 随时可走", 22)

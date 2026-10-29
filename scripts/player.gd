@@ -1,5 +1,7 @@
 extends CharacterBody2D
 
+const Art := preload("res://scripts/art.gd")
+
 signal flashlight_changed(enabled: bool)
 
 @export var speed: float = 210.0
@@ -7,10 +9,12 @@ var flashlight_on: bool = true
 var movement_locked: bool = false
 var facing: Vector2 = Vector2.RIGHT
 var walk_phase: float = 0.0
+var beam_outline := PackedVector2Array()
 
 func _physics_process(delta: float) -> void:
 	if movement_locked:
 		velocity = Vector2.ZERO
+		_update_beam()
 		queue_redraw()
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -19,7 +23,19 @@ func _physics_process(delta: float) -> void:
 	if not direction.is_zero_approx():
 		facing = direction
 		walk_phase += delta * 12.0
+	_update_beam()
 	queue_redraw()
+
+func _update_beam() -> void:
+	beam_outline = PackedVector2Array([Vector2.ZERO])
+	if not flashlight_on:
+		return
+	var space := get_world_2d().direct_space_state
+	for index in 17:
+		var direction := facing.rotated(lerpf(-0.34, 0.34, index / 16.0))
+		var target := position + direction * 205.0
+		var hit := space.intersect_ray(PhysicsRayQueryParameters2D.create(position, target, 1))
+		beam_outline.append((hit.position if not hit.is_empty() else target) - position)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("flashlight") and not event.is_echo():
@@ -29,16 +45,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _draw() -> void:
-	if flashlight_on:
-		var beam := PackedVector2Array([Vector2.ZERO, facing.rotated(-0.34) * 180.0, facing * 205.0, facing.rotated(0.34) * 180.0])
-		draw_colored_polygon(beam, Color(0.94, 0.79, 0.43, 0.15))
+	if flashlight_on and beam_outline.size() >= 3:
+		draw_colored_polygon(beam_outline, Color(0.94, 0.79, 0.43, 0.15))
 	draw_set_transform(Vector2(0, 5), 0, Vector2(1.0, 0.45))
 	draw_circle(Vector2.ZERO, 20, Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2.ZERO)
-	var stride := sin(walk_phase) * 3.0 if velocity.length() > 1.0 else 0.0
-	draw_circle(Vector2(-7, 10 + stride), 5, Color("222f2c"))
-	draw_circle(Vector2(7, 10 - stride), 5, Color("222f2c"))
-	draw_circle(Vector2.ZERO, 14, Color("c4c8ac"))
-	draw_circle(-facing * 8.0, 9, Color("687c6d"))
-	draw_circle(facing * 5.0 + Vector2(0, -4), 8, Color("dfcaaa"))
-	draw_line(facing * 13.0, facing * 23.0, Color("e3c279"), 5, true)
+	Art.hero(self, facing, walk_phase, velocity.length() > 1.0)

@@ -1,5 +1,7 @@
 extends Node2D
 
+const Art := preload("res://scripts/art.gd")
+
 signal changed(message: String)
 signal observed(id: String, text: String)
 
@@ -26,10 +28,10 @@ var safety_hold: bool = false
 var receiver_loaded: bool = false
 var source_loaded: bool = false
 var gate_shape: CollisionShape2D
-var font := SystemFont.new()
+var font: Font
 
 func _ready() -> void:
-	font.font_names = PackedStringArray(["Hiragino Sans GB"])
+	font = Art.font()
 	for rect in WALLS:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
@@ -142,9 +144,9 @@ func walkable_position(point: Vector2) -> bool:
 	return gate_open or not GATE.grow(14).has_point(point)
 
 func _draw() -> void:
-	draw_rect(Rect2(140, 100, 900, 520), Color("384844"))
-	draw_rect(Rect2(164, 124, 532, 472), Color("4d5750"))
-	draw_rect(Rect2(728, 124, 288, 472), Color("344b49"))
+	Art.surface(self, Rect2(140, 100, 900, 520), Color("384844"), 331)
+	Art.surface(self, Rect2(164, 124, 532, 472), Color("545f53"), 332)
+	Art.surface(self, Rect2(728, 124, 288, 472), Color("3e5350"), 332)
 	for rect in WALLS:
 		draw_rect(rect, Color("89918a"))
 	var cable := PackedVector2Array([POINTS.factory_A, Vector2(520, 520), Vector2(850, 520), POINTS.factory_B])
@@ -152,8 +154,7 @@ func _draw() -> void:
 	for id: String in ["factory_A", "factory_B"]:
 		var point: Vector2 = POINTS[id]
 		var active: bool = source_loaded if id == "factory_A" else receiver_loaded
-		draw_rect(Rect2(point - Vector2(35, 35), Vector2(70, 70)), Color("75bdb4") if active else Color("73817b"))
-		draw_rect(Rect2(point - Vector2(29, 29), Vector2(58, 58)), Color("344441"))
+		Art.prop(self, 13, Rect2(point - Vector2(35, 35), Vector2(70, 70)), Color.WHITE if active else Color("949d94"))
 		_text(point + Vector2(-7, 8), "A" if id == "factory_A" else "B", 24)
 		draw_circle(point + Vector2(0, -46), 6, Color("98e6c1") if active else Color("3f5049"))
 	if gate_open:
@@ -168,7 +169,7 @@ func _draw() -> void:
 	draw_rect(Rect2(POINTS.factory_weight - Vector2(25, 17), Vector2(50, 34)), Color("716c57"))
 	draw_rect(Rect2(weight_point - Vector2(13, 11), Vector2(26, 22)), Color("b4aaa0"))
 	draw_arc(weight_point + Vector2(0, -10), 7, PI, TAU, 12, Color("d1c5ad"), 3)
-	draw_rect(Rect2(POINTS.factory_lamp - Vector2(20, 13), Vector2(40, 26)), Color("a9aa8a"))
+	Art.prop(self, 12, Rect2(POINTS.factory_lamp - Vector2(22, 32), Vector2(44, 48)))
 	draw_circle(POINTS.factory_lamp, 7, Color("ffe0a0") if lamp_on else Color("4a6265"))
 	_text(Vector2(450, 175), "车间灯：" + ("亮" if lamp_on else "灭"), 22)
 	_text(Vector2(230, 555), "入口 / 配重架", 18)
@@ -176,14 +177,11 @@ func _draw() -> void:
 	_text(Vector2(1055, 250), "← 检修口", 20)
 	_text(Vector2(475, 310), "A", 20)
 	_text(Vector2(835, 310), "B → 闸门", 20)
-	draw_rect(Rect2(880, 220, 60, 40), Color("8a7f61"))
-	draw_rect(Rect2(895, 224, 30, 20), Color("bcc5b0") if archive_found else Color("e7dcb9"))
+	Art.prop(self, 14, Rect2(875, 225, 70, 40))
 	_text(Vector2(825, 190), "事故档案", 20)
 	var npc := resident_position()
-	draw_ellipse(npc + Vector2(0, 14), 16.0, 6.0, Color(0, 0, 0, 0.3))
-	draw_circle(npc - Vector2(0, 13), 10, Color("b9a788"))
-	draw_rect(Rect2(npc - Vector2(11, 4), Vector2(22, 23)), Color("b47e59"))
-	_text(npc + Vector2(-25, -33), "林岚", 18)
+	Art.resident(self, 0, npc)
+	_text(npc + Vector2(-25, -50), "林岚", 18)
 
 func _text(point: Vector2, text: String, size: int) -> void:
 	draw_string(font, point, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color("e0dac4"))

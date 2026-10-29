@@ -1,5 +1,7 @@
 extends Node2D
 
+const Art := preload("res://scripts/art.gd")
+
 signal passage_started
 signal passage_progress(opacity: float)
 signal arrived(exit_id: String)
@@ -24,7 +26,7 @@ var relocated: bool = false
 var entrance_mode: String = "natural"
 var mode_at_entry: String = "natural"
 var barrier_shape := CollisionShape2D.new()
-var font := SystemFont.new()
+var font: Font
 var cue := AudioStreamPlayer.new()
 var light_cue: AudioStreamWAV
 var dark_cue: AudioStreamWAV
@@ -32,7 +34,7 @@ var dark_cue: AudioStreamWAV
 func _ready() -> void:
 	process_physics_priority = 1
 	previous_position = player.position
-	font.font_names = PackedStringArray(["Hiragino Sans GB"])
+	font = Art.font()
 	cue.bus = &"SFX"
 	add_child(cue)
 	light_cue = _make_cue(true)

@@ -7,6 +7,7 @@ var player: CharacterBody2D
 var fixture_path: String = "user://tests/run_%d_%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 
 func _initialize() -> void:
+	Engine.max_fps = 0
 	call_deferred("_run")
 
 func _check(condition: bool, label: String) -> void:

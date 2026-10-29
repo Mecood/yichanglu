@@ -1,6 +1,8 @@
 extends Node2D
 
 const SaveStore := preload("res://scripts/save_store.gd")
+const GameUI := preload("res://scripts/game_ui.gd")
+const Preferences := preload("res://scripts/preferences.gd")
 
 const InvestigationLog := preload("res://scripts/investigation_log.gd")
 
@@ -14,6 +16,23 @@ var force_new_game: bool = false
 @onready var station: Node2D = $World/Station
 var region: String = "district"
 var pending_outcome: String = ""
+var tool_buttons: Dictionary = {}
+var help_panel: ColorRect
+var help_close: Button
+var help_return_to_pause: bool = false
+var preferences: RefCounted
+var settings_panel: ColorRect
+var settings_button: Button
+var settings_close: Button
+var preference_status: Label
+var preference_labels: Dictionary = {}
+var volume_sliders: Dictionary = {}
+var preference_toggles: Dictionary = {}
+var preference_skip: Button
+var map_panel: ColorRect
+var map_close: Button
+var field_map: Control
+var map_return_to_pause: bool = false
 @onready var road: Node2D = $World/RoadAnomaly
 @onready var player: CharacterBody2D = $World/Player
 var hint: Label
@@ -52,7 +71,10 @@ var boot_result: Dictionary = {}
 var quit_confirm: ConfirmationDialog
 
 func _ready() -> void:
+	get_window().title = "异域调查录"
 	store = SaveStore.new(save_path)
+	preferences = Preferences.new(save_path.get_basename() + ".prefs.cfg")
+	preferences.apply()
 	_build_ui()
 	player.flashlight_changed.connect(_update_flashlight)
 	_update_flashlight(player.flashlight_on)
@@ -111,16 +133,18 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	# Tab 在 GUI 焦点切换之前处理，记录面板始终能用同一按键关闭。
-	if event.is_action_pressed("investigation_log") and not event.is_echo():
-		if journal_panel.visible:
-			_close_journal()
-		elif not get_tree().paused and not road.travelling and not road.waiting_for_release:
-			markers.pending_placement = false
-			journal_text.text = investigation.render()
-			journal_text.scroll_to_line(0)
-			journal_panel.show()
-			get_tree().paused = true
-			journal_close.grab_focus()
+	if event.is_action_pressed("fullscreen") and not event.is_echo():
+		_set_preference(not preferences.values.fullscreen, "fullscreen")
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("investigation_log") and not event.is_echo():
+		if journal_panel.visible or not get_tree().paused:
+			_toggle_journal()
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("help") and not event.is_echo():
+		_toggle_help()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("field_map") and not event.is_echo():
+		_toggle_map()
 		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -128,7 +152,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if start_panel.visible:
 			get_viewport().set_input_as_handled()
 			return
-		if activity_panel.visible:
+		if map_panel.visible:
+			_toggle_map()
+		elif settings_panel.visible:
+			_close_settings()
+		elif help_panel.visible:
+			_toggle_help()
+		elif activity_panel.visible:
 			_close_activity()
 		elif restart_confirm.visible:
 			restart_confirm.hide()
@@ -159,28 +189,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	elif not get_tree().paused and not player.movement_locked:
 		if event.is_action_pressed("select_marker") and not event.is_echo():
-			selected_tool = "marker"
-			markers.preview_enabled = true
-			_show_message("已选中标记。左键放置，靠近后按 E 回收。")
+			_select_tool("marker")
 		elif event.is_action_pressed("select_meter") and not event.is_echo():
-			if player_has_spatial_meter:
-				selected_tool = "meter"
-				markers.preview_enabled = false
-				_show_message("已选中测距器。走近接缝，左键测量。")
-			else:
-				_show_message("尚无测距器。可在设备棚找到零件，到据点组装。")
+			_select_tool("meter")
 		elif event.is_action_pressed("select_emitter") and not event.is_echo():
-			if station.disposition == "research":
-				selected_tool = "emitter"
-				markers.preview_enabled = false
-				_show_message("校准发射器：左键发出脉冲，可在水库或校准站使用。")
-			else:
-				_show_message("便携发射器由校准站的现场研究方案提供。")
+			_select_tool("emitter")
 		elif event.is_action_pressed("cancel_tool"):
 			selected_tool = "none"
 			markers.preview_enabled = false
 			markers.pending_placement = false
-			_show_message("已取消使用工具；按 1 或 2 重新选择。")
+			_refresh_tools()
+			_show_message("已取消使用工具；按工具快捷键或点击工具栏重新选择。")
 		elif event.is_action_pressed("use_tool"):
 			var target: Vector2 = get_canvas_transform().affine_inverse() * (event as InputEventMouseButton).position
 			if selected_tool == "emitter":
@@ -195,104 +214,32 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _build_ui() -> void:
-	var ui := Control.new()
-	$UI.add_child(ui)
-	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var theme := Theme.new()
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Hiragino Sans GB"])
-	theme.default_font = font
-	theme.default_font_size = 18
-	ui.theme = theme
-	var header := PanelContainer.new()
-	ui.add_child(header)
-	header.position = Vector2(24, 24)
-	header.custom_minimum_size.x = 520
-	var margin := MarginContainer.new()
-	for side in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
-	header.add_child(margin)
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 8)
-	margin.add_child(stack)
-	var title := _label("异域调查录", 28)
-	stack.add_child(title)
-	stack.add_child(_label("探索测试  /  占位画面", 16))
-	stack.add_child(_label("WASD 移动   F 手电   E 查看/回收   Tab 记录", 16))
-	stack.add_child(_label("1 标记  2 测距器  左键使用  右键取消  Esc 暂停", 16))
-	marker_label = _label("", 16)
-	stack.add_child(marker_label)
-	flashlight_label = _label("", 16)
-	stack.add_child(flashlight_label)
-	location_label = _label("所在：调查据点", 16)
-	stack.add_child(location_label)
-	inventory_label = _label("", 15)
-	stack.add_child(inventory_label)
-	save_label = _label("", 15)
-	stack.add_child(save_label)
-	var footer := PanelContainer.new()
-	ui.add_child(footer)
-	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	footer.offset_left = 24
-	footer.offset_right = -24
-	footer.offset_top = -90
-	footer.offset_bottom = -24
-	hint = _label("", 18)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	footer.add_child(hint)
-	transition_overlay = ColorRect.new()
-	ui.add_child(transition_overlay)
-	transition_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	transition_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	transition_overlay.hide()
-	var transition_center := CenterContainer.new()
-	transition_overlay.add_child(transition_center)
-	transition_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	transition_center.add_child(_label("道路正在延伸……", 26))
-	pause_panel = ColorRect.new()
-	ui.add_child(pause_panel)
-	pause_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	pause_panel.color = Color(0.04, 0.07, 0.06, 0.92)
-	pause_panel.hide()
-	var center := CenterContainer.new()
-	pause_panel.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var menu := VBoxContainer.new()
-	menu.custom_minimum_size = Vector2(400, 0)
-	menu.add_theme_constant_override("separation", 18)
-	center.add_child(menu)
-	menu.add_child(_label("调查暂停", 30))
-	menu.add_child(_label("关键行动后自动存档，退出时也会保存。
-重开会覆盖当前调查，可先取消以保留进度。", 16))
-	resume_button = Button.new()
-	resume_button.text = "继续探索"
-	resume_button.custom_minimum_size.y = 48
-	resume_button.pressed.connect(_set_paused.bind(false))
-	menu.add_child(resume_button)
-	restart_button = Button.new()
-	restart_button.text = "重开本轮"
-	restart_button.custom_minimum_size.y = 48
-	restart_button.pressed.connect(_request_restart)
-	menu.add_child(restart_button)
-	var quit_button := Button.new()
-	quit_button.text = "退出小样"
-	quit_button.custom_minimum_size.y = 48
-	quit_button.pressed.connect(_quit_game)
-	menu.add_child(quit_button)
-	_build_journal(ui)
-	_build_restart_dialog(ui)
-	_build_progress_panels(ui)
+	GameUI.build(self)
+	_sync_focus()
+
+func _sync_focus() -> void:
+	var active: Control = null
+	for panel: Control in [map_panel, settings_panel, help_panel, start_panel, activity_panel, journal_panel, pause_panel]:
+		if panel.visible:
+			active = panel
+			break
+	for control: Control in $UI/GameInterface.find_children("*", "Control", true, false):
+		if control.get_viewport() != get_viewport():
+			continue
+		if not control.has_meta("default_focus"):
+			control.set_meta("default_focus", control.focus_mode)
+		control.focus_mode = control.get_meta("default_focus") if active == null or active.is_ancestor_of(control) else Control.FOCUS_NONE
 
 func _label(text: String, font_size: int) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_font_size_override("font_size", roundi(font_size * (1.25 if preferences != null and preferences.values.large_text else 1.0)))
+	if font_size >= 26:
+		label.add_theme_font_override("font", GameUI.Art.font(true))
 	return label
 
 func _update_flashlight(enabled: bool) -> void:
-	flashlight_label.text = "手电：%s  ·  无电量消耗" % ("开启" if enabled else "关闭")
+	flashlight_label.text = "F 手电：%s" % ("开启" if enabled else "关闭")
 
 func _set_paused(enabled: bool) -> void:
 	journal_panel.hide()
@@ -300,6 +247,7 @@ func _set_paused(enabled: bool) -> void:
 		markers.pending_placement = false
 	get_tree().paused = enabled
 	pause_panel.visible = enabled
+	_sync_focus()
 	if enabled:
 		resume_button.grab_focus()
 	else:
@@ -335,7 +283,7 @@ func _observe_seam() -> void:
 			"在监测点，手电开启时接缝呈暖色双线。" if light else "在监测点，手电关闭时接缝呈冷色断线。")
 
 func _update_markers(remaining: int) -> void:
-	marker_label.text = "标记：%d / 3 可用 · 靠近后按 E 回收" % remaining
+	marker_label.text = "标记：%d / 3" % remaining
 	_save_progress()
 
 func _show_message(message: String) -> void:
@@ -378,6 +326,7 @@ func _close_journal() -> void:
 	journal_panel.hide()
 	journal_close.release_focus()
 	get_tree().paused = false
+	_sync_focus()
 
 func _build_restart_dialog(ui: Control) -> void:
 	restart_confirm = ConfirmationDialog.new()
@@ -411,19 +360,7 @@ func _restart_round() -> void:
 	tree.paused = false
 
 func _panel_content(ui: Control) -> VBoxContainer:
-	var shade := ColorRect.new()
-	ui.add_child(shade)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	shade.color = Color(0.04, 0.07, 0.06, 0.95)
-	var center := CenterContainer.new()
-	shade.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var content := VBoxContainer.new()
-	content.custom_minimum_size = Vector2(600, 0)
-	content.add_theme_constant_override("separation", 16)
-	center.add_child(content)
-	shade.hide()
-	return content
+	return GameUI.panel_content(ui)
 
 func _menu_button(parent: VBoxContainer, text: String, callback: Callable, enabled: bool = true) -> Button:
 	var button := Button.new()
@@ -436,9 +373,9 @@ func _menu_button(parent: VBoxContainer, text: String, callback: Callable, enabl
 
 func _build_progress_panels(ui: Control) -> void:
 	activity_content = _panel_content(ui)
-	activity_panel = activity_content.get_parent().get_parent()
+	activity_panel = activity_content.get_meta("overlay")
 	var start_content := _panel_content(ui)
-	start_panel = start_content.get_parent().get_parent()
+	start_panel = start_content.get_meta("overlay")
 	start_content.add_child(_label("异域调查录", 32))
 	start_description = _label("", 18)
 	start_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -457,6 +394,7 @@ func _build_progress_panels(ui: Control) -> void:
 
 func _open_start_menu() -> void:
 	start_panel.show()
+	_sync_focus()
 	get_tree().paused = true
 	continue_button.disabled = boot_result.status == "corrupt"
 	continue_button.text = "恢复上一份有效存档" if boot_result.status == "backup" else "继续上次调查"
@@ -478,6 +416,7 @@ func _continue_game() -> void:
 		return
 	_apply_state(boot_result.data)
 	start_panel.hide()
+	_sync_focus()
 	session_ready = true
 	get_tree().paused = false
 	_save_progress()
@@ -518,6 +457,8 @@ func _open_activity(id: String) -> void:
 		station.meet()
 	elif id == "station_terminal":
 		pending_outcome = ""
+	elif id == "briefing":
+		_district_observed("briefing", "已接手山口调查据点。沈砚数周未归，后续报告也未送到。新出现的道路、停工车间和居民见闻是三个独立的调查入口。")
 	activity_id = id
 	markers.pending_placement = false
 	get_tree().paused = true
@@ -532,7 +473,9 @@ func _refresh_activity() -> void:
 	var description := _label("", 18)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	activity_content.add_child(description)
-	if activity_id == "station_terminal":
+	if activity_id == "briefing":
+		description.text = "山口临时调查据点 / 交接单\n\n前任调查员沈砚数周未归，后续报告也没有送到。\n监测点出现了地图上没有的道路，西北车间仍在停工，林岚留在附近看护设备。\n\n你可以先走山路、去车间，或听听居民的说法。把亲眼见到的事实记下来，一次改变一个条件。没有仪器也能开始调查。\n\nWASD 移动，E 交互，F 手电。Tab 查记录，M 看地区图，H 看手册。"
+	elif activity_id == "station_terminal":
 		_build_outcome_controls(description)
 	elif activity_id == "shen":
 		description.text = station.shen_text()
@@ -566,6 +509,7 @@ func _refresh_activity() -> void:
 			if destination != region:
 				_menu_button(activity_content, "协作便车：" + {"district": "山口据点", "reservoir": "回声水库", "station": "山顶校准站"}[destination], _travel_region.bind(destination))
 	var close := _menu_button(activity_content, "返回现场（Esc）", _close_activity)
+	_sync_focus()
 	close.grab_focus()
 
 func _nearby_activity() -> String:
@@ -626,6 +570,7 @@ func _district_changed(message: String) -> void:
 	_refresh_inventory()
 	_save_progress()
 	_show_message(message)
+	$World/Soundscape.feedback()
 
 func _resident_action(action: String) -> void:
 	if activity_id != "resident" or not activity_panel.visible:
@@ -668,6 +613,7 @@ func _close_activity() -> void:
 	activity_panel.hide()
 	markers.pending_placement = false
 	get_tree().paused = false
+	_sync_focus()
 
 func _build_outcome_controls(description: Label) -> void:
 	if not pending_outcome.is_empty():
@@ -732,11 +678,137 @@ func _measure(target: Vector2) -> void:
 	_save_progress()
 
 func _refresh_inventory() -> void:
-	inventory_label.text = "零件：%s  测距器：%s  组件：%s" % ["有" if meter_parts_collected and not player_has_spatial_meter else "无", "已制作" if player_has_spatial_meter else "无", {"unissued": "未领取", "inventory": "随身", "installed": "已安装"}[handling_component_location]]
+	inventory_label.text = "零件：%s  ·  测距器：%s\n处理组件：%s" % ["有" if meter_parts_collected and not player_has_spatial_meter else "无", "可用" if player_has_spatial_meter else "未制作", {"unissued": "未领取", "inventory": "随身", "installed": "已安装"}[handling_component_location]]
 	if district.weight_location == "carried":
 		inventory_label.text += "\n正在搬运车间铁配重（可带到两个承重台）"
 	if station.disposition == "research":
 		inventory_label.text += "\n校准发射器：可用（3 / 左键）"
+	_refresh_tools()
+
+func _refresh_tools() -> void:
+	for id: String in tool_buttons:
+		var button: Button = tool_buttons[id]
+		button.disabled = id == "meter" and not player_has_spatial_meter or id == "emitter" and station.disposition != "research"
+		button.set_pressed_no_signal(selected_tool == id)
+
+func _select_tool(id: String) -> void:
+	if get_tree().paused or player.movement_locked:
+		return
+	if id == "meter" and not player_has_spatial_meter:
+		_show_message("尚无测距器。可在设备棚找到零件，到据点组装。")
+		return
+	if id == "emitter" and station.disposition != "research":
+		_show_message("便携发射器由校准站的现场研究方案提供。")
+		return
+	selected_tool = id
+	markers.preview_enabled = id == "marker"
+	markers.pending_placement = false
+	_refresh_tools()
+	_show_message({"marker": "已选标记：左键放置，靠近后 E 回收。", "meter": "已选测距器：走近接缝或收音设施，左键测量。", "emitter": "已选校准发射器：左键发射，可用于水库与校准站。"}[id])
+
+func _toggle_journal() -> void:
+	if journal_panel.visible:
+		_close_journal()
+	elif not get_tree().paused and not player.movement_locked:
+		markers.pending_placement = false
+		journal_text.text = investigation.render()
+		journal_text.scroll_to_line(0)
+		journal_panel.show()
+		_sync_focus()
+		get_tree().paused = true
+		journal_close.grab_focus()
+
+func _toggle_help() -> void:
+	if help_panel.visible:
+		help_panel.hide()
+		_sync_focus()
+		get_tree().paused = help_return_to_pause
+		if help_return_to_pause:
+			resume_button.grab_focus()
+		return
+	if start_panel.visible or activity_panel.visible or journal_panel.visible or settings_panel.visible or map_panel.visible or player.movement_locked:
+		return
+	if restart_confirm.visible or quit_confirm.visible or get_tree().paused and not pause_panel.visible:
+		return
+	help_return_to_pause = pause_panel.visible
+	markers.pending_placement = false
+	help_panel.show()
+	_sync_focus()
+	get_tree().paused = true
+	help_close.grab_focus()
+
+func _toggle_map() -> void:
+	if map_panel.visible:
+		map_panel.hide()
+		get_tree().paused = map_return_to_pause
+		_sync_focus()
+		if map_return_to_pause:
+			resume_button.grab_focus()
+		return
+	if start_panel.visible or activity_panel.visible or journal_panel.visible or settings_panel.visible or help_panel.visible or player.movement_locked or restart_confirm.visible or quit_confirm.visible:
+		return
+	map_return_to_pause = pause_panel.visible
+	markers.pending_placement = false
+	map_panel.show()
+	field_map.queue_redraw()
+	get_tree().paused = true
+	_sync_focus()
+	map_close.grab_focus()
+
+func _open_settings() -> void:
+	if not pause_panel.visible or restart_confirm.visible or quit_confirm.visible:
+		return
+	_refresh_preference_labels()
+	if not preferences.error.is_empty() and preferences.error != "设置已保存。":
+		preference_status.text = preferences.error
+		preference_skip.show()
+	settings_panel.show()
+	_sync_focus()
+	get_tree().paused = true
+	settings_close.grab_focus()
+
+func _close_settings() -> void:
+	if not preferences.save():
+		preference_status.text = preferences.error
+		preference_skip.show()
+		return
+	_leave_settings()
+
+func _leave_settings() -> void:
+	settings_panel.hide()
+	_sync_focus()
+	get_tree().paused = true
+	resume_button.grab_focus()
+
+func _set_preference(value: Variant, key: String) -> void:
+	if not preferences.update(key, value):
+		return
+	preferences.apply()
+	_refresh_preference_labels()
+	if key == "large_text":
+		preferences.save()
+		call_deferred("_rebuild_interface")
+	elif key == "fullscreen":
+		preference_toggles.fullscreen.set_pressed_no_signal(value)
+		preferences.save()
+
+func _refresh_preference_labels() -> void:
+	for key: String in preference_labels:
+		preference_labels[key].text = {"master": "总音量", "sfx": "效果音", "ambience": "环境声"}[key] + "   %d%%" % roundi(preferences.values[key] * 100.0)
+
+func _rebuild_interface() -> void:
+	$UI/GameInterface.free()
+	tool_buttons.clear()
+	preference_labels.clear()
+	volume_sliders.clear()
+	preference_toggles.clear()
+	_build_ui()
+	_update_flashlight(player.flashlight_on)
+	_update_markers(3 - markers.points.size())
+	_refresh_inventory()
+	location_label.text = "所在：" + world.location_name(player.position)
+	pause_panel.show()
+	_open_settings()
 
 func _finish_local_investigation() -> void:
 	if old_record_found and not ending_returned:
@@ -798,6 +870,7 @@ func _apply_state(data: Dictionary) -> void:
 	_refresh_inventory()
 
 func _quit_game() -> void:
+	preferences.save()
 	if _save_progress():
 		get_tree().quit()
 	else:
@@ -809,4 +882,5 @@ func _quit_game() -> void:
 		quit_confirm.get_cancel_button().grab_focus()
 
 func _cancel_failed_quit() -> void:
-	get_tree().paused = pause_panel.visible or start_panel.visible or journal_panel.visible or activity_panel.visible
+	get_tree().paused = pause_panel.visible or start_panel.visible or journal_panel.visible or activity_panel.visible or help_panel.visible or settings_panel.visible or map_panel.visible
+	_sync_focus()

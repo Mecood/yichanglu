@@ -1,0 +1,304 @@
+{
+  "environment": {
+    "path": "assets/art/environment-v1.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "ee35b77b85b0ccff99e399e4a72ce1f3eafb68df848e419153ef5bd299154083",
+    "alpha": [
+      0,
+      255
+    ],
+    "regions": [
+      [
+        24,
+        44,
+        289,
+        254
+      ],
+      [
+        360,
+        18,
+        230,
+        275
+      ],
+      [
+        641,
+        72,
+        287,
+        227
+      ],
+      [
+        972,
+        88,
+        258,
+        195
+      ],
+      [
+        16,
+        325,
+        285,
+        324
+      ],
+      [
+        324,
+        324,
+        293,
+        308
+      ],
+      [
+        645,
+        379,
+        283,
+        243
+      ],
+      [
+        1007,
+        338,
+        182,
+        284
+      ],
+      [
+        25,
+        703,
+        278,
+        198
+      ],
+      [
+        352,
+        699,
+        244,
+        192
+      ],
+      [
+        702,
+        655,
+        163,
+        272
+      ],
+      [
+        981,
+        659,
+        234,
+        242
+      ],
+      [
+        63,
+        971,
+        214,
+        239
+      ],
+      [
+        362,
+        971,
+        225,
+        220
+      ],
+      [
+        642,
+        988,
+        278,
+        193
+      ],
+      [
+        980,
+        936,
+        244,
+        269
+      ]
+    ],
+    "head_pivot_x": [
+      135.78,
+      133.526,
+      144.769,
+      127.129,
+      142.837,
+      140.692,
+      171.428,
+      87.19,
+      137.059,
+      120.57,
+      76.036,
+      116.678,
+      128.587,
+      111.507,
+      139.058,
+      172.647
+    ],
+    "source": "OpenAI built-in image_gen, original project generation",
+    "status": "accepted-in-engine-2026-10-30",
+    "review": "Native game scale and two-times character contact sheet reviewed; alpha and regions checked; original PNG unchanged."
+  },
+  "investigator": {
+    "path": "assets/art/investigator-v1.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "0da0f177f22b76a8566aaf7acc9965c7b256627a23633e2f6a4947278c820828",
+    "alpha": [
+      0,
+      255
+    ],
+    "regions": [
+      [
+        131,
+        53,
+        146,
+        258
+      ],
+      [
+        419,
+        59,
+        144,
+        253
+      ],
+      [
+        698,
+        57,
+        145,
+        255
+      ],
+      [
+        998,
+        58,
+        144,
+        254
+      ],
+      [
+        117,
+        350,
+        163,
+        251
+      ],
+      [
+        415,
+        351,
+        151,
+        248
+      ],
+      [
+        690,
+        350,
+        158,
+        248
+      ],
+      [
+        993,
+        352,
+        149,
+        247
+      ],
+      [
+        117,
+        643,
+        168,
+        242
+      ],
+      [
+        413,
+        643,
+        151,
+        242
+      ],
+      [
+        690,
+        641,
+        173,
+        247
+      ],
+      [
+        992,
+        642,
+        151,
+        245
+      ],
+      [
+        137,
+        917,
+        144,
+        272
+      ],
+      [
+        420,
+        918,
+        147,
+        271
+      ],
+      [
+        699,
+        917,
+        143,
+        276
+      ],
+      [
+        996,
+        918,
+        146,
+        271
+      ]
+    ],
+    "head_pivot_x": [
+      71.946,
+      71.636,
+      69.856,
+      71.606,
+      69.521,
+      57.794,
+      68.723,
+      52.671,
+      96.149,
+      87.299,
+      93.319,
+      83.758,
+      70.734,
+      74.988,
+      70.811,
+      71.996
+    ],
+    "source": "OpenAI built-in image_gen, original project generation",
+    "status": "accepted-in-engine-2026-10-30",
+    "review": "Native game scale and two-times character contact sheet reviewed; alpha and regions checked; original PNG unchanged."
+  },
+  "residents": {
+    "path": "assets/art/residents-v2.png",
+    "size": [
+      2048,
+      768
+    ],
+    "sha256": "cfe0efd275bdbcbc029f31a1af42369efeb4aca5b2413b6e2273e68c4c29bb64",
+    "alpha": [
+      0,
+      254
+    ],
+    "regions": [
+      [
+        231,
+        41,
+        352,
+        679
+      ],
+      [
+        819,
+        62,
+        410,
+        658
+      ],
+      [
+        1457,
+        67,
+        396,
+        655
+      ]
+    ],
+    "head_pivot_x": [
+      179.8,
+      199.62,
+      194.712
+    ],
+    "source": "OpenAI built-in image_gen, original project generation",
+    "status": "accepted-in-engine-2026-10-30",
+    "review": "Native game scale and two-times character contact sheet reviewed; alpha and regions checked; original PNG unchanged."
+  }
+}

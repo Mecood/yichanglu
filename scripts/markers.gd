@@ -1,5 +1,7 @@
 extends Node2D
 
+const Art := preload("res://scripts/art.gd")
+
 signal changed(remaining: int)
 signal feedback(message: String)
 
@@ -12,10 +14,10 @@ var points: Dictionary = {}
 var preview_enabled: bool = true
 var pending_placement: bool = false
 var pending_point: Vector2
-var font := SystemFont.new()
+var font: Font
 
 func _ready() -> void:
-	font.font_names = PackedStringArray(["Hiragino Sans GB"])
+	font = Art.font()
 
 func _physics_process(_delta: float) -> void:
 	if pending_placement:
