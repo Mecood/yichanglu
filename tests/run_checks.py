@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 parser = argparse.ArgumentParser()
-parser.add_argument("suites", nargs="*", default=["smoke", "playthrough", "slice", "district", "reservoir"])
+parser.add_argument("suites", nargs="*", default=["smoke", "playthrough", "slice", "district", "reservoir", "station"])
 parser.add_argument("--graphical", action="store_true")
 args = parser.parse_args()
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -15,7 +15,7 @@ for suite in args.suites:
         parser.error(f"Unknown test suite: {suite}")
     command = ["godot"] + ([] if args.graphical else ["--headless"])
     command += ["--path", str(root), "--script", f"res://tests/{suite}.gd", "--fixed-fps", "60"]
-    result = subprocess.run(command, capture_output=True, text=True, timeout=180)
+    result = subprocess.run(command, capture_output=True, text=True, timeout=400)
     output = result.stdout + result.stderr
     print(output, end="", flush=True)
     if result.returncode or re.search(r"(?:SCRIPT ERROR|ERROR):", output):

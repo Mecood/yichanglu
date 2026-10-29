@@ -106,6 +106,8 @@ func nearby_activity(point: Vector2) -> String:
 	return ""
 
 func walkable_position(point: Vector2) -> bool:
+	if point.x >= 6000.0:
+		return $Station.walkable_position(point)
 	if point.x >= 3000.0:
 		return $Reservoir.walkable_position(point)
 	if not Rect2(14, 14, 2572, 1772).has_point(point):
@@ -116,6 +118,8 @@ func walkable_position(point: Vector2) -> bool:
 	return $District.walkable_position(point)
 
 func location_name(point: Vector2) -> String:
+	if point.x >= 6000.0:
+		return "山顶校准站"
 	if point.x >= 3000.0:
 		return "回声水库"
 	if Rect2(140, 100, 900, 620).has_point(point):
