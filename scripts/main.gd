@@ -1,0 +1,635 @@
+extends Node2D
+
+const SaveStore := preload("res://scripts/save_store.gd")
+
+const InvestigationLog := preload("res://scripts/investigation_log.gd")
+
+@export var save_path: String = "user://investigation.json"
+var force_new_game: bool = false
+
+@onready var markers: Node2D = $World/Markers
+@onready var world: Node2D = $World
+@onready var road: Node2D = $World/RoadAnomaly
+@onready var player: CharacterBody2D = $World/Player
+var hint: Label
+var flashlight_label: Label
+var pause_panel: ColorRect
+var resume_button: Button
+var message_remaining: float = 0.0
+var transition_overlay: ColorRect
+var location_label: Label
+var old_record_found: bool = false
+var investigation := InvestigationLog.new()
+var marker_label: Label
+var journal_panel: ColorRect
+var journal_text: RichTextLabel
+var journal_close: Button
+var restart_button: Button
+var restart_confirm: ConfirmationDialog
+var store: RefCounted
+var session_ready: bool = false
+var safe_position := Vector2(480, 1050)
+var meter_parts_collected: bool = false
+var player_has_spatial_meter: bool = false
+var handling_component_location: String = "unissued"
+var ending_returned: bool = false
+var selected_tool: String = "marker"
+var inventory_label: Label
+var save_label: Label
+var activity_panel: ColorRect
+var activity_content: VBoxContainer
+var activity_id: String = ""
+var start_panel: ColorRect
+var start_description: Label
+var continue_button: Button
+var new_game_button: Button
+var boot_result: Dictionary = {}
+var quit_confirm: ConfirmationDialog
+
+func _ready() -> void:
+	store = SaveStore.new(save_path)
+	_build_ui()
+	player.flashlight_changed.connect(_update_flashlight)
+	_update_flashlight(player.flashlight_on)
+	road.passage_started.connect(_on_passage_started)
+	road.passage_progress.connect(_on_passage_progress)
+	road.arrived.connect(_on_arrived)
+	markers.changed.connect(_update_markers)
+	markers.feedback.connect(_show_message)
+	_update_markers(3)
+	road.blocked.connect(_show_message.bind("入口已封闭，可在控制箱拆除围挡。"))
+	get_tree().auto_accept_quit = false
+	get_tree().root.close_requested.connect(_quit_game)
+	_refresh_inventory()
+	if force_new_game:
+		session_ready = true
+		_save_progress()
+	else:
+		boot_result = store.load_progress()
+		if boot_result.status == "missing":
+			session_ready = true
+			_save_progress()
+		else:
+			_open_start_menu()
+
+func _process(delta: float) -> void:
+	if get_tree().paused:
+		return
+	if road.travelling:
+		return
+	_observe_seam()
+	var nearby_exit: String = road.nearby_mouth(player.position)
+	if not nearby_exit.is_empty():
+		location_label.text = "所在：" + str(road.EXIT_NAMES[nearby_exit])
+	message_remaining = maxf(0.0, message_remaining - delta)
+	if message_remaining > 0.0:
+		return
+	var marker_id: int = markers.nearest_marker()
+	if marker_id >= 0:
+		hint.text = "E  回收标记 %d" % marker_id
+		return
+	var activity: String = world.nearby_activity(player.position)
+	if not activity.is_empty():
+		hint.text = "E  " + str(world.ACTIVITY_NAMES[activity])
+		return
+	var sign_index: int = world.nearby_sign(player.position)
+	if sign_index >= 0:
+		hint.text = "E  查看记录" if sign_index == 2 else "E  查看路牌 / 试验纸"
+	elif not road.nearby_mouth(player.position).is_empty():
+		hint.text = "沿箭头向前跨过接缝；留意随身设备与路面线形。"
+	else:
+		hint.text = "沿山路前往道路监测点，靠近路牌按 E 查看。"
+
+func _input(event: InputEvent) -> void:
+	# Tab 在 GUI 焦点切换之前处理，记录面板始终能用同一按键关闭。
+	if event.is_action_pressed("investigation_log") and not event.is_echo():
+		if journal_panel.visible:
+			_close_journal()
+		elif not get_tree().paused and not road.travelling and not road.waiting_for_release:
+			markers.pending_placement = false
+			journal_text.text = investigation.render()
+			journal_text.scroll_to_line(0)
+			journal_panel.show()
+			get_tree().paused = true
+			journal_close.grab_focus()
+		get_viewport().set_input_as_handled()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+		if start_panel.visible:
+			get_viewport().set_input_as_handled()
+			return
+		if activity_panel.visible:
+			_close_activity()
+		elif restart_confirm.visible:
+			restart_confirm.hide()
+			restart_button.grab_focus()
+		elif journal_panel.visible:
+			_close_journal()
+		else:
+			_set_paused(not get_tree().paused)
+		get_viewport().set_input_as_handled()
+	elif not get_tree().paused and not road.travelling and not road.waiting_for_release and event.is_action_pressed("interact") and not event.is_echo():
+		if markers.recover_nearby():
+			get_viewport().set_input_as_handled()
+			return
+		var activity: String = world.nearby_activity(player.position)
+		if not activity.is_empty():
+			_open_activity(activity)
+			get_viewport().set_input_as_handled()
+			return
+		var sign_index: int = world.nearby_sign(player.position)
+		if sign_index >= 0:
+			hint.text = world.SIGN_TEXT[sign_index]
+			if sign_index == 2:
+				old_record_found = true
+			investigation.add_fact("document_%d" % sign_index, str(world.SIGN_TEXT[sign_index]))
+			message_remaining = 8.0
+			_save_progress()
+			get_viewport().set_input_as_handled()
+
+	elif not get_tree().paused and not player.movement_locked:
+		if event.is_action_pressed("select_marker") and not event.is_echo():
+			selected_tool = "marker"
+			markers.preview_enabled = true
+			_show_message("已选中标记。左键放置，靠近后按 E 回收。")
+		elif event.is_action_pressed("select_meter") and not event.is_echo():
+			if player_has_spatial_meter:
+				selected_tool = "meter"
+				markers.preview_enabled = false
+				_show_message("已选中测距器。走近接缝，左键测量。")
+			else:
+				_show_message("尚无测距器。可在设备棚找到零件，到据点组装。")
+		elif event.is_action_pressed("cancel_tool"):
+			selected_tool = "none"
+			markers.preview_enabled = false
+			markers.pending_placement = false
+			_show_message("已取消使用工具；按 1 或 2 重新选择。")
+		elif event.is_action_pressed("use_tool"):
+			var target: Vector2 = get_canvas_transform().affine_inverse() * (event as InputEventMouseButton).position
+			if selected_tool == "meter":
+				_measure(target)
+			elif selected_tool == "marker":
+				markers.pending_point = target
+				markers.pending_placement = true
+		else:
+			return
+		get_viewport().set_input_as_handled()
+
+func _build_ui() -> void:
+	var ui := Control.new()
+	$UI.add_child(ui)
+	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var theme := Theme.new()
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray(["Hiragino Sans GB"])
+	theme.default_font = font
+	theme.default_font_size = 18
+	ui.theme = theme
+	var header := PanelContainer.new()
+	ui.add_child(header)
+	header.position = Vector2(24, 24)
+	header.custom_minimum_size.x = 520
+	var margin := MarginContainer.new()
+	for side in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 16)
+	header.add_child(margin)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 8)
+	margin.add_child(stack)
+	var title := _label("异域调查录", 28)
+	stack.add_child(title)
+	stack.add_child(_label("探索测试  /  占位画面", 16))
+	stack.add_child(_label("WASD 移动   F 手电   E 查看/回收   Tab 记录", 16))
+	stack.add_child(_label("1 标记  2 测距器  左键使用  右键取消  Esc 暂停", 16))
+	marker_label = _label("", 16)
+	stack.add_child(marker_label)
+	flashlight_label = _label("", 16)
+	stack.add_child(flashlight_label)
+	location_label = _label("所在：调查据点", 16)
+	stack.add_child(location_label)
+	inventory_label = _label("", 15)
+	stack.add_child(inventory_label)
+	save_label = _label("", 15)
+	stack.add_child(save_label)
+	var footer := PanelContainer.new()
+	ui.add_child(footer)
+	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	footer.offset_left = 24
+	footer.offset_right = -24
+	footer.offset_top = -90
+	footer.offset_bottom = -24
+	hint = _label("", 18)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	footer.add_child(hint)
+	transition_overlay = ColorRect.new()
+	ui.add_child(transition_overlay)
+	transition_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	transition_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	transition_overlay.hide()
+	var transition_center := CenterContainer.new()
+	transition_overlay.add_child(transition_center)
+	transition_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	transition_center.add_child(_label("道路正在延伸……", 26))
+	pause_panel = ColorRect.new()
+	ui.add_child(pause_panel)
+	pause_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_panel.color = Color(0.04, 0.07, 0.06, 0.92)
+	pause_panel.hide()
+	var center := CenterContainer.new()
+	pause_panel.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var menu := VBoxContainer.new()
+	menu.custom_minimum_size = Vector2(400, 0)
+	menu.add_theme_constant_override("separation", 18)
+	center.add_child(menu)
+	menu.add_child(_label("调查暂停", 30))
+	menu.add_child(_label("关键行动后自动存档，退出时也会保存。
+重开会覆盖当前调查，可先取消以保留进度。", 16))
+	resume_button = Button.new()
+	resume_button.text = "继续探索"
+	resume_button.custom_minimum_size.y = 48
+	resume_button.pressed.connect(_set_paused.bind(false))
+	menu.add_child(resume_button)
+	restart_button = Button.new()
+	restart_button.text = "重开本轮"
+	restart_button.custom_minimum_size.y = 48
+	restart_button.pressed.connect(_request_restart)
+	menu.add_child(restart_button)
+	var quit_button := Button.new()
+	quit_button.text = "退出小样"
+	quit_button.custom_minimum_size.y = 48
+	quit_button.pressed.connect(_quit_game)
+	menu.add_child(quit_button)
+	_build_journal(ui)
+	_build_restart_dialog(ui)
+	_build_progress_panels(ui)
+
+func _label(text: String, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	return label
+
+func _update_flashlight(enabled: bool) -> void:
+	flashlight_label.text = "手电：%s  ·  无电量消耗" % ("开启" if enabled else "关闭")
+
+func _set_paused(enabled: bool) -> void:
+	journal_panel.hide()
+	if enabled:
+		markers.pending_placement = false
+	get_tree().paused = enabled
+	pause_panel.visible = enabled
+	if enabled:
+		resume_button.grab_focus()
+	else:
+		resume_button.release_focus()
+
+func _on_passage_started() -> void:
+	hint.text = "道路的轮廓正在变化……"
+	message_remaining = 0.0
+
+func _on_passage_progress(opacity: float) -> void:
+	transition_overlay.color = Color(0.025, 0.05, 0.045, opacity)
+	transition_overlay.visible = opacity > 0.001
+
+func _on_arrived(exit_id: String) -> void:
+	investigation.record_passage(road.source_exit, road.light_at_entry, exit_id, road.mode_at_entry)
+	safe_position = player.position
+	if exit_id == "B":
+		_finish_local_investigation()
+	investigation.add_fact("visited_" + exit_id, "已亲自抵达" + str(road.EXIT_NAMES[exit_id]) + "。")
+	var exit_name: String = road.EXIT_NAMES[exit_id]
+	location_label.text = "所在：" + exit_name
+	hint.text = "已到达%s。松开方向键，再沿箭头走入返回口。" % exit_name
+	message_remaining = 5.0
+	_save_progress()
+
+func _observe_seam() -> void:
+	if player.position.distance_to(road.MOUTHS["M"]) <= 170.0:
+		if road.entrance_mode != "natural":
+			investigation.add_fact("mode_" + road.entrance_mode, "监测点入口当前已" + ("稳定，线形保持固定。" if road.entrance_mode == "stabilized" else "封闭，围挡阻止通行。"))
+			return
+		var light: bool = player.flashlight_on
+		investigation.add_fact("seam_light" if light else "seam_dark",
+			"在监测点，手电开启时接缝呈暖色双线。" if light else "在监测点，手电关闭时接缝呈冷色断线。")
+
+func _update_markers(remaining: int) -> void:
+	marker_label.text = "标记：%d / 3 可用 · 靠近后按 E 回收" % remaining
+	_save_progress()
+
+func _show_message(message: String) -> void:
+	hint.text = message
+	message_remaining = 4.0
+
+func _build_journal(ui: Control) -> void:
+	journal_panel = ColorRect.new()
+	ui.add_child(journal_panel)
+	journal_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	journal_panel.color = Color(0.04, 0.07, 0.06, 0.94)
+	journal_panel.hide()
+	var panel := PanelContainer.new()
+	journal_panel.add_child(panel)
+	panel.anchor_left = 0.12
+	panel.anchor_right = 0.88
+	panel.anchor_top = 0.06
+	panel.anchor_bottom = 0.94
+	var margin := MarginContainer.new()
+	panel.add_child(margin)
+	for side in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 24)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 16)
+	margin.add_child(content)
+	content.add_child(_label("调查记录", 28))
+	content.add_child(_label("仅记录本轮亲历的事实。阅读时现场暂停；鼠标滚轮翻阅。", 16))
+	journal_text = RichTextLabel.new()
+	journal_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	journal_text.selection_enabled = true
+	content.add_child(journal_text)
+	journal_close = Button.new()
+	journal_close.text = "返回现场（Tab / Esc）"
+	journal_close.custom_minimum_size.y = 44
+	journal_close.pressed.connect(_close_journal)
+	content.add_child(journal_close)
+
+func _close_journal() -> void:
+	markers.pending_placement = false
+	journal_panel.hide()
+	journal_close.release_focus()
+	get_tree().paused = false
+
+func _build_restart_dialog(ui: Control) -> void:
+	restart_confirm = ConfirmationDialog.new()
+	ui.add_child(restart_confirm)
+	restart_confirm.title = "重开本轮"
+	restart_confirm.dialog_text = "重开会覆盖当前存档，清除工具、处理结果和调查记录，并回到据点。"
+	restart_confirm.ok_button_text = "确认重开"
+	restart_confirm.cancel_button_text = "继续当前调查"
+	restart_confirm.theme = ui.theme
+	restart_confirm.exclusive = true
+	restart_confirm.confirmed.connect(_restart_round)
+	restart_confirm.canceled.connect(_focus_after_cancel)
+
+func _request_restart() -> void:
+	if not pause_panel.visible and not start_panel.visible:
+		return
+	restart_confirm.popup_centered(Vector2i(600, 180))
+	restart_confirm.get_cancel_button().grab_focus()
+
+func _restart_round() -> void:
+	var tree := get_tree()
+	for action in ["move_left", "move_right", "move_up", "move_down"]:
+		Input.action_release(action)
+	var next_game: Node = load("res://scenes/main.tscn").instantiate()
+	next_game.save_path = save_path
+	next_game.force_new_game = true
+	var error := tree.change_scene_to_node(next_game)
+	if error != OK:
+		push_error("重开失败：%s" % error_string(error))
+		return
+	tree.paused = false
+
+func _panel_content(ui: Control) -> VBoxContainer:
+	var shade := ColorRect.new()
+	ui.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.04, 0.07, 0.06, 0.95)
+	var center := CenterContainer.new()
+	shade.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var content := VBoxContainer.new()
+	content.custom_minimum_size = Vector2(600, 0)
+	content.add_theme_constant_override("separation", 16)
+	center.add_child(content)
+	shade.hide()
+	return content
+
+func _menu_button(parent: VBoxContainer, text: String, callback: Callable, enabled: bool = true) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size.y = 44
+	button.disabled = not enabled
+	button.pressed.connect(callback)
+	parent.add_child(button)
+	return button
+
+func _build_progress_panels(ui: Control) -> void:
+	activity_content = _panel_content(ui)
+	activity_panel = activity_content.get_parent().get_parent()
+	var start_content := _panel_content(ui)
+	start_panel = start_content.get_parent().get_parent()
+	start_content.add_child(_label("异域调查录", 32))
+	start_description = _label("", 18)
+	start_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	start_content.add_child(start_description)
+	continue_button = _menu_button(start_content, "继续上次调查", _continue_game)
+	new_game_button = _menu_button(start_content, "开始新调查", _request_restart)
+	_menu_button(start_content, "退出", _quit_game)
+	quit_confirm = ConfirmationDialog.new()
+	ui.add_child(quit_confirm)
+	quit_confirm.exclusive = true
+	quit_confirm.canceled.connect(_cancel_failed_quit)
+	quit_confirm.title = "本次进度尚未保存"
+	quit_confirm.ok_button_text = "仍然退出"
+	quit_confirm.cancel_button_text = "留在游戏"
+	quit_confirm.confirmed.connect(func() -> void: get_tree().quit())
+
+func _open_start_menu() -> void:
+	start_panel.show()
+	get_tree().paused = true
+	continue_button.disabled = boot_result.status == "corrupt"
+	continue_button.text = "恢复上一份有效存档" if boot_result.status == "backup" else "继续上次调查"
+	start_description.text = "发现上次的调查进度。工具、记录和处理结果均可继续。"
+	if boot_result.status == "backup":
+		start_description.text = "当前存档无法读取，找到上一份有效备份。可恢复该备份，或确认后开始新调查。"
+	elif boot_result.status == "corrupt":
+		start_description.text = "存档与备份均无法读取，未清空文件。可退出检查文件，或确认后开始新调查。"
+	(continue_button if not continue_button.disabled else new_game_button).grab_focus()
+
+func _focus_after_cancel() -> void:
+	if start_panel.visible:
+		new_game_button.grab_focus()
+	else:
+		restart_button.grab_focus()
+
+func _continue_game() -> void:
+	if boot_result.status not in ["valid", "backup"]:
+		return
+	_apply_state(boot_result.data)
+	start_panel.hide()
+	session_ready = true
+	get_tree().paused = false
+	_save_progress()
+
+func _open_activity(id: String) -> void:
+	if id == "parts":
+		if meter_parts_collected:
+			_show_message("零件箱已经取空，可回据点工作台组装。")
+			return
+		meter_parts_collected = true
+		world.parts_taken = true
+		world.queue_redraw()
+		investigation.add_fact("meter_parts", "在设备棚取得了一套旧仪器零件，可在据点组装测距器。")
+		_refresh_inventory()
+		_save_progress()
+		_show_message("取得一套仪器零件。可回据点组装，也可继续直接实验。")
+		return
+	if id == "workbench":
+		_finish_local_investigation()
+		_save_progress()
+	activity_id = id
+	markers.pending_placement = false
+	get_tree().paused = true
+	activity_panel.show()
+	_refresh_activity()
+
+func _refresh_activity() -> void:
+	for child in activity_content.get_children():
+		activity_content.remove_child(child)
+		child.queue_free()
+	activity_content.add_child(_label(str(world.ACTIVITY_NAMES[activity_id]), 28))
+	var description := _label("", 18)
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	activity_content.add_child(description)
+	if activity_id == "workbench":
+		description.text = "测距器可提前读取空间特征，不决定道路是否通行。
+带回前任记录后，可免费领取一套可拆装的入口处理组件。"
+		_menu_button(activity_content, "组装测距器" + ("（已制作）" if player_has_spatial_meter else "（需要设备棚零件）"), _activity_action.bind("craft"), meter_parts_collected and not player_has_spatial_meter)
+		_menu_button(activity_content, "领取处理组件（先取得前任记录）", _activity_action.bind("component"), old_record_found and handling_component_location == "unissued")
+	else:
+		description.text = "稳定：始终通往旧建筑，失去开灯回据点的捷径。
+封闭：停止入口通行，普通山路保留；两者均可拆除。
+当前：" + {"natural": "保持原状", "stabilized": "已稳定", "sealed": "已封闭"}[road.entrance_mode]
+		var available: bool = handling_component_location == "inventory" and road.entrance_mode == "natural"
+		_menu_button(activity_content, "安装稳定锚架", _activity_action.bind("stable"), available)
+		_menu_button(activity_content, "安装封闭围挡", _activity_action.bind("seal"), available)
+		_menu_button(activity_content, "拆除装置，恢复原规则并返还组件", _activity_action.bind("remove"), handling_component_location == "installed")
+		if handling_component_location == "unissued":
+			activity_content.add_child(_label("先将旧建筑记录带回据点，即可领取组件。", 16))
+	var close := _menu_button(activity_content, "返回现场（Esc）", _close_activity)
+	close.grab_focus()
+
+func _activity_action(action: String) -> void:
+	match action:
+		"craft":
+			if not meter_parts_collected or player_has_spatial_meter:
+				return
+			player_has_spatial_meter = true
+			investigation.add_fact("meter_crafted", "已组装便携测距器。按 2 选择，走近接缝左键测量。")
+		"component":
+			if not old_record_found or handling_component_location != "unissued":
+				return
+			handling_component_location = "inventory"
+		"stable", "seal":
+			if handling_component_location != "inventory" or road.entrance_mode != "natural":
+				return
+			handling_component_location = "installed"
+			road.set_mode("stabilized" if action == "stable" else "sealed")
+		"remove":
+			if handling_component_location != "installed":
+				return
+			handling_component_location = "inventory"
+			road.set_mode("natural")
+	_refresh_inventory()
+	_save_progress()
+	_refresh_activity()
+
+func _close_activity() -> void:
+	activity_panel.hide()
+	markers.pending_placement = false
+	get_tree().paused = false
+
+func _measure(target: Vector2) -> void:
+	if not player_has_spatial_meter:
+		return
+	var mouth: Vector2 = road.MOUTHS["M"]
+	if player.position.distance_to(mouth) > 95.0 or target.distance_to(mouth) > 85.0:
+		_show_message("请走近监测点接缝，并点击接缝测量。")
+		return
+	var reading := ""
+	match road.entrance_mode:
+		"sealed": reading = "通路关闭"
+		"stabilized": reading = "固定单回波，连接不再随手电变化"
+		"natural":
+			reading = "双回波 / 短距" if player.flashlight_on else "单回波 / 长距"
+			var target_exit := "B" if player.flashlight_on else "O"
+			if investigation.facts.has("visited_" + target_exit):
+				reading += " · 与" + str(road.EXIT_NAMES[target_exit]) + "出口特征一致"
+	investigation.add_fact("measurement_%s_%s" % [road.entrance_mode, player.flashlight_on], "测距器读数：" + reading + "。")
+	_show_message("测距器：" + reading)
+	_save_progress()
+
+func _refresh_inventory() -> void:
+	inventory_label.text = "零件：%s  测距器：%s  组件：%s" % ["有" if meter_parts_collected and not player_has_spatial_meter else "无", "已制作" if player_has_spatial_meter else "无", {"unissued": "未领取", "inventory": "随身", "installed": "已安装"}[handling_component_location]]
+
+func _finish_local_investigation() -> void:
+	if old_record_found and not ending_returned:
+		ending_returned = true
+		investigation.add_fact("local_conclusion", "已将前任记录带回据点。局部调查完成，可以继续探索或选择如何处理入口。")
+
+func _snapshot() -> Dictionary:
+	if not road.travelling and world.walkable_position(player.position):
+		safe_position = player.position
+	var placed: Array = []
+	for id: int in markers.points:
+		var point: Vector2 = markers.points[id]
+		placed.append({"id": id, "x": point.x, "y": point.y})
+	return {"player": {"x": safe_position.x, "y": safe_position.y, "flashlight": player.flashlight_on}, "entrance_mode": road.entrance_mode, "old_record_found": old_record_found, "meter_parts_collected": meter_parts_collected, "player_has_spatial_meter": player_has_spatial_meter, "handling_component_location": handling_component_location, "ending_returned": ending_returned, "selected_tool": selected_tool, "current_exit": road.current_exit, "markers": placed, "investigation": investigation.to_data()}
+
+func _save_progress() -> bool:
+	if not session_ready:
+		return true
+	var success: bool = store.write_progress(_snapshot())
+	save_label.text = "进度已自动保存" if success else store.error
+	return success
+
+func _apply_state(data: Dictionary) -> void:
+	old_record_found = data.old_record_found
+	meter_parts_collected = data.meter_parts_collected
+	player_has_spatial_meter = data.player_has_spatial_meter
+	handling_component_location = data.handling_component_location
+	ending_returned = data.ending_returned
+	selected_tool = data.selected_tool
+	road.set_mode(data.entrance_mode)
+	road.current_exit = data.current_exit
+	player.position = Vector2(data.player.x, data.player.y)
+	if not world.walkable_position(player.position):
+		player.position = road.MOUTHS[data.current_exit] + road.LANDING_OFFSET
+	safe_position = player.position
+	road.previous_position = player.position
+	road.travelling = false
+	road.waiting_for_release = false
+	player.movement_locked = false
+	player.flashlight_on = data.player.flashlight
+	player.queue_redraw()
+	road.queue_redraw()
+	markers.points.clear()
+	for marker: Dictionary in data.markers:
+		markers.points[int(marker.id)] = Vector2(marker.x, marker.y)
+	markers.preview_enabled = selected_tool == "marker"
+	markers.pending_placement = false
+	markers.queue_redraw()
+	investigation.from_data(data.investigation)
+	world.parts_taken = meter_parts_collected
+	world.queue_redraw()
+	player.get_node("Camera2D").reset_smoothing()
+	_update_flashlight(player.flashlight_on)
+	_update_markers(3 - markers.points.size())
+	_refresh_inventory()
+
+func _quit_game() -> void:
+	if _save_progress():
+		get_tree().quit()
+	else:
+		markers.pending_placement = false
+		get_tree().paused = true
+		quit_confirm.dialog_text = store.error + "
+仍然退出将丢失尚未保存的进度。"
+		quit_confirm.popup_centered(Vector2i(600, 180))
+		quit_confirm.get_cancel_button().grab_focus()
+
+func _cancel_failed_quit() -> void:
+	get_tree().paused = pause_panel.visible or start_panel.visible or journal_panel.visible or activity_panel.visible

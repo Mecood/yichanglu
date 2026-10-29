@@ -1,0 +1,12 @@
+.godot/
+.DS_Store
+exports/
+*.log
+
+# Keep project docs/tests even when global Git rules ignore these names.
+!docs/
+!docs/**
+!tests/
+!tests/**
+
+artifacts/*.import

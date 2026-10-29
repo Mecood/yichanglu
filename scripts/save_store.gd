@@ -1,0 +1,144 @@
+extends RefCounted
+
+var path: String
+var error: String = ""
+
+func _init(file_path: String) -> void:
+	path = file_path
+
+func load_progress() -> Dictionary:
+	var primary := _read(path)
+	if primary.status == "valid":
+		return primary
+	var backup := _read(path + ".bak")
+	if backup.status == "valid":
+		backup.status = "backup"
+		return backup
+	return {"status": "missing" if primary.status == "missing" and backup.status == "missing" else "corrupt", "data": {}}
+
+func _read(file_path: String) -> Dictionary:
+	if not FileAccess.file_exists(file_path):
+		return {"status": "missing", "data": {}}
+	var file := FileAccess.open(file_path, FileAccess.READ)
+	if file == null or file.get_length() > 262144:
+		return {"status": "corrupt", "data": {}}
+	var parser := JSON.new()
+	if parser.parse(file.get_as_text()) != OK:
+		return {"status": "corrupt", "data": {}}
+	var wrapper: Variant = parser.data
+	if not wrapper is Dictionary or wrapper.get("version") != 1 or not wrapper.get("payload") is String:
+		return {"status": "corrupt", "data": {}}
+	var body: String = wrapper.payload
+	if wrapper.get("checksum") != body.sha256_text():
+		return {"status": "corrupt", "data": {}}
+	if parser.parse(body) != OK:
+		return {"status": "corrupt", "data": {}}
+	var data: Variant = parser.data
+	return {"status": "valid", "data": data} if valid_data(data) else {"status": "corrupt", "data": {}}
+
+func valid_data(data: Variant) -> bool:
+	if not data is Dictionary:
+		return false
+	for key in ["old_record_found", "meter_parts_collected", "player_has_spatial_meter", "ending_returned"]:
+		if not data.get(key) is bool:
+			return false
+	if data.get("entrance_mode") not in ["natural", "stabilized", "sealed"] or data.get("current_exit") not in ["B", "M", "O"]:
+		return false
+	var component: Variant = data.get("handling_component_location")
+	if component not in ["unissued", "inventory", "installed"]:
+		return false
+	if (data.entrance_mode != "natural") != (component == "installed"):
+		return false
+	if component != "unissued" and not data.old_record_found:
+		return false
+	if data.player_has_spatial_meter and not data.meter_parts_collected:
+		return false
+	if data.ending_returned and not data.old_record_found:
+		return false
+	if data.get("selected_tool") not in ["marker", "meter", "none"] or (data.selected_tool == "meter" and not data.player_has_spatial_meter):
+		return false
+	var player: Variant = data.get("player")
+	if not _point_valid(player) or not player.get("flashlight") is bool:
+		return false
+	var markers: Variant = data.get("markers")
+	if not markers is Array or markers.size() > 3:
+		return false
+	var ids: Array = []
+	for marker: Variant in markers:
+		if not _point_valid(marker) or not (marker.get("id") is int or marker.get("id") is float):
+			return false
+		var id: float = float(marker.id)
+		if not is_finite(id) or id != float(int(id)) or int(id) not in [1, 2, 3] or int(id) in ids:
+			return false
+		ids.append(int(id))
+	var log_data: Variant = data.get("investigation")
+	if not log_data is Dictionary or not log_data.get("facts") is Dictionary or log_data.facts.size() > 64:
+		return false
+	for key: Variant in log_data.facts:
+		if not key is String or not log_data.facts[key] is String or log_data.facts[key].length() > 2048:
+			return false
+	if not log_data.get("passages") is Array or log_data.passages.size() > 12:
+		return false
+	for row: Variant in log_data.passages:
+		if not row is String or row.length() > 512:
+			return false
+	if not log_data.get("condition_counts") is Dictionary or not log_data.get("returns_seen") is Array:
+		return false
+	for source: Variant in log_data.returns_seen:
+		if source not in ["B", "O"]:
+			return false
+	for value: Variant in [log_data.get("total_passages"), log_data.condition_counts.get("on"), log_data.condition_counts.get("off")]:
+		if not (value is int or value is float) or not is_finite(float(value)) or value < 0 or value > 1000000000 or float(int(value)) != float(value):
+			return false
+	return log_data.passages.size() <= log_data.total_passages and log_data.condition_counts.on + log_data.condition_counts.off <= log_data.total_passages
+
+func _point_valid(point: Variant) -> bool:
+	if not point is Dictionary:
+		return false
+	for key in ["x", "y"]:
+		if not (point.get(key) is int or point.get(key) is float) or not is_finite(float(point[key])):
+			return false
+	return point.x >= 14 and point.x <= 2586 and point.y >= 14 and point.y <= 1786
+
+func write_progress(data: Dictionary) -> bool:
+	error = ""
+	if not valid_data(data):
+		error = "存档状态未通过校验，已保留原文件。"
+		return false
+	var directory := ProjectSettings.globalize_path(path.get_base_dir())
+	var result := DirAccess.make_dir_recursive_absolute(directory)
+	if result != OK:
+		error = "无法创建存档目录：" + error_string(result)
+		return false
+	var body := JSON.stringify(data)
+	var encoded := JSON.stringify({"version": 1, "payload": body, "checksum": body.sha256_text()})
+	if not _write_file(path + ".tmp", encoded):
+		return false
+	if _read(path + ".tmp").status != "valid":
+		error = "临时存档校验失败，已保留原文件。"
+		return false
+	if _read(path).status == "valid":
+		if not _write_file(path + ".bak.tmp", FileAccess.get_file_as_string(path)):
+			return false
+		if not _replace(path + ".bak.tmp", path + ".bak"):
+			return false
+	return _replace(path + ".tmp", path)
+
+func _write_file(file_path: String, text: String) -> bool:
+	var file := FileAccess.open(file_path, FileAccess.WRITE)
+	if file == null:
+		error = "无法写入存档：" + error_string(FileAccess.get_open_error())
+		return false
+	file.store_string(text)
+	file.flush()
+	var result := file.get_error()
+	file.close()
+	if result != OK:
+		error = "存档写入失败：" + error_string(result)
+	return result == OK
+
+func _replace(source: String, target: String) -> bool:
+	var result := DirAccess.rename_absolute(ProjectSettings.globalize_path(source), ProjectSettings.globalize_path(target))
+	if result != OK:
+		error = "无法替换存档，已保留旧文件：" + error_string(result)
+	return result == OK
