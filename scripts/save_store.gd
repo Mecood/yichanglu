@@ -1,5 +1,7 @@
 extends RefCounted
 
+const District := preload("res://scripts/district.gd")
+
 var path: String
 var error: String = ""
 
@@ -55,6 +57,10 @@ func valid_data(data: Variant) -> bool:
 		return false
 	if data.ending_returned and not data.old_record_found:
 		return false
+	# v0.3 文件没有地区字段，读取后由场景补默认值，保留原调查进度。
+	if data.has("district"):
+		if not District.valid_data(data.district):
+			return false
 	if data.get("selected_tool") not in ["marker", "meter", "none"] or (data.selected_tool == "meter" and not data.player_has_spatial_meter):
 		return false
 	var player: Variant = data.get("player")
@@ -90,6 +96,8 @@ func valid_data(data: Variant) -> bool:
 	for value: Variant in [log_data.get("total_passages"), log_data.condition_counts.get("on"), log_data.condition_counts.get("off")]:
 		if not (value is int or value is float) or not is_finite(float(value)) or value < 0 or value > 1000000000 or float(int(value)) != float(value):
 			return false
+	if data.has("district") and data.district.shared_evidence and log_data.total_passages < 1:
+		return false
 	return log_data.passages.size() <= log_data.total_passages and log_data.condition_counts.on + log_data.condition_counts.off <= log_data.total_passages
 
 func _point_valid(point: Variant) -> bool:

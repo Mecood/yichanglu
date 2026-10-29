@@ -1,0 +1,189 @@
+extends Node2D
+
+signal changed(message: String)
+signal observed(id: String, text: String)
+
+const WALLS: Array[Rect2] = [
+	Rect2(140, 100, 900, 20), Rect2(140, 100, 20, 520),
+	Rect2(140, 600, 140, 20), Rect2(400, 600, 640, 20),
+	Rect2(1020, 100, 20, 100), Rect2(1020, 300, 20, 320),
+	Rect2(700, 100, 24, 240), Rect2(700, 450, 24, 170)
+]
+const GATE := Rect2(700, 340, 24, 110)
+const POINTS := {"factory_weight": Vector2(340, 460), "factory_A": Vector2(520, 400), "factory_B": Vector2(850, 400), "factory_lamp": Vector2(610, 540), "factory_archive": Vector2(910, 245)}
+const NAMES := {"factory_weight": "搬运配重", "factory_A": "承重台 A · 放下 / 取回配重", "factory_B": "承重台 B · 放下 / 取回配重", "factory_lamp": "切换车间照明", "factory_archive": "查看事故档案", "resident": "与林岚交谈"}
+const DEFAULTS := {"lamp_on": true, "weight_location": "rack", "archive_found": false, "met_lan": false, "shared_evidence": false}
+
+@onready var player: CharacterBody2D = get_parent().get_node("Player")
+@onready var road: Node2D = get_parent().get_node("RoadAnomaly")
+var lamp_on: bool = true
+var weight_location: String = "rack"
+var archive_found: bool = false
+var met_lan: bool = false
+var shared_evidence: bool = false
+var gate_open: bool = false
+var safety_hold: bool = false
+var receiver_loaded: bool = false
+var source_loaded: bool = false
+var gate_shape: CollisionShape2D
+var font := SystemFont.new()
+
+func _ready() -> void:
+	font.font_names = PackedStringArray(["Hiragino Sans GB"])
+	for rect in WALLS:
+		_add_collision(rect)
+	gate_shape = _add_collision(GATE)
+	process_physics_priority = 2
+
+func _add_collision(rect: Rect2) -> CollisionShape2D:
+	var body := StaticBody2D.new()
+	var collision := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = rect.size
+	collision.shape = shape
+	body.position = rect.get_center()
+	body.add_child(collision)
+	add_child(body)
+	return collision
+
+func _physics_process(_delta: float) -> void:
+	source_loaded = weight_location == "source" or player.position.distance_to(POINTS.factory_A) <= 30.0
+	var standing_b: bool = player.position.distance_to(POINTS.factory_B) <= 30.0
+	receiver_loaded = weight_location == "receiver" or standing_b or (not lamp_on and source_loaded)
+	# 防夹只延迟关门；离开门洞后恢复承重规则。
+	safety_hold = gate_open and not receiver_loaded and GATE.grow(16).has_point(player.position)
+	var desired_open: bool = receiver_loaded or safety_hold
+	if gate_open != desired_open:
+		gate_open = desired_open
+		gate_shape.set_deferred("disabled", gate_open)
+	if player.position.distance_to(POINTS.factory_A) <= 30.0 and weight_location != "receiver":
+		observed.emit("factory_foot_lit" if lamp_on else "factory_foot_dark", "站在 A 台，车间灯亮时 B 指示灯不响应。" if lamp_on else "站在 A 台，车间灯灭时 B 指示灯与闸门同时响应。")
+	if standing_b:
+		observed.emit("factory_foot_b", "直接站上 B 台时，B 指示灯亮起，闸门打开。")
+	queue_redraw()
+
+func resident_position() -> Vector2:
+	if shared_evidence and road.entrance_mode == "stabilized":
+		return Vector2(2180, 1605)
+	if shared_evidence and road.entrance_mode == "sealed":
+		return Vector2(745, 1000)
+	return Vector2(820, 700)
+
+func nearby_activity(point: Vector2) -> String:
+	if point.distance_to(resident_position()) <= 68.0:
+		return "resident"
+	for id: String in POINTS:
+		if point.distance_to(POINTS[id]) <= 65.0:
+			return id
+	return ""
+
+func interact(id: String) -> void:
+	if id == "factory_lamp":
+		lamp_on = not lamp_on
+		observed.emit("factory_switch", "车间照明由墙上开关控制；手电与车间灯是两个独立条件。")
+		changed.emit("车间灯已" + ("开启。观察承重台和闸门的变化。" if lamp_on else "关闭。承重台之间出现细线。"))
+	elif id in ["factory_weight", "factory_A", "factory_B"]:
+		var destination: String = {"factory_weight": "rack", "factory_A": "source", "factory_B": "receiver"}[id]
+		if weight_location == destination:
+			weight_location = "carried"
+			changed.emit("拿起唯一的铁配重。靠近任一承重台按 E 放下，也可放回原架。")
+		elif weight_location == "carried":
+			weight_location = destination
+			if destination != "rack":
+				observed.emit("factory_weight_" + destination, "已把铁配重放在 " + ("A" if destination == "source" else "B") + " 台，可离开台面观察闸门。")
+			changed.emit("配重已放下。可以切换车间照明，再比较 B 台和闸门。")
+		else:
+			changed.emit("这里没有配重。原架和两个承重台共用同一个铁配重。")
+	elif id == "factory_archive":
+		archive_found = true
+		observed.emit("factory_archive", "停工事故档案：试验电路并未失效，而是负载出现在另一台秤上。前任调查员沈砚随后前往北侧的回声水库，寻找第三处同频响应。")
+		changed.emit("档案已收录：沈砚去了回声水库。可走闸门返回，也可沿东侧检修口离开。")
+
+func meet() -> void:
+	met_lan = true
+	observed.emit("lan_met", "林岚看护停工车间。她希望检查旧建筑的水塔，但不愿在目的地不确定的道路上冒险。")
+
+func share_evidence() -> void:
+	shared_evidence = true
+	observed.emit("lan_evidence", "已向林岚出示亲历的通行记录。她会依据入口的实际状态安排去向：固定通路时去检查水塔，封闭时到据点整理，原状时留在车间。")
+	changed.emit("林岚收下了通行记录，接下来会按道路的实际状态行动。")
+
+func resident_text() -> String:
+	if shared_evidence:
+		match road.entrance_mode:
+			"stabilized": return "林岚：入口已经固定，我来核对水塔和旧图纸。沈砚留下的刻线也在这里。他追的不是一条路，是几个地方相同的响应。\n她已从车间来到旧建筑。"
+			"sealed": return "林岚：既然封了路，我先到据点整理纸本。普通山路还在，车间也随时能去。等你拆掉围挡，我再回去看护设备。\n她已从车间来到据点。"
+		return "林岚：记录比猜测可靠。通路还会变化，我先留在车间；等入口固定，再去检查水塔。\n她已看过你的亲历记录。"
+	return "林岚：我以前在这里修电机，现在只看着这些设备。旧建筑的水塔该查了，可我不想每次出门都赌目的地。\n如果你亲自走过那条路，可以给我看记录；不必先替我解决什么。"
+
+func to_data() -> Dictionary:
+	return {"lamp_on": lamp_on, "weight_location": weight_location, "archive_found": archive_found, "met_lan": met_lan, "shared_evidence": shared_evidence}
+
+func from_data(data: Dictionary) -> void:
+	lamp_on = data.lamp_on
+	weight_location = data.weight_location
+	archive_found = data.archive_found
+	met_lan = data.met_lan
+	shared_evidence = data.shared_evidence
+	queue_redraw()
+
+static func valid_data(data: Variant) -> bool:
+	if not data is Dictionary:
+		return false
+	for key in ["lamp_on", "archive_found", "met_lan", "shared_evidence"]:
+		if not data.get(key) is bool:
+			return false
+	return data.get("weight_location") in ["rack", "source", "receiver", "carried"] and (not data.shared_evidence or data.met_lan)
+
+func walkable_position(point: Vector2) -> bool:
+	for rect in WALLS:
+		if rect.grow(14).has_point(point):
+			return false
+	return gate_open or not GATE.grow(14).has_point(point)
+
+func _draw() -> void:
+	draw_rect(Rect2(140, 100, 900, 520), Color("384844"))
+	draw_rect(Rect2(164, 124, 532, 472), Color("4d5750"))
+	draw_rect(Rect2(728, 124, 288, 472), Color("344b49"))
+	for rect in WALLS:
+		draw_rect(rect, Color("89918a"))
+	var cable := PackedVector2Array([POINTS.factory_A, Vector2(520, 520), Vector2(850, 520), POINTS.factory_B])
+	draw_polyline(cable, Color("536e71") if lamp_on else Color("88d0ce"), 3, true)
+	for id: String in ["factory_A", "factory_B"]:
+		var point: Vector2 = POINTS[id]
+		var active: bool = source_loaded if id == "factory_A" else receiver_loaded
+		draw_rect(Rect2(point - Vector2(35, 35), Vector2(70, 70)), Color("75bdb4") if active else Color("73817b"))
+		draw_rect(Rect2(point - Vector2(29, 29), Vector2(58, 58)), Color("344441"))
+		_text(point + Vector2(-7, 8), "A" if id == "factory_A" else "B", 24)
+		draw_circle(point + Vector2(0, -46), 6, Color("98e6c1") if active else Color("3f5049"))
+	if gate_open:
+		draw_rect(Rect2(700, 320, 24, 20), Color("acc8b3"))
+		draw_line(Vector2(705, 355), Vector2(718, 355), Color("9cd9ad"), 4)
+	else:
+		draw_rect(GATE, Color("a59c75"))
+		for y in range(350, 450, 18):
+			draw_line(Vector2(700, y), Vector2(724, y + 10), Color("5b6251"), 5)
+	_text(Vector2(740, 575), "防夹保持" if safety_hold else ("闸门：开" if gate_open else "闸门：关"), 18)
+	var weight_point: Vector2 = {"rack": POINTS.factory_weight, "source": POINTS.factory_A, "receiver": POINTS.factory_B, "carried": player.position + Vector2(20, 4)}[weight_location]
+	draw_rect(Rect2(POINTS.factory_weight - Vector2(25, 17), Vector2(50, 34)), Color("716c57"))
+	draw_rect(Rect2(weight_point - Vector2(13, 11), Vector2(26, 22)), Color("b4aaa0"))
+	draw_arc(weight_point + Vector2(0, -10), 7, PI, TAU, 12, Color("d1c5ad"), 3)
+	draw_rect(Rect2(POINTS.factory_lamp - Vector2(20, 13), Vector2(40, 26)), Color("a9aa8a"))
+	draw_circle(POINTS.factory_lamp, 7, Color("ffe0a0") if lamp_on else Color("4a6265"))
+	_text(Vector2(450, 175), "车间灯：" + ("亮" if lamp_on else "灭"), 22)
+	_text(Vector2(230, 555), "入口 / 配重架", 18)
+	_text(Vector2(350, 700), "05  停工车间 · 异位承重", 22)
+	_text(Vector2(1055, 250), "← 检修口", 20)
+	_text(Vector2(475, 310), "A", 20)
+	_text(Vector2(835, 310), "B → 闸门", 20)
+	draw_rect(Rect2(880, 220, 60, 40), Color("8a7f61"))
+	draw_rect(Rect2(895, 224, 30, 20), Color("bcc5b0") if archive_found else Color("e7dcb9"))
+	_text(Vector2(825, 190), "事故档案", 20)
+	var npc := resident_position()
+	draw_ellipse(npc + Vector2(0, 14), 16.0, 6.0, Color(0, 0, 0, 0.3))
+	draw_circle(npc - Vector2(0, 13), 10, Color("b9a788"))
+	draw_rect(Rect2(npc - Vector2(11, 4), Vector2(22, 23)), Color("b47e59"))
+	_text(npc + Vector2(-25, -33), "林岚", 18)
+
+func _text(point: Vector2, text: String, size: int) -> void:
+	draw_string(font, point, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color("e0dac4"))

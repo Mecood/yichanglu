@@ -1,0 +1,22 @@
+"""Run source regressions, failing on Godot errors even when the engine exits 0."""
+import argparse
+import pathlib
+import re
+import subprocess
+import sys
+
+parser = argparse.ArgumentParser()
+parser.add_argument("suites", nargs="*", default=["smoke", "playthrough", "slice", "district"])
+parser.add_argument("--graphical", action="store_true")
+args = parser.parse_args()
+root = pathlib.Path(__file__).resolve().parent.parent
+for suite in args.suites:
+    if not re.fullmatch(r"[a-z_]+", suite) or not (root / "tests" / f"{suite}.gd").is_file():
+        parser.error(f"Unknown test suite: {suite}")
+    command = ["godot"] + ([] if args.graphical else ["--headless"])
+    command += ["--path", str(root), "--script", f"res://tests/{suite}.gd", "--fixed-fps", "60"]
+    result = subprocess.run(command, capture_output=True, text=True, timeout=180)
+    output = result.stdout + result.stderr
+    print(output, end="", flush=True)
+    if result.returncode or re.search(r"(?:SCRIPT ERROR|ERROR):", output):
+        sys.exit(result.returncode or 1)

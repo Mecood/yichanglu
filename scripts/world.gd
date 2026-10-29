@@ -5,7 +5,7 @@ const BUILDINGS: Array[Rect2] = [Rect2(290, 735, 330, 205), Rect2(1790, 320, 180
 const ROCKS: Array[Rect2] = [Rect2(790, 790, 130, 110), Rect2(1330, 330, 180, 110), Rect2(1380, 1280, 140, 130)]
 const ROAD := [Vector2(480, 1050), Vector2(1060, 1050), Vector2(1060, 620), Vector2(2120, 620)]
 const SIGNS := [Vector2(650, 1010), Vector2(1970, 570), Vector2(2050, 1590)]
-const SIGN_TEXT := ["调查据点｜沿山路向东，到道路监测点。", "旧试验纸｜仪器没动，灯灭以后，前方却出现了水塔。", "前任记录｜另一地区也发现了同样的接缝。调查员最后写道：别只相信地图。"]
+const SIGN_TEXT := ["调查据点｜沿山路向东到道路监测点；向西北可调查停工车间，也可找林岚了解情况。", "旧试验纸｜仪器没动，灯灭以后，前方却出现了水塔。", "前任记录｜另一地区也发现了同样的接缝。调查员最后写道：别只相信地图。"]
 
 const ACTIVITIES := {"parts": Vector2(1260, 985), "workbench": Vector2(370, 1000), "control": Vector2(2260, 590)}
 const ACTIVITY_NAMES := {"parts": "设备棚零件箱", "workbench": "据点工作台", "control": "入口控制箱"}
@@ -110,4 +110,17 @@ func walkable_position(point: Vector2) -> bool:
 	for rect in BUILDINGS + ROCKS + WALLS:
 		if rect.grow(14).has_point(point):
 			return false
-	return true
+	return $District.walkable_position(point)
+
+func location_name(point: Vector2) -> String:
+	if Rect2(140, 100, 900, 620).has_point(point):
+		return "停工车间"
+	if Rect2(1750, 1190, 650, 494).has_point(point):
+		return "隐藏旧建筑"
+	if point.distance_to(Vector2(2120, 580)) < 400.0:
+		return "道路监测点"
+	if point.distance_to(ACTIVITIES.parts) < 220.0:
+		return "设备棚"
+	if point.distance_to(Vector2(480, 1050)) < 350.0:
+		return "调查据点"
+	return "山口野外"
