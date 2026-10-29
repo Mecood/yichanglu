@@ -31,6 +31,7 @@ script = ExtResource("8")
 
 [node name="Player" parent="World" instance=ExtResource("3")]
 position = Vector2(480, 1050)
+z_index = 2
 
 [node name="RoadAnomaly" type="Node2D" parent="World"]
 script = ExtResource("4")

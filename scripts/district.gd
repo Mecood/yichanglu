@@ -1,6 +1,7 @@
 extends Node2D
 
 const Art := preload("res://scripts/art.gd")
+const ResidentBody := preload("res://scripts/resident_body.gd")
 
 signal changed(message: String)
 signal observed(id: String, text: String)
@@ -29,13 +30,22 @@ var receiver_loaded: bool = false
 var source_loaded: bool = false
 var gate_shape: CollisionShape2D
 var font: Font
+var resident_body := ResidentBody.new()
 
 func _ready() -> void:
 	font = Art.font()
 	for rect in WALLS:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
+	resident_body.display_name = "林岚"
+	add_child(resident_body)
+	_sync_resident()
+	road.mode_changed.connect(_sync_resident)
 	process_physics_priority = 2
+
+func _sync_resident(_mode: String = "") -> void:
+	resident_body.position = resident_position()
+	queue_redraw()
 
 func _add_collision(rect: Rect2) -> CollisionShape2D:
 	var body := StaticBody2D.new()
@@ -72,7 +82,7 @@ func resident_position() -> Vector2:
 	return Vector2(820, 700)
 
 func nearby_activity(point: Vector2) -> String:
-	if point.distance_to(resident_position()) <= 68.0:
+	if resident_body.can_interact(point):
 		return "resident"
 	for id: String in POINTS:
 		if point.distance_to(POINTS[id]) <= 65.0:
@@ -107,6 +117,7 @@ func meet() -> void:
 
 func share_evidence() -> void:
 	shared_evidence = true
+	_sync_resident()
 	observed.emit("lan_evidence", "已向林岚出示亲历的通行记录。她会依据入口的实际状态安排去向：固定通路时去检查水塔，封闭时到据点整理，原状时留在车间。")
 	changed.emit("林岚收下了通行记录，接下来会按道路的实际状态行动。")
 
@@ -127,6 +138,7 @@ func from_data(data: Dictionary) -> void:
 	archive_found = data.archive_found
 	met_lan = data.met_lan
 	shared_evidence = data.shared_evidence
+	_sync_resident()
 	queue_redraw()
 
 static func valid_data(data: Variant) -> bool:
@@ -179,9 +191,6 @@ func _draw() -> void:
 	_text(Vector2(835, 310), "B → 闸门", 20)
 	Art.prop(self, 14, Rect2(875, 225, 70, 40))
 	_text(Vector2(825, 190), "事故档案", 20)
-	var npc := resident_position()
-	Art.resident(self, 0, npc)
-	_text(npc + Vector2(-25, -50), "林岚", 18)
 
 func _text(point: Vector2, text: String, size: int) -> void:
 	draw_string(font, point, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color("e0dac4"))

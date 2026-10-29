@@ -99,6 +99,8 @@ func nearby_activity(point: Vector2) -> String:
 	return ""
 
 func walkable_position(point: Vector2) -> bool:
+	if resident_blocks_position(point):
+		return false
 	if point.x >= 6000.0:
 		return $Station.walkable_position(point)
 	if point.x >= 3000.0:
@@ -109,6 +111,19 @@ func walkable_position(point: Vector2) -> bool:
 		if rect.grow(14).has_point(point):
 			return false
 	return $District.walkable_position(point)
+
+func resident_blocks_position(point: Vector2) -> bool:
+	for body: StaticBody2D in get_tree().get_nodes_in_group("resident_bodies"):
+		if body.blocks_point(point):
+			return true
+	return false
+
+func separate_from_resident(point: Vector2) -> Vector2:
+	if resident_blocks_position(point):
+		for offset: Vector2 in [Vector2(0, 40), Vector2(-40, 0), Vector2(40, 0), Vector2(0, -40)]:
+			if walkable_position(point + offset):
+				return point + offset
+	return point
 
 func location_name(point: Vector2) -> String:
 	if point.x >= 6000.0:

@@ -1,6 +1,7 @@
 extends Node2D
 
 const Art := preload("res://scripts/art.gd")
+const ResidentBody := preload("res://scripts/resident_body.gd")
 
 signal changed(message: String)
 signal observed(id: String, text: String)
@@ -27,6 +28,7 @@ var ring_cooldown: float = 0.0
 var gate_shape: CollisionShape2D
 var font: Font
 var cue := AudioStreamPlayer.new()
+var resident_body := ResidentBody.new()
 
 func _ready() -> void:
 	position = ORIGIN
@@ -34,6 +36,10 @@ func _ready() -> void:
 	for rect in OBSTACLES + [Rect2(-40, -40, 2680, 40), Rect2(-40, 1800, 2680, 40), Rect2(-40, 0, 40, 1800), Rect2(2600, 0, 40, 1800)]:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
+	resident_body.display_name = "周弥"
+	resident_body.portrait_index = 1
+	add_child(resident_body)
+	resident_body.position = POINTS.keeper
 	cue.bus = &"SFX"
 	cue.volume_db = -7.0
 	cue.stream = _bell_sound()
@@ -76,6 +82,10 @@ func _physics_process(delta: float) -> void:
 func nearby_activity(point: Vector2) -> String:
 	var local := point - ORIGIN
 	for id: String in POINTS:
+		if id == "keeper":
+			if resident_body.can_interact(point, 70.0):
+				return id
+			continue
 		if local.distance_to(POINTS[id]) <= 70.0:
 			return id
 	return ""
@@ -227,7 +237,7 @@ func _draw() -> void:
 		if id in ["reservoir_east", "reservoir_west"]:
 			Art.prop(self, 11, Rect2(point - Vector2(26, 30), Vector2(52, 56)))
 		elif id == "keeper":
-			Art.resident(self, 1, point)
+			continue
 		elif id == "reservoir_latch":
 			Art.prop(self, 15, Rect2(point - Vector2(27, 28), Vector2(54, 56)))
 		elif id == "reservoir_muffle":
@@ -241,7 +251,6 @@ func _draw() -> void:
 	_text(Vector2(1690, 1060), "东岸钟", 22)
 	_text(Vector2(1640, 790), "机械闸钩：" + ("锁定" if bridge_latched else "释放"), 20)
 	_text(Vector2(1770, 1210), "消音闸：" + ("合上" if silenced else "打开"), 20)
-	_text(Vector2(1985, 1095), "周弥", 20)
 	Art.prop(self, 1, OBSTACLES[2])
 	_text(Vector2(1970, 320), "泵房 / 沈砚的记录", 22)
 	_text(Vector2(1990, 680), "原始记录" + ("（已收录）" if archive_found else ""), 20)

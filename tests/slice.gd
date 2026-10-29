@@ -7,7 +7,13 @@ func _activity_button(prefix: String) -> Button:
 	return null
 
 func _interact_at(point: Vector2) -> void:
-	_check(await _walk_to(point), "实际走到交互点 %s" % point)
+	var approach := point
+	for body: StaticBody2D in get_nodes_in_group("resident_bodies"):
+		if body.global_position.distance_to(point) < 1.0:
+			var offset: Vector2 = player.position - point
+			approach += Vector2(signf(offset.x) * 40, 0) if absf(offset.x) >= absf(offset.y) else Vector2(0, signf(offset.y) * 40)
+			break
+	_check(await _walk_to(approach), "实际走到交互点附近 %s" % point)
 	var marker_first: bool = game.markers.nearest_marker() >= 0
 	_key(KEY_E)
 	await _frames(3)

@@ -845,6 +845,7 @@ func _apply_state(data: Dictionary) -> void:
 	road.set_mode(data.entrance_mode)
 	road.current_exit = data.current_exit
 	player.position = Vector2(data.player.x, data.player.y)
+	player.position = world.separate_from_resident(player.position)
 	if not world.walkable_position(player.position):
 		player.position = {"district": road.MOUTHS[data.current_exit] + road.LANDING_OFFSET, "reservoir": reservoir.ORIGIN + reservoir.SPAWN, "station": station.ORIGIN + station.SPAWN}[region]
 	safe_position = player.position

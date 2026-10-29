@@ -6,6 +6,7 @@ signal passage_started
 signal passage_progress(opacity: float)
 signal arrived(exit_id: String)
 signal blocked
+signal mode_changed(mode: String)
 
 const MOUTHS := {"B": Vector2(700, 1100), "M": Vector2(2120, 510), "O": Vector2(1850, 1450)}
 const EXIT_NAMES := {"B": "调查据点", "M": "道路监测点", "O": "隐藏旧建筑"}
@@ -172,3 +173,4 @@ func set_mode(mode: String) -> void:
 	entrance_mode = mode
 	barrier_shape.set_deferred("disabled", mode != "sealed")
 	queue_redraw()
+	mode_changed.emit(mode)

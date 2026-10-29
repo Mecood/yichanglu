@@ -1,6 +1,7 @@
 extends Node2D
 
 const Art := preload("res://scripts/art.gd")
+const ResidentBody := preload("res://scripts/resident_body.gd")
 
 signal changed(message: String)
 signal observed(id: String, text: String)
@@ -26,6 +27,7 @@ var cooldown: float = 0.0
 var gate_open: bool = false
 var gate_shape: CollisionShape2D
 var font: Font
+var resident_body := ResidentBody.new()
 
 func _ready() -> void:
 	position = ORIGIN
@@ -33,6 +35,10 @@ func _ready() -> void:
 	for rect in WALLS + [Rect2(-40, -40, 2680, 40), Rect2(-40, 1800, 2680, 40), Rect2(-40, 0, 40, 1800), Rect2(2600, 0, 40, 1800)]:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
+	resident_body.display_name = "沈砚"
+	resident_body.portrait_index = 2
+	add_child(resident_body)
+	resident_body.position = POINTS.shen
 	process_physics_priority = 2
 
 func _add_collision(rect: Rect2) -> CollisionShape2D:
@@ -71,6 +77,10 @@ func _physics_process(delta: float) -> void:
 
 func nearby_activity(point: Vector2) -> String:
 	for id: String in POINTS:
+		if id == "shen":
+			if resident_body.can_interact(point, 70.0):
+				return id
+			continue
 		if (point - ORIGIN).distance_to(POINTS[id]) <= 70.0:
 			return id
 	return ""
@@ -162,7 +172,7 @@ func _draw() -> void:
 	for id: String in POINTS:
 		var point: Vector2 = POINTS[id]
 		if id == "shen":
-			Art.resident(self, 2, point)
+			continue
 		elif id == "station_source":
 			Art.prop(self, 10, Rect2(point - Vector2(20, 30), Vector2(40, 60)))
 		elif id == "station_terminal":
@@ -173,7 +183,7 @@ func _draw() -> void:
 	_text(Vector2(680, 190), "北侧检修栈道 · 随时可走", 23)
 	_text(Vector2(700, 950), "校准源 · E 发出脉冲", 23)
 	_text(Vector2(1280, 1000), "屏障闸：" + ("打开" if gate_open else "关闭"), 22)
-	_text(Vector2(1530, 660), "沈砚 / 原始记录 →", 23)
+	_text(Vector2(1900, 650), "原始记录 →", 23)
 	_text(Vector2(1640, 1080), "记录终端：" + str(OUTCOME_NAMES[disposition]), 22)
 	_text(Vector2(1440, 1370), "山顶校准站", 30)
 
