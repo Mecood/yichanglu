@@ -115,7 +115,7 @@ func _walk_to_meter_position() -> void:
 func _service_boundaries() -> void:
 	var store := preload("res://scripts/save_store.gd").new(fixture_path)
 	var saved: Dictionary = game._snapshot()
-	_check(JSON.parse_string(FileAccess.get_file_as_string(fixture_path)).version == 2, "新增字段使用第二版封装，防止旧客户端静默丢弃状态")
+	_check(JSON.parse_string(FileAccess.get_file_as_string(fixture_path)).version == 3, "新增字段使用第三版封装，防止旧客户端静默丢弃状态")
 	for field in ["meter", "cache", "route", "latch"]:
 		var invalid := saved.duplicate(true)
 		match field:

@@ -1,0 +1,200 @@
+extends "res://tests/slice.gd"
+
+var initial: Dictionary
+
+func _run() -> void:
+	create_timer(300.0).timeout.connect(func() -> void:
+		push_error("工厂绞盘流程测试超时")
+		quit(1)
+	)
+	game = load("res://scenes/main.tscn").instantiate()
+	game.save_path = fixture_path
+	game.force_new_game = true
+	root.add_child(game)
+	current_scene = game
+	player = game.player
+	await _frames(4)
+	initial = game._snapshot()
+	await _manual_load_journey()
+	await _monitor_journey()
+	await _weight_journey()
+	await _boundaries()
+	game.road.cue.stop()
+	game.reservoir.cue.stop()
+	game.queue_free()
+	await process_frame
+	OS.delay_msec(100)
+	print("Factory event: %d checks, %d failures; fixture: %s" % [checks, failures, fixture_path])
+	quit(1 if failures > 0 else 0)
+
+func _manual_load_journey() -> void:
+	_check(not game.world.nearby_activity(Vector2(550, 1120)) == "monitor", "未安装时据点没有虚假的监测台交互")
+	for point in [Vector2(1060, 1000), Vector2(1100, 250), Vector2(910, 250), Vector2(850, 400)]:
+		_check(await _walk_to(point), "从开放检修口走入东间 %s" % point)
+	await _frames(190)
+	_check(game.district.receiver_loaded and game.district.hoist.progress == 0.0, "B 台有足压但未启动绞盘时不提升")
+	_check(await _walk_to(Vector2(900, 480)), "走到检修坑左侧")
+	Input.action_press("move_right")
+	await _frames(30)
+	Input.action_release("move_right")
+	_check(player.position.x < 928 and player.position.x > 920, "检修坑实体边界阻止玩家踩入")
+	await _interact_at(Vector2(900, 550))
+	await _frames(90)
+	_check(game.district.hoist.enabled and game.district.hoist.progress == 0.0, "启动请求没有负载也不会凭空吊起箱子")
+	_check(await _walk_to(Vector2(850, 400)), "自己站 B 台供给负载")
+	await _frames(75)
+	_check(game.district.hoist.progress > 0.35 and not game.district.hoist.raised, "持续足压逐渐提升，未立刻跳到完成")
+	_key(KEY_ESCAPE)
+	await _frames(3)
+	var held: float = game.district.hoist.progress
+	await _frames(90)
+	_check(paused and is_equal_approx(game.district.hoist.progress, held), "暂停菜单冻结绞盘实际提升比例")
+	_key(KEY_ESCAPE)
+	await _frames(3)
+	_check(not paused and game.district.hoist.progress > held, "返回现场后从原位置继续提升")
+	await _capture("factory-hoist-moving-preview")
+	_check(await _walk_to(Vector2(850, 550)), "中途离开 B 台")
+	await _frames(140)
+	_check(game.district.hoist.progress == 0.0 and not game.district.hoist.raised, "负载中断后缓慢回落")
+	_check(await _walk_to(Vector2(850, 400)), "可重试，无耗材或惩罚")
+	_key(KEY_F)
+	await _frames(190)
+	_check(game.district.hoist.raised and game.district.hoist.progress == 1.0 and game.district.lamp_on, "持续三秒负载触发顶部机械扣，手电不改变车间条件")
+	_check(not game.district.archive_found and not game.district.met_lan and not game.player_has_spatial_meter, "不要求读档案、人物对话或仪器")
+	_check(game.district.resident_body.position == Vector2(820, 525), "林岚实际进入东间检查，身体同步")
+	await _interact_at(Vector2(970, 410))
+	_check(game.district.hoist.module_taken and not game.district.receiver_loaded, "取走记录器后无需继续压台")
+	_key(KEY_E)
+	await _frames(3)
+	_check("已经取走" in game.hint.text, "不能重复获得记录器")
+	await _capture("factory-hoist-raised-preview")
+	await _interact_at(Vector2(820, 525))
+	_check(game.activity_panel.visible and game.district.met_lan and "轮组" in game.district.resident_text(), "可以先操作现场，再认识并听取人物反应")
+	_key(KEY_ESCAPE)
+	_check(game._save_progress(), "吊箱与物品可保存")
+	await _resume_fixture()
+	_check(game.district.hoist.raised and game.district.hoist.module_taken and game.district.resident_position() == Vector2(820, 525), "重启保留顶部扣、唯一物品及人物位置")
+
+func _monitor_journey() -> void:
+	for point in [Vector2(900, 250), Vector2(1100, 250), Vector2(1100, 670), Vector2(730, 1000)]:
+		_check(await _walk_to(point), "从开放检修口返回据点 %s" % point)
+	await _interact_at(Vector2(370, 1000))
+	_check(not _activity_button("安装现场").disabled and not game.player_has_spatial_meter, "现场监测不要求先制作手持仪器")
+	_click_button(_activity_button("安装现场"))
+	await _frames(3)
+	_check(game.monitor_installed and game.world.monitor_installed and _activity_button("安装现场").disabled, "实际按钮安装一次并生成据点设施")
+	_key(KEY_ESCAPE)
+	await _interact_at(Vector2(550, 1120))
+	_check(game.activity_id == "monitor" and paused, "据点新设施可从现场 E 打开，阅读时暂停")
+	_check("车间" in game._monitor_reading() and "水库" not in game._monitor_reading() and "校准站" not in game._monitor_reading(), "只显示已到访现场，不提前泄露地区设备")
+	_click_button(_activity_button("将当前"))
+	await _frames(3)
+	_check(game.investigation.facts.has("monitor_snapshot") and "A 台负载" in game.investigation.facts.monitor_snapshot, "真实按钮把当前设备信号记为快照")
+	await _capture("field-monitor-preview")
+	_key(KEY_ESCAPE)
+	_key(KEY_M)
+	await _frames(3)
+	_check(game.field_map.landmarks().has("调查据点 · 监测台"), "安装后的据点设施合并进据点图注，避免相邻文字重叠")
+	_key(KEY_M)
+	_check(game._save_progress(), "据点设施与快照可保存")
+	await _resume_fixture()
+	_check(game.monitor_installed and game.world.nearby_activity(Vector2(550, 1120)) == "monitor" and game.district.hoist.module_taken, "重启恢复设施、交互与已用物品")
+	await _capture("field-monitor-world-preview")
+	# 保留供独立进程继续的真实步行样本，再从初始状态重走配重方案。
+	var store := preload("res://scripts/save_store.gd").new(fixture_path + ".monitor.json")
+	_check(store.write_progress(game._snapshot()), "保存独立进程样本")
+
+func _weight_journey() -> void:
+	game._apply_state(initial)
+	await _frames(3)
+	for point in [Vector2(700, 1000), Vector2(700, 670), Vector2(340, 670)]:
+		_check(await _walk_to(point), "第二条路线从南门接近工厂 %s" % point)
+	await _interact_at(Vector2(340, 460))
+	await _interact_at(Vector2(520, 400))
+	await _interact_at(Vector2(610, 540))
+	_check(game.district.weight_location == "source" and not game.district.lamp_on, "真实搬运配重留在暗处 A 台")
+	_check(await _walk_to(Vector2(610, 395)), "靠近已开门洞")
+	_check(await _walk_to(Vector2(850, 395)), "用映射负载实际穿过闸门")
+	await _interact_at(Vector2(900, 550))
+	await _frames(190)
+	_check(game.district.hoist.raised and game.district.receiver_loaded and player.position.distance_to(Vector2(850, 400)) > 100.0, "暗处 A 台配重可无人值守维持绞盘")
+	await _interact_at(Vector2(910, 245))
+	_check(game.district.archive_found, "新的检修坑和绞盘不阻碍原始档案路线")
+
+func _boundaries() -> void:
+	var saved: Dictionary = game._snapshot()
+	# 以下为独立边界布置；不计作上面的两条实际步行路线。
+	game.district.weight_location = "receiver"
+	game.district.lamp_on = true
+	game.district.hoist.from_data(game.district.FactoryHoist.DEFAULTS)
+	game.district._sync_resident()
+	game.district.hoist.interact("factory_winch")
+	await _frames(80)
+	_check(game.district.hoist.progress > 0.35 and not game.district.hoist.raised, "亮灯 B 台的实体配重同样能驱动绞盘")
+	_check(game._save_progress(), "提升中保存")
+	await _resume_fixture()
+	_check(game.district.hoist.enabled and not game.district.hoist.raised and game.district.hoist.progress < 0.15, "重载保留开关但清除尚未扣住的瞬态提升比例")
+	await _frames(190)
+	_check(game.district.hoist.raised, "恢复后的有效负载仍能完成提升")
+	game.district.met_lan = true
+	game.district.shared_evidence = true
+	game.road.set_mode("stabilized")
+	_check(game.district.resident_position() == Vector2(2180, 1605), "已有稳定道路出行优先于工厂检修岗位")
+	game.road.set_mode("sealed")
+	_check(game.district.resident_position() == Vector2(745, 1000), "已有封闭后据点整理位置保持")
+	game.road.set_mode("natural")
+	_check(game.district.resident_position() == Vector2(820, 525), "恢复自然后回到已可检修的东间")
+	game._apply_state(saved)
+	var valid: Dictionary = game._snapshot()
+	for field in ["monitor", "raised", "enabled", "type"]:
+		var invalid := valid.duplicate(true)
+		match field:
+			"monitor": invalid.monitor_installed = true
+			"raised":
+				invalid.district.hoist.raised = false
+				invalid.district.hoist.module_taken = true
+			"enabled": invalid.district.hoist.enabled = "true"
+			"type": invalid.district.hoist = false
+		_check(not game.store.valid_data(invalid), "拒绝不一致的工厂或监测字段：" + field)
+	var legacy := valid.duplicate(true)
+	legacy.erase("monitor_installed")
+	legacy.district.erase("hoist")
+	var body := JSON.stringify(legacy)
+	var legacy_store := preload("res://scripts/save_store.gd").new(fixture_path + ".legacy.json")
+	for version in [1, 2]:
+		_check(legacy_store._write_file(legacy_store.path, JSON.stringify({"version": version, "payload": body, "checksum": body.sha256_text()})), "构造旧版真实 JSON 封装")
+		var loaded: Dictionary = legacy_store.load_progress()
+		_check(loaded.status == "valid", "读取旧版封装 %d" % version)
+		game._apply_state(loaded.data)
+		_check(not game.monitor_installed and not game.district.hoist.raised and not game.district.hoist.module_taken and game.district.archive_found, "旧档不给新物品，保留既有工厂档案")
+	legacy.player.x = 970
+	legacy.player.y = 490
+	game._apply_state(legacy)
+	_check(game.world.walkable_position(player.position) and not game.district.hoist.PIT.grow(14).has_point(player.position) and game.district.archive_found, "原来位于新增检修坑的旧档回退安全位置，已有进度保留")
+	game._apply_state(saved)
+	game.monitor_installed = true
+	game.district.hoist.module_taken = true
+	game.investigation.add_fact("region_reservoir", "已到访水库，边界样本。")
+	game.reservoir.bridge_latched = true
+	game.reservoir.silenced = true
+	_check("桥固定" in game._monitor_reading() and "声路消音" in game._monitor_reading() and "校准站" not in game._monitor_reading(), "已到访水库显示实际改造，未到访校准站保持隐藏")
+	game.investigation.add_fact("region_station", "已到访校准站，边界样本。")
+	game.station.response_on = 2.5
+	game.station.response_off = 4.0
+	_check("上台 2.5 秒 / 下台 4.0 秒" in game._monitor_reading(), "监测读取当前响应，未伪造成已完成实验")
+	root.size = Vector2i(960, 600)
+	game._set_preference(true, "large_text")
+	await _frames(6)
+	_key(KEY_ESCAPE)
+	_key(KEY_ESCAPE)
+	game._open_activity("monitor")
+	await _frames(4)
+	_check(root.get_visible_rect().encloses(_activity_button("返回现场").get_global_rect()), "全地区大字监测在小窗口仍可返回")
+	await _capture("field-monitor-small-preview")
+	_key(KEY_ESCAPE)
+	game._set_preference(false, "large_text")
+	await _frames(6)
+	_key(KEY_ESCAPE)
+	_key(KEY_ESCAPE)
+	game._apply_state(saved)
+	_check(game._save_progress(), "边界验证后恢复有效进度")

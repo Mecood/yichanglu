@@ -10,3 +10,6 @@ const INVESTIGATOR_PIVOTS := [71.946, 71.636, 69.856, 71.606, 69.521, 57.794, 68
 const RESIDENTS := preload("res://assets/art/residents-v2.png")
 const RESIDENTS_REGIONS := [Rect2(231, 41, 352, 679), Rect2(819, 62, 410, 658), Rect2(1457, 67, 396, 655)]
 const RESIDENTS_PIVOTS := [179.8, 199.62, 194.712]
+const FACTORY_HOIST := preload("res://assets/art/factory-hoist-v1.png")
+const FACTORY_HOIST_REGIONS := [Rect2(49, 101, 943, 1319)]
+const FACTORY_HOIST_PIVOTS := [486.881]

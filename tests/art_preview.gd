@@ -9,7 +9,7 @@ func _run() -> void:
 	player = game.player
 	await _frames(4)
 	var sheet := preload("res://scripts/art_regions.gd")
-	for prefix: String in ["ENVIRONMENT", "INVESTIGATOR", "RESIDENTS"]:
+	for prefix: String in ["ENVIRONMENT", "INVESTIGATOR", "RESIDENTS", "FACTORY_HOIST"]:
 		var texture: Texture2D = sheet[prefix]
 		for region: Rect2 in sheet[prefix + "_REGIONS"]:
 			_check(Rect2(Vector2.ZERO, texture.get_size()).encloses(region) and region.size.x > 10 and region.size.y > 10, "图集有效区域：" + prefix)

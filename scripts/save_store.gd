@@ -3,7 +3,7 @@ extends RefCounted
 const District := preload("res://scripts/district.gd")
 const Reservoir := preload("res://scripts/reservoir.gd")
 const Station := preload("res://scripts/station.gd")
-const FORMAT_VERSION: int = 2
+const FORMAT_VERSION: int = 3
 const MAX_SAVE_BYTES: int = 262144
 
 var path: String
@@ -35,7 +35,7 @@ func _read(file_path: String) -> Dictionary:
 	if not wrapper is Dictionary or not wrapper.get("payload") is String:
 		return {"status": "corrupt", "data": {}}
 	var version: Variant = wrapper.get("version")
-	if not (version is int or version is float) or version != 1 and version != FORMAT_VERSION:
+	if not (version is int or version is float) or version != 1 and version != 2 and version != FORMAT_VERSION:
 		return {"status": "corrupt", "data": {}}
 	var body: String = wrapper.payload
 	if wrapper.get("checksum") != body.sha256_text():
@@ -78,6 +78,10 @@ func valid_data(data: Variant) -> bool:
 	if not upgraded is bool:
 		return false
 	if upgraded and (not data.player_has_spatial_meter or not data.get("reservoir", {}).get("service", {}).get("cache_taken", false)):
+		return false
+	if not data.get("monitor_installed", false) is bool:
+		return false
+	if data.get("monitor_installed", false) and not data.get("district", {}).get("hoist", {}).get("module_taken", false):
 		return false
 	if data.get("region", "district") == "reservoir":
 		if not data.has("reservoir") or not (data.old_record_found or data.get("district", {}).get("archive_found", false)):

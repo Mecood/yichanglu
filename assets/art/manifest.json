@@ -300,5 +300,38 @@
     "source": "OpenAI built-in image_gen, original project generation",
     "status": "accepted-in-engine-2026-10-30",
     "review": "Native game scale and two-times character contact sheet reviewed; alpha and regions checked; original PNG unchanged."
+  },
+  "factory_hoist": {
+    "path": "assets/art/factory-hoist-v1.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "sha256": "30db40c7a98105da68705c4ab9cb39b79c45471d4daebe070da82dec3589c878",
+    "alpha": [
+      0,
+      254
+    ],
+    "regions": [
+      [
+        49,
+        101,
+        943,
+        1319
+      ]
+    ],
+    "head_pivot_x": [
+      486.881
+    ],
+    "source": "OpenAI built-in image_gen, original project generation",
+    "status": "accepted-in-engine-2026-10-30",
+    "review": "Alpha and source dimensions checked; original PNG unchanged. Native 100x150 display, pulley-to-cable anchor, moving load, pit clearance and raised pickup approach reviewed in factory_event graphical captures.",
+    "runtime_rect": [
+      895,
+      285,
+      100,
+      150
+    ],
+    "collision_role": "Fixed frame is visual; service pit has independent StaticBody2D collision."
   }
 }

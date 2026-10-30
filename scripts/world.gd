@@ -9,11 +9,12 @@ const ROAD := [Vector2(480, 1050), Vector2(1060, 1050), Vector2(1060, 620), Vect
 const SIGNS := [Vector2(650, 1010), Vector2(1970, 570), Vector2(2050, 1590)]
 const SIGN_TEXT := ["调查据点｜沿山路向东到道路监测点；向西北可调查停工车间，也可找林岚了解情况。", "旧试验纸｜仪器没动，灯灭以后，前方却出现了水塔。", "前任记录｜另一地区——回声水库，也发现了类似的接缝。调查员最后写道：别只相信地图。记录中夹着从据点前往水库的路线。"]
 
-const ACTIVITIES := {"parts": Vector2(1260, 985), "workbench": Vector2(370, 1000), "control": Vector2(2260, 590), "expedition": Vector2(460, 1200), "briefing": Vector2(525, 990)}
-const ACTIVITY_NAMES := {"parts": "设备棚零件箱", "workbench": "据点工作台", "control": "入口控制箱", "expedition": "据点出发牌", "briefing": "阅读调查交接单"}
+const ACTIVITIES := {"parts": Vector2(1260, 985), "workbench": Vector2(370, 1000), "control": Vector2(2260, 590), "expedition": Vector2(460, 1200), "briefing": Vector2(525, 990), "monitor": Vector2(550, 1120)}
+const ACTIVITY_NAMES := {"parts": "设备棚零件箱", "workbench": "据点工作台", "control": "入口控制箱", "expedition": "据点出发牌", "briefing": "阅读调查交接单", "monitor": "读取现场监测台"}
 const WALLS: Array[Rect2] = [Rect2(1750, 1190, 650, 24), Rect2(1750, 1660, 650, 24), Rect2(1750, 1190, 24, 494), Rect2(2376, 1190, 24, 494)]
 
 var parts_taken: bool = false
+var monitor_installed: bool = false
 var font: Font
 
 func _ready() -> void:
@@ -68,7 +69,12 @@ func _draw() -> void:
 		draw_rect(rect, Color("718078"))
 	for id: String in ACTIVITIES:
 		var point: Vector2 = ACTIVITIES[id]
-		if id == "workbench":
+		if id == "monitor":
+			if monitor_installed:
+				Art.prop(self, 10, Rect2(point - Vector2(23, 70), Vector2(46, 65)))
+				draw_circle(point + Vector2(2, -46), 4, Color("b7d6b0"))
+				_label(point + Vector2(-65, 50), "现场监测台", Color("dfd6b2"))
+		elif id == "workbench":
 			Art.prop(self, 8, Rect2(point - Vector2(35, 18), Vector2(70, 45)))
 		elif id == "parts" and not parts_taken:
 			Art.prop(self, 9, Rect2(point - Vector2(27, 17), Vector2(54, 38)))
@@ -94,6 +100,8 @@ func _label(point: Vector2, text: String, color: Color) -> void:
 
 func nearby_activity(point: Vector2) -> String:
 	for id: String in ACTIVITIES:
+		if id == "monitor" and not monitor_installed:
+			continue
 		if point.distance_to(ACTIVITIES[id]) <= 80.0:
 			return id
 	return ""

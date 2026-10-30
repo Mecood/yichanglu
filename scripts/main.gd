@@ -56,6 +56,7 @@ var safe_position := Vector2(480, 1050)
 var meter_parts_collected: bool = false
 var player_has_spatial_meter: bool = false
 var spatial_meter_upgraded: bool = false
+var monitor_installed: bool = false
 var handling_component_location: String = "unissued"
 var ending_returned: bool = false
 var selected_tool: String = "marker"
@@ -423,6 +424,8 @@ func _continue_game() -> void:
 	_save_progress()
 
 func _open_activity(id: String) -> void:
+	if id == "monitor" and not monitor_installed:
+		return
 	if id in ["reservoir_return", "station_return"]:
 		_travel_region("district")
 		return
@@ -496,7 +499,11 @@ func _refresh_activity() -> void:
 		_menu_button(activity_content, "组装测距器" + ("（已制作）" if player_has_spatial_meter else "（需要设备棚零件）"), _activity_action.bind("craft"), meter_parts_collected and not player_has_spatial_meter)
 		var receiver_status := "已加装" if spatial_meter_upgraded else ("接收头在水库检修笼" if not reservoir.service.cache_taken else ("先组装测距器" if not player_has_spatial_meter else "接收头已备齐"))
 		_menu_button(activity_content, "加装远距接收头（" + receiver_status + "）", _activity_action.bind("upgrade_meter"), player_has_spatial_meter and reservoir.service.cache_taken and not spatial_meter_upgraded)
+		_menu_button(activity_content, "安装现场监测台" + ("（已安装）" if monitor_installed else "（需工厂载荷记录器）"), _activity_action.bind("install_monitor"), district.hoist.module_taken and not monitor_installed)
 		_menu_button(activity_content, "领取处理组件（先取得前任记录）", _activity_action.bind("component"), old_record_found and handling_component_location == "unissued")
+	elif activity_id == "monitor":
+		description.text = "现场监测台 / 当前维护信号\n\n" + _monitor_reading() + "\n\n只显示已到访现场的信号，不识别未亲历的道路出口。阅读时现场暂停。"
+		_menu_button(activity_content, "将当前快照收进调查记录", _record_monitor_snapshot)
 	else:
 		description.text = "稳定：始终通往旧建筑，失去开灯回据点的捷径。
 封闭：停止入口通行，普通山路保留；两者均可拆除。
@@ -530,6 +537,8 @@ func _activity_name(id: String) -> String:
 		return str(reservoir.NAMES[id])
 	if reservoir.service.NAMES.has(id):
 		return str(reservoir.service.NAMES[id])
+	if district.hoist.NAMES.has(id):
+		return str(district.hoist.NAMES[id])
 	return str(district.NAMES[id]) if district.NAMES.has(id) else str(world.ACTIVITY_NAMES[id])
 
 func _knows_reservoir() -> bool:
@@ -605,6 +614,11 @@ func _activity_action(action: String) -> void:
 				return
 			spatial_meter_upgraded = true
 			investigation.add_fact("meter_upgraded", "已在据点加装远距接收头，测量范围从 95 扩到 230 世界像素，可读取承重台与校准站的实时响应；未亲历出口仍只显示空间特征。")
+		"install_monitor":
+			if not district.hoist.module_taken or monitor_installed:
+				return
+			monitor_installed = true
+			investigation.add_fact("monitor_installed", "在据点接好了现场监测台，可读取已到访地区的维护信号并保存当前快照。装置在出发牌北侧，不改变道路通行。")
 		"stable", "seal":
 			if handling_component_location != "inventory" or road.entrance_mode != "natural":
 				return
@@ -624,6 +638,24 @@ func _close_activity() -> void:
 	markers.pending_placement = false
 	get_tree().paused = false
 	_sync_focus()
+
+func _monitor_reading() -> String:
+	var lines: Array[String] = ["车间：灯" + ("亮" if district.lamp_on else "灭") + "；配重" + {"rack": "在原架", "source": "在 A 台", "receiver": "在 B 台", "carried": "随身搬运"}[district.weight_location], "A 台负载：" + ("有" if district.source_loaded else "无") + "；B 台响应：" + ("有" if district.receiver_loaded else "无") + "；闸门：" + ("开" if district.gate_open else "关")]
+	if investigation.facts.has("region_reservoir"):
+		lines.append("水库：桥" + ("固定" if reservoir.bridge_latched else "随响应开关") + "；声路" + ("消音" if reservoir.silenced else "开放"))
+		lines.append("分线目标：" + ("桥闸" if reservoir.service.receiver_target == "bridge" else "检修笼") + "；笼门撑杆：" + ("挂起" if reservoir.service.latched else "释放"))
+	if investigation.facts.has("region_station"):
+		lines.append("校准站：上台 %.1f 秒 / 下台 %.1f 秒；屏障闸%s" % [station.response_on, station.response_off, "开" if station.gate_open else "关"])
+		lines.append("记录配置：" + str(station.OUTCOME_NAMES[station.disposition]))
+	if not investigation.facts.has("region_reservoir") or not investigation.facts.has("region_station"):
+		lines.append("未到访现场的设备信号尚未接入。")
+	return "\n".join(lines)
+
+func _record_monitor_snapshot() -> void:
+	if activity_id != "monitor" or not monitor_installed:
+		return
+	_district_observed("monitor_snapshot", "据点监测快照：\n" + _monitor_reading())
+	_show_message("当前维护信号已收进调查记录；再次采样会更新这页快照。")
 
 func _build_outcome_controls(description: Label) -> void:
 	if not pending_outcome.is_empty():
@@ -698,9 +730,13 @@ func _measure(target: Vector2) -> void:
 	_save_progress()
 
 func _refresh_inventory() -> void:
+	world.monitor_installed = monitor_installed
+	world.queue_redraw()
 	inventory_label.text = "零件：%s  ·  测距器：%s\n处理组件：%s" % ["有" if meter_parts_collected and not player_has_spatial_meter else "无", ("远距" if spatial_meter_upgraded else "可用") if player_has_spatial_meter else "未制作", {"unissued": "未领取", "inventory": "随身", "installed": "已安装"}[handling_component_location]]
 	if reservoir.service.cache_taken and not spatial_meter_upgraded:
 		inventory_label.text += "\n远距接收头：待加装"
+	if district.hoist.module_taken and not monitor_installed:
+		inventory_label.text += "\n载荷记录器：可安装监测台"
 	if district.weight_location == "carried":
 		inventory_label.text += "\n正在搬运车间铁配重（可带到两个承重台）"
 	if station.disposition == "research":
@@ -846,7 +882,7 @@ func _snapshot() -> Dictionary:
 	for id: int in markers.points:
 		var point: Vector2 = markers.points[id]
 		placed.append({"id": id, "x": point.x, "y": point.y})
-	return {"player": {"x": safe_position.x, "y": safe_position.y, "flashlight": player.flashlight_on}, "entrance_mode": road.entrance_mode, "old_record_found": old_record_found, "meter_parts_collected": meter_parts_collected, "player_has_spatial_meter": player_has_spatial_meter, "handling_component_location": handling_component_location, "ending_returned": ending_returned, "selected_tool": selected_tool, "current_exit": road.current_exit, "markers": placed, "investigation": investigation.to_data(), "district": district.to_data(), "region": region, "reservoir": reservoir.to_data(), "station": station.to_data(), "spatial_meter_upgraded": spatial_meter_upgraded}
+	return {"player": {"x": safe_position.x, "y": safe_position.y, "flashlight": player.flashlight_on}, "entrance_mode": road.entrance_mode, "old_record_found": old_record_found, "meter_parts_collected": meter_parts_collected, "player_has_spatial_meter": player_has_spatial_meter, "handling_component_location": handling_component_location, "ending_returned": ending_returned, "selected_tool": selected_tool, "current_exit": road.current_exit, "markers": placed, "investigation": investigation.to_data(), "district": district.to_data(), "region": region, "reservoir": reservoir.to_data(), "station": station.to_data(), "spatial_meter_upgraded": spatial_meter_upgraded, "monitor_installed": monitor_installed}
 
 func _save_progress() -> bool:
 	if not session_ready:
@@ -860,6 +896,7 @@ func _apply_state(data: Dictionary) -> void:
 	meter_parts_collected = data.meter_parts_collected
 	player_has_spatial_meter = data.player_has_spatial_meter
 	spatial_meter_upgraded = data.get("spatial_meter_upgraded", false)
+	monitor_installed = data.get("monitor_installed", false)
 	handling_component_location = data.handling_component_location
 	ending_returned = data.ending_returned
 	selected_tool = data.selected_tool

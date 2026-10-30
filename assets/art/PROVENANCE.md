@@ -9,8 +9,11 @@
 | environment-v1.png | 1254×1254 RGBA | 16 个建筑、植物、道具与设施 | environment-prompt.txt |
 | investigator-v1.png | 1254×1254 RGBA | 主角四方向、每方向四姿势的行走循环 | investigator-prompt.txt |
 | residents-v2.png | 2048×768 RGBA | 林岚、周弥、沈砚 | residents-prompt.txt、residents-edit-prompt.txt |
+| factory-hoist-v1.png | 1024×1536 RGBA | 工厂检修绞盘固定架；钢索与吊箱由引擎单独绘制 | factory-hoist-prompt.txt |
 
 `residents-v1.png` 是保留的初稿，未用于游戏。v2 通过同一内置图像工具进行背景清理，保留人物身份、构图与衣着。角色动画是小型 2D 循环，有重复姿势，不宣称逐帧手绘。
+
+工厂绞盘使用同一内置工具，以环境图集作为风格参考生成独立透明道具。源 PNG 未改动，透明像素约 76.9%，alpha 范围 0–254；显示为 100×150 世界像素。机架不包含移动钢索或吊箱，避免静态贴图掩盖实际受力变化。固定架为表现层，实体检修坑与实际交互距离仍由代码决定。
 
 请求的源尺寸和规则网格没有直接当成结果：实际文件尺寸、透明通道、内容区域与 SHA-256 见 `manifest.json`。`tools/analyze_art.py` 只读像素，寻找各对象轮廓并生成代码切片区域；原图不变。引擎用原生图集区域、显示比例与脚底/头部锚点接入。少量生成细节差异在小尺寸保留，核心移动、手电条件和碰撞独立于图片。
 
