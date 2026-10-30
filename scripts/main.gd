@@ -49,6 +49,7 @@ var marker_label: Label
 var journal_panel: ColorRect
 var journal_text: RichTextLabel
 var journal_close: Button
+var journal_filters: Dictionary = {}
 var restart_button: Button
 var restart_confirm: ConfirmationDialog
 var store: RefCounted
@@ -316,16 +317,37 @@ func _build_journal(ui: Control) -> void:
 	content.add_theme_constant_override("separation", 16)
 	margin.add_child(content)
 	content.add_child(_label("调查记录", 28))
-	content.add_child(_label("仅记录本轮亲历的事实。阅读时现场暂停；鼠标滚轮翻阅。", 16))
+	var description := _label("仅记录本轮亲历的事实。可按分类翻阅；阅读时现场暂停，鼠标滚轮翻页。", 16)
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(description)
+	var filters := HBoxContainer.new()
+	content.add_child(filters)
+	journal_filters.clear()
+	for section: String in ["all", "facts", "passages"]:
+		var button := Button.new()
+		button.text = {"all": "全部记录", "facts": "现场事实", "passages": "道路通行"}[section]
+		button.toggle_mode = true
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size.y = 44
+		button.pressed.connect(_set_journal_section.bind(section))
+		journal_filters[section] = button
+		filters.add_child(button)
 	journal_text = RichTextLabel.new()
 	journal_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	journal_text.selection_enabled = true
+	journal_text.add_theme_constant_override("line_separation", 3)
 	content.add_child(journal_text)
 	journal_close = Button.new()
 	journal_close.text = "返回现场（Tab / Esc）"
 	journal_close.custom_minimum_size.y = 44
 	journal_close.pressed.connect(_close_journal)
 	content.add_child(journal_close)
+
+func _set_journal_section(section: String) -> void:
+	journal_text.text = investigation.render(section)
+	journal_text.scroll_to_line(0)
+	for id: String in journal_filters:
+		journal_filters[id].set_pressed_no_signal(id == section)
 
 func _close_journal() -> void:
 	markers.pending_placement = false
@@ -790,8 +812,7 @@ func _toggle_journal() -> void:
 		_close_journal()
 	elif not get_tree().paused and not player.movement_locked:
 		markers.pending_placement = false
-		journal_text.text = investigation.render()
-		journal_text.scroll_to_line(0)
+		_set_journal_section("all")
 		journal_panel.show()
 		_sync_focus()
 		get_tree().paused = true

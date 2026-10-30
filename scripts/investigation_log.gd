@@ -25,26 +25,29 @@ func record_passage(source: String, light: bool, destination: String, mode: Stri
 	elif destination == "M":
 		returns_seen[source] = true
 
-func render() -> String:
-	var lines := PackedStringArray(["观察事实", ""])
-	if facts.is_empty():
-		lines.append("暂无现场发现。记录只收录你实际见到、读到或做过的事。")
-	else:
-		for fact: String in facts.values():
-			lines.append("• " + fact)
-	lines.append("\n通行实验（最近 %d 次，累计 %d 次）\n" % [passages.size(), total_passages])
-	if passages.is_empty():
-		lines.append("尚无通行记录；每次实际到达后自动记下条件和结果。")
-	else:
-		lines.append_array(passages)
-	lines.append("\n已观察规律\n")
-	if condition_counts[true] > 0 and condition_counts[false] > 0:
-		lines.append("从监测点跨线：开灯时回到据点，关灯时抵达隐藏旧建筑。")
-		lines.append("已分别观察：开灯 %d 次，关灯 %d 次。可继续重复验证。" % [condition_counts[true], condition_counts[false]])
-	else:
-		lines.append("尚无足够的对照结果。记录不会替你补上未经历的答案。")
-	for source: String in returns_seen:
-		lines.append("已亲自走过：%s的返回口通向道路监测点。" % EXIT_NAMES[source])
+func render(section: String = "all") -> String:
+	var lines := PackedStringArray()
+	if section != "passages":
+		lines.append("观察事实\n")
+		if facts.is_empty():
+			lines.append("暂无现场发现。记录只收录你实际见到、读到或做过的事。")
+		else:
+			for fact: String in facts.values():
+				lines.append(fact + "\n")
+	if section != "facts":
+		lines.append("\n通行实验（最近 %d 次，累计 %d 次）\n" % [passages.size(), total_passages])
+		if passages.is_empty():
+			lines.append("尚无通行记录；每次实际到达后自动记下条件和结果。")
+		else:
+			lines.append_array(passages)
+		lines.append("\n已观察规律\n")
+		if condition_counts[true] > 0 and condition_counts[false] > 0:
+			lines.append("从监测点跨线：开灯时回到据点，关灯时抵达隐藏旧建筑。")
+			lines.append("已分别观察：开灯 %d 次，关灯 %d 次。可继续重复验证。" % [condition_counts[true], condition_counts[false]])
+		else:
+			lines.append("尚无足够的对照结果。记录不会替你补上未经历的答案。")
+		for source: String in returns_seen:
+			lines.append("已亲自走过：%s的返回口通向道路监测点。" % EXIT_NAMES[source])
 	lines.append("\n未验证假设\n观察事实未必等于解释。可返回现场改变一个条件，再比较结果。")
 	return "\n".join(lines)
 
