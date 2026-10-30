@@ -1,0 +1,46 @@
+# 锁屏时继续开发与自动试玩
+
+2026-10-30，在本机 Godot 4.7.2 / macOS / Apple M4 实测。
+
+## 验证方式
+锁屏阻止 CUA 的原生桌面输入，但不阻止本机 Godot 运行游戏内输入回放和导出视口画面。电脑需保持开机、未进入睡眠；不用关闭锁屏或修改认证保护。
+
+- 无图形回归：运行真实场景和物理步进，检查规则、碰撞、数据与保存。
+- 图形回归：游戏自己向视口发送输入，GPU 绘制画面，由引擎保存 PNG，再离线审阅。
+- 发行模板回放：在临时项目副本中，把既有测试套件设为自定义 SceneTree 主循环，使用空启动场景，编译进单独 release 测试包；测试自行实例化当前游戏场景。不会依赖编辑器的 `--script` 覆盖能力。
+
+各阶段可据上述自动试玩与画面复查继续推进。原生 OS 键鼠分发、窗口管理、输入法及主观音箱/耳机听感，解锁后再集中复查；不能把引擎输入回放冒称为真人试玩或 OS 输入实测。
+
+## 运行
+在项目目录依次构建，避免 Godot 同名 macOS 导出共享临时目录发生冲突：
+
+```sh
+python3 tools/export_qa.py --replay map
+python3 tools/export_qa.py --replay journal
+python3 tools/export_qa.py --replay aftermath
+
+# 三套发行模板图形回放，自动结束并保存画面
+python3 tests/run_release_checks.py map journal aftermath --graphical
+
+# 无图形发行模板回放（默认 map）
+python3 tests/run_release_checks.py map
+
+# 原有源码全套回归
+python3 tests/run_checks.py
+```
+
+当前发行回放支持 map、journal、aftermath。普通交付应用保持原启动入口；自动主循环和测试脚本仅进入临时构建的 replay 包。未带 `--replay` 时，`tools/export_qa.py` 仍生成普通可手动试玩的 QA 包。
+
+## 证据与保护
+- `exports/replay/<suite>/replay-graphical.log`：输入流程、断言结果和截图路径。
+- `exports/replay/<suite>/report-graphical.json`：版本、套件、检查数和本次画面清单。
+- `exports/replay/<suite>/captures/`：当前回放的引擎画面。
+- 启动时检查 bundle ID、两处版本、本地签名；测试额外断言自身处于非编辑器的 release 模板。退出码、脚本错误和 ObjectDB 泄漏均会使运行失败，图形回放没有画面也会失败。
+- 逻辑测试用唯一 `user://tests/run_<pid>_<ticks>.json`，截图也在 `user://tests/`，不写只读 PCK。运行器比较默认调查、备份、设置及原手动 QA 进度的前后指纹。
+
+地图回放包含显式准备的路线状态，再以游戏输入实际走完闭闸绕行；排版回放有合成长文本。剧情回放包含完整路线和独立边界布置。这些检查不能累加当作不同玩家，也不把布置状态说成实际取得奖励。
+
+## 本次实测
+CUA 在回放前后仍报告 Mac 锁屏；同一期间源码地图图形检查 28 项通过，发行模板地图无图形 25 项、最终图形 33 项通过。最终地图图形回放保存 8 张画面，包含两条闭闸绕行的出发/到达现场；记录页图形回放 25 项、2 张画面，三地区结论图形回放 253 项、19 张画面，均通过。29 张 PNG 尺寸和非空画面检查通过，并抽看了地图、绕行指示、记录页与小字交接单的实际像素。
+
+本方法不证明外部玩家理解率、乐趣、真实帧率或主观听感；固定帧回放也不用于性能承诺。
