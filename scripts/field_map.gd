@@ -23,10 +23,14 @@ func landmarks() -> Dictionary:
 		if game.monitor_installed:
 			places.erase("调查据点")
 			places["调查据点 · 监测台"] = Vector2(480, 1050)
+		if game.station.disposition != "unresolved":
+			places.erase("调查据点")
+			places.erase("调查据点 · 监测台")
+			places["据点 · 监测与交接" if game.monitor_installed else "据点 · 交接单"] = Vector2(480, 1050)
 		return places
 	if game.region == "reservoir":
-		return {"返程码头": Vector2(450, 1100), "西岸钟": Vector2(840, 960), "东岸平台": Vector2(1790, 1000), "泵房": Vector2(2100, 490), "北岸长堤": Vector2(1280, 210), "检修笼": Vector2(2290, 880), "分线器": Vector2(1880, 1360)}
-	return {"出发台": Vector2(550, 1100), "校准源": Vector2(900, 1000), "记录终端": Vector2(1800, 1000), "沈砚": Vector2(1680, 720), "北侧栈道": Vector2(1020, 250)}
+		return {"码头 · 交接单" if game.station.disposition != "unresolved" else "返程码头": Vector2(450, 1100), "西岸钟": Vector2(840, 960), "东岸平台": Vector2(1790, 1000), "泵房": Vector2(2100, 490), "北岸长堤": Vector2(1280, 210), "检修笼": Vector2(2290, 880), "分线器": Vector2(1880, 1360)}
+	return {"出发台 · 交接单" if game.station.disposition != "unresolved" else "出发台": Vector2(550, 1100), "校准源": Vector2(900, 1000), "记录终端": Vector2(1800, 1000), "沈砚": Vector2(1680, 720), "北侧栈道": Vector2(1020, 250)}
 
 func _point(local: Vector2) -> Vector2:
 	return map_rect.position + local * map_scale

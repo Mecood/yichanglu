@@ -4,6 +4,7 @@ const Art := preload("res://scripts/art.gd")
 const RADIUS: float = 12.0
 var display_name: String = ""
 var portrait_index: int = 0
+var cooperation_available: bool = false
 @onready var player: CharacterBody2D = get_parent().get_parent().get_node("Player")
 
 func _ready() -> void:
@@ -23,8 +24,9 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	Art.resident(self, portrait_index, Vector2.ZERO)
 	var font := Art.font()
-	var width := font.get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
-	draw_string(font, Vector2(-width / 2.0, -50), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("e0dac4"))
+	var caption := display_name + (" · 同行" if cooperation_available else "")
+	var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	draw_string(font, Vector2(-width / 2.0, -50), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("e4d3a4") if cooperation_available else Color("e0dac4"))
 
 func can_interact(point: Vector2, reach: float = 68.0) -> bool:
 	if point.distance_to(global_position) > reach:

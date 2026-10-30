@@ -14,6 +14,7 @@ var force_new_game: bool = false
 @onready var district: Node2D = $World/District
 @onready var reservoir: Node2D = $World/Reservoir
 @onready var station: Node2D = $World/Station
+@onready var aftermath: Node2D = $World/Aftermath
 var region: String = "district"
 var pending_outcome: String = ""
 var tool_buttons: Dictionary = {}
@@ -426,6 +427,8 @@ func _continue_game() -> void:
 func _open_activity(id: String) -> void:
 	if id == "monitor" and not monitor_installed:
 		return
+	if id == "aftermath" and station.disposition == "unresolved":
+		return
 	if id in ["reservoir_return", "station_return"]:
 		_travel_region("district")
 		return
@@ -482,15 +485,15 @@ func _refresh_activity() -> void:
 	elif activity_id == "station_terminal":
 		_build_outcome_controls(description)
 	elif activity_id == "shen":
-		description.text = station.shen_text()
+		description.text = station.shen_text() + "\n\n" + aftermath.resident_response("shen")
 	elif activity_id == "keeper":
-		description.text = reservoir.keeper_text()
+		description.text = reservoir.keeper_text() + "\n\n" + aftermath.resident_response("keeper")
 	elif activity_id == "expedition":
 		description.text = "根据已取得的路线自主前往另一地区，可随时从当地码头返回。\n正在传播的回声与临时开门计时不存档；跨区时结束这些瞬态。"
 		_menu_button(activity_content, "前往回声水库" + ("（已取得路线）" if _knows_reservoir() else "（需前任记录或工厂档案之一）"), _travel_region.bind("reservoir"), _knows_reservoir())
 		_menu_button(activity_content, "前往山顶校准站" + ("（已取得路线）" if reservoir.archive_found else "（需水库原始记录）"), _travel_region.bind("station"), reservoir.archive_found)
 	elif activity_id == "resident":
-		description.text = district.resident_text()
+		description.text = district.resident_text() + "\n\n" + aftermath.resident_response("resident")
 		_menu_button(activity_content, "询问车间停工的原因", _resident_action.bind("factory"))
 		_menu_button(activity_content, "出示亲历的通行记录" + ("（已交流）" if district.shared_evidence else ""), _resident_action.bind("share"), investigation.total_passages > 0 and not district.shared_evidence)
 	elif activity_id == "workbench":
@@ -504,6 +507,8 @@ func _refresh_activity() -> void:
 	elif activity_id == "monitor":
 		description.text = "现场监测台 / 当前维护信号\n\n" + _monitor_reading() + "\n\n只显示已到访现场的信号，不识别未亲历的道路出口。阅读时现场暂停。"
 		_menu_button(activity_content, "将当前快照收进调查记录", _record_monitor_snapshot)
+	elif activity_id == "aftermath":
+		description.text = aftermath.summary()
 	else:
 		description.text = "稳定：始终通往旧建筑，失去开灯回据点的捷径。
 封闭：停止入口通行，普通山路保留；两者均可拆除。
@@ -519,10 +524,15 @@ func _refresh_activity() -> void:
 			if destination != region:
 				_menu_button(activity_content, "协作便车：" + {"district": "山口据点", "reservoir": "回声水库", "station": "山顶校准站"}[destination], _travel_region.bind(destination))
 	var close := _menu_button(activity_content, "返回现场（Esc）", _close_activity)
+	if activity_id == "aftermath":
+		activity_content.move_child(close, 1)
 	_sync_focus()
 	close.grab_focus()
 
 func _nearby_activity() -> String:
+	var handoff: String = aftermath.nearby_activity(player.position)
+	if not handoff.is_empty():
+		return handoff
 	if region == "station":
 		return station.nearby_activity(player.position)
 	if region == "reservoir":
@@ -531,8 +541,10 @@ func _nearby_activity() -> String:
 	return local if not local.is_empty() else world.nearby_activity(player.position)
 
 func _activity_name(id: String) -> String:
+	if id == "aftermath":
+		return "当前调查 · 现场交接单"
 	if station.NAMES.has(id):
-		return str(station.NAMES[id])
+		return station.activity_name(id)
 	if reservoir.NAMES.has(id):
 		return str(reservoir.NAMES[id])
 	if reservoir.service.NAMES.has(id):
@@ -663,9 +675,11 @@ func _build_outcome_controls(description: Label) -> void:
 		_menu_button(activity_content, "确认方案：" + str(station.OUTCOME_NAMES[pending_outcome]), _confirm_outcome)
 		_menu_button(activity_content, "返回比较其他方案", _preview_outcome.bind(""))
 		return
-	description.text = "当前：" + str(station.OUTCOME_NAMES[station.disposition]) + "\n现场：道路" + str(road.entrance_mode) + "；车间配重 " + district.weight_location + "；水库桥" + ("固定" if reservoir.bridge_latched else "依赖回声") + "。\n先与沈砚交谈并查看原始校准纸，再决定记录的用途。结论后可继续探索。"
+	description.text = "当前：" + str(station.OUTCOME_NAMES[station.disposition]) + "\n现场：道路" + {"natural": "保持原状", "stabilized": "已固定", "sealed": "已封闭"}[road.entrance_mode] + "；车间配重" + {"rack": "在原架", "source": "在 A 台", "receiver": "在 B 台", "carried": "随身搬运"}[district.weight_location] + "；水库桥" + ("固定" if reservoir.bridge_latched else "依赖回声") + "。\n先与沈砚交谈并查看原始校准纸，再决定记录的用途。结论后可继续探索。"
 	for outcome: String in ["published", "research", "sealed"]:
 		_menu_button(activity_content, str(station.OUTCOME_NAMES[outcome]), _preview_outcome.bind(outcome), station.records_read and station.met_shen)
+	if station.disposition != "unresolved":
+		_menu_button(activity_content, "查看当前现场交接单", _open_activity.bind("aftermath"))
 
 func _preview_outcome(outcome: String) -> void:
 	pending_outcome = outcome
@@ -685,9 +699,9 @@ func _use_emitter() -> void:
 	if station.disposition != "research":
 		return
 	if region == "reservoir":
-		reservoir.interact("reservoir_west" if player.position.x < 4240 else "reservoir_east")
+		reservoir.send_echo("reservoir_west" if player.position.x < 4240 else "reservoir_east", true)
 	elif region == "station":
-		station.emit_pulse()
+		station.emit_pulse(true)
 	else:
 		_show_message("这里没有接收校准脉冲的设施。发射器可用于水库和校准站。")
 
@@ -741,6 +755,8 @@ func _refresh_inventory() -> void:
 		inventory_label.text += "\n正在搬运车间铁配重（可带到两个承重台）"
 	if station.disposition == "research":
 		inventory_label.text += "\n校准发射器：可用（3 / 左键）"
+	if station.disposition != "unresolved":
+		inventory_label.text += "\n结论：" + str(station.OUTCOME_NAMES[station.disposition])
 	_refresh_tools()
 
 func _refresh_tools() -> void:

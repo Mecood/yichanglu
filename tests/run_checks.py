@@ -6,7 +6,8 @@ import subprocess
 import sys
 
 parser = argparse.ArgumentParser()
-parser.add_argument("suites", nargs="*", default=["smoke", "playthrough", "slice", "district", "reservoir", "station", "ui", "preferences", "lighting", "audio", "map", "residents", "service_event", "factory_event"])
+# Aftermath runs the complete station journey plus the conclusion/revisit checks.
+parser.add_argument("suites", nargs="*", default=["smoke", "playthrough", "slice", "district", "reservoir", "aftermath", "ui", "preferences", "lighting", "audio", "map", "residents", "service_event", "factory_event"])
 parser.add_argument("--graphical", action="store_true")
 args = parser.parse_args()
 root = pathlib.Path(__file__).resolve().parent.parent

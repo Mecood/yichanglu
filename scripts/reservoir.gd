@@ -83,7 +83,11 @@ func _physics_process(delta: float) -> void:
 			else:
 				last_receiver = receiver
 				echo_remaining = 6.0
-				observed.emit("echo_" + last_receiver, "实际敲响%s岸钟后，%s岸的收音台延迟响应，桥闸开启。" % ["西" if last_receiver == "east" else "东", "东" if last_receiver == "east" else "西"])
+				var bank: String = "东" if last_receiver == "east" else "西"
+				var observation: String = "便携发射器发出脉冲后，%s岸的收音台延迟响应，桥闸开启。" % bank
+				if not pulses[index].portable:
+					observation = "实际敲响%s岸钟后，%s岸的收音台延迟响应，桥闸开启。" % ["西" if last_receiver == "east" else "东", bank]
+				observed.emit("echo_" + last_receiver, observation)
 			pulses.remove_at(index)
 			cue.pitch_scale = 0.8 if receiver == "east" else 1.0
 			cue.volume_db = -7.0
@@ -115,21 +119,7 @@ func interact(id: String) -> void:
 		return
 	match id:
 		"reservoir_west", "reservoir_east":
-			if ring_cooldown > 0.0:
-				return
-			ring_cooldown = 0.5
-			if silenced:
-				cue.pitch_scale = 0.45
-				cue.volume_db = -18.0
-				cue.play()
-				changed.emit("消音闸已合上。钟只发出本地闷响，没有新的回声离开钟口。")
-				observed.emit("echo_muted", "合上消音闸后再次敲钟，没有新的远端响应。")
-				return
-			if pulses.size() >= 4:
-				return
-			var target: String = "service" if service.receiver_target == "service" else ("east" if id == "reservoir_west" else "west")
-			pulses.append({"receiver": target, "source": id, "remaining": 1.2})
-			changed.emit("钟声离开了钟口。" + ("当前接线通往检修笼，留意笼旁收音台。" if target == "service" else "留意对岸收音台的波纹与桥闸指示。"))
+			send_echo(id)
 		"reservoir_latch":
 			bridge_latched = not bridge_latched
 			observed.emit("bridge_latch_" + str(bridge_latched), "已" + ("用机械闸钩固定桥闸，无需维持回声即可通行。" if bridge_latched else "释放机械闸钩，桥闸重新依赖回声窗口。"))
@@ -145,6 +135,24 @@ func interact(id: String) -> void:
 		"reservoir_sign":
 			observed.emit("reservoir_detour", "水库指示：桥闸仅在收音台响应时开启。北岸长堤始终开放，不必等桥。东岸设有机械闸钩和消音闸。")
 			changed.emit("长堤指示：向北走到水面尽头，可沿北岸绕到东侧；桥边收音台亮起时也可过桥。")
+
+func send_echo(id: String, portable: bool = false) -> void:
+	if id not in ["reservoir_west", "reservoir_east"] or ring_cooldown > 0.0:
+		return
+	ring_cooldown = 0.5
+	if silenced:
+		cue.pitch_scale = 0.45
+		cue.volume_db = -18.0
+		cue.play()
+		changed.emit("消音闸已合上。" + ("便携发射器没有送出新的远端脉冲。" if portable else "钟只发出本地闷响，没有新的回声离开钟口。"))
+		observed.emit("echo_muted", "合上消音闸后" + ("使用便携发射器" if portable else "再次敲钟") + "，没有新的远端响应。")
+		return
+	if pulses.size() >= 4:
+		return
+	var target: String = "service" if service.receiver_target == "service" else ("east" if id == "reservoir_west" else "west")
+	var origin: Vector2 = to_local(player.global_position) - Vector2(0, 20) if portable else POINTS[id]
+	pulses.append({"receiver": target, "origin": origin, "portable": portable, "remaining": 1.2})
+	changed.emit(("便携脉冲已发出。" if portable else "钟声离开了钟口。") + ("当前接线通往检修笼，留意笼旁收音台。" if target == "service" else "留意对岸收音台的波纹与桥闸指示。"))
 
 func meet() -> void:
 	met_keeper = true
@@ -263,9 +271,8 @@ func _draw() -> void:
 		if receiving:
 			draw_arc(point, 30.0 + fmod(echo_remaining, 1.0) * 35.0, 0, TAU, 40, Color("81bbb5"), 3, true)
 	for pulse: Dictionary in pulses:
-		var from: Vector2 = POINTS[pulse.source]
 		var to: Vector2 = service.RECEIVER if pulse.receiver == "service" else (Vector2(1460, 920) if pulse.receiver == "east" else Vector2(1050, 920))
-		draw_circle(from.lerp(to, 1.0 - pulse.remaining / 1.2), 8, Color("c1d9c1"))
+		draw_circle(pulse.origin.lerp(to, 1.0 - pulse.remaining / 1.2), 8, Color("c1d9c1"))
 	for id: String in POINTS:
 		var point: Vector2 = POINTS[id]
 		if id in ["reservoir_east", "reservoir_west"]:

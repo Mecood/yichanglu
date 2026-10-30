@@ -5,6 +5,7 @@ const ResidentBody := preload("res://scripts/resident_body.gd")
 
 signal changed(message: String)
 signal observed(id: String, text: String)
+signal disposition_changed(outcome: String)
 
 const ORIGIN := Vector2(6000, 0)
 const SPAWN := Vector2(550, 1100)
@@ -85,14 +86,15 @@ func nearby_activity(point: Vector2) -> String:
 			return id
 	return ""
 
-func emit_pulse() -> void:
+func emit_pulse(portable: bool = false) -> void:
 	if disposition == "sealed":
 		changed.emit("集中校准器已封存，停止接受新脉冲。北侧检修栈道仍可走。")
 		return
 	if cooldown > 0.0:
 		return
 	cooldown = 0.6
-	pulses.append({"light": player.flashlight_on, "remaining": 0.8})
+	var origin: Vector2 = to_local(player.global_position) - Vector2(0, 20) if portable else POINTS.station_source - Vector2(0, 60)
+	pulses.append({"light": player.flashlight_on, "origin": origin, "remaining": 0.8})
 	changed.emit("已发出脉冲，条件记录在发出的一刻。观察两个接收台。")
 
 func interact(id: String) -> void:
@@ -114,6 +116,7 @@ func choose(outcome: String) -> bool:
 	if outcome not in ["published", "research", "sealed"] or not records_read or not met_shen:
 		return false
 	disposition = outcome
+	disposition_changed.emit(disposition)
 	observed.emit("current_outcome", "当前调查结论：" + str(OUTCOME_NAMES[outcome]) + "。" + str(OUTCOME_TEXT[outcome]) + "各地区已有处理保留，可继续探索或重访终端重新配置。")
 	changed.emit("调查已有阶段结论：" + str(OUTCOME_NAMES[outcome]) + "。可继续探索并重访。")
 	return true
@@ -135,6 +138,10 @@ func from_data(data: Dictionary) -> void:
 	met_shen = data.met_shen
 	disposition = data.disposition
 	clear_transient()
+	disposition_changed.emit(disposition)
+
+func activity_name(id: String) -> String:
+	return "查看封存的校准器" if id == "station_source" and disposition == "sealed" else str(NAMES[id])
 
 static func valid_data(data: Variant) -> bool:
 	if not data is Dictionary or not data.get("records_read") is bool or not data.get("met_shen") is bool:
@@ -182,20 +189,23 @@ func _draw() -> void:
 		_text(point + Vector2(-110, -45), ("上台" if light else "下台") + " %.1f 秒" % remaining, 20)
 	for pulse: Dictionary in pulses:
 		var destination := Vector2(1100, 800) if pulse.light else Vector2(1100, 1200)
-		draw_circle(POINTS.station_source.lerp(destination, 1.0 - pulse.remaining / 0.8), 8, Color("d1e0bb"))
+		draw_circle(pulse.origin.lerp(destination, 1.0 - pulse.remaining / 0.8), 8, Color("d1e0bb"))
 	for id: String in POINTS:
 		var point: Vector2 = POINTS[id]
 		if id == "shen":
 			continue
 		elif id == "station_source":
-			Art.prop(self, 10, Rect2(point - Vector2(20, 30), Vector2(40, 60)))
+			Art.prop(self, 10, Rect2(point - Vector2(20, 90), Vector2(40, 60)), Color("82928a") if disposition == "sealed" else Color.WHITE)
+			if disposition == "sealed":
+				draw_line(point + Vector2(-18, -82), point + Vector2(18, -41), Color("dacdab"), 6.0, true)
+				draw_line(point + Vector2(18, -82), point + Vector2(-18, -41), Color("dacdab"), 6.0, true)
 		elif id == "station_terminal":
-			Art.prop(self, 8, Rect2(point - Vector2(42, 24), Vector2(84, 48)))
+			Art.prop(self, 8, Rect2(point - Vector2(42, 70), Vector2(84, 48)))
 		else:
-			Art.prop(self, 14, Rect2(point - Vector2(34, 18), Vector2(68, 38)))
+			Art.prop(self, 14, Rect2(point - Vector2(34, 62), Vector2(68, 38)))
 	_text(Vector2(400, 1300), "出发台 / E 返回据点", 23)
 	_text(Vector2(680, 190), "北侧检修栈道 · 随时可走", 23)
-	_text(Vector2(700, 950), "校准源 · E 发出脉冲", 23)
+	_text(Vector2(650, 895), "集中校准器 · 已封存" if disposition == "sealed" else "校准源 · E 发出脉冲", 23)
 	_text(Vector2(1280, 1000), "屏障闸：" + ("打开" if gate_open else "关闭"), 22)
 	_text(Vector2(1900, 650), "原始记录 →", 23)
 	_text(Vector2(1640, 1080), "记录终端：" + str(OUTCOME_NAMES[disposition]), 22)

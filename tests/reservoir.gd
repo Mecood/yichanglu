@@ -62,6 +62,7 @@ func _reservoir_journey() -> void:
 	_key(KEY_E)
 	await _frames(30)
 	_check(water.pulses.size() == 1 and water.echo_remaining == 0.0 and not water.gate_open, "发送后不是立即开门")
+	_check(water.pulses.size() == 1 and water.pulses[0].origin == water.POINTS.reservoir_west and not water.pulses[0].portable, "固定钟保留钟口原点，不被便携发送分支替换")
 	await _capture("reservoir-pulse-preview")
 	await _frames(50)
 	_check(water.last_receiver == "east" and water.gate_open and water.echo_remaining > 5.5, "1.2 秒后对岸接收，桥闸获得六秒窗口")

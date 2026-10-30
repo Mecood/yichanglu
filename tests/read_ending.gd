@@ -18,6 +18,9 @@ func _run() -> void:
 	_check(game.station.disposition == args[1] and game.station.met_shen and game.station.records_read, "方案与故事发现正确恢复")
 	_check(game.region == "station" and player.get_node("Camera2D").limit_left == 6000 and not paused, "恢复第三地区和可操作状态")
 	_check(game.station.pulses.is_empty() and not game.station.gate_open, "不恢复临时实验响应")
+	for body: StaticBody2D in get_nodes_in_group("resident_bodies"):
+		_check(body.cooperation_available == (args[1] == "published"), "旧存档直接恢复当前方案的同行标记")
+	_check(game.aftermath.nearby_activity(game.aftermath.BOARDS.station) == "aftermath" and str(game.station.OUTCOME_NAMES[args[1]]) in game.aftermath.summary(), "旧存档无需额外旗标即可读取当前交接单")
 	_check(game.reservoir.bridge_latched and game.reservoir.silenced and game.district.archive_found, "原地区状态未被结局覆写")
 	_check(str(game.station.OUTCOME_NAMES[args[1]]) in game.investigation.facts.current_outcome, "当前调查结论一致")
 	await _interact_at(Vector2(7680, 720))
