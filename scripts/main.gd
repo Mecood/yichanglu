@@ -74,7 +74,10 @@ var boot_result: Dictionary = {}
 var quit_confirm: ConfirmationDialog
 
 func _ready() -> void:
-	get_window().title = "异域调查录"
+	if OS.has_feature("qa_profile") and save_path == "user://investigation.json":
+		save_path = "user://tests/release_playtest_v09.json"
+	var version: String = ProjectSettings.get_setting("application/config/version", "dev")
+	get_window().title = "异域调查录 v" + version + (" · QA" if OS.has_feature("qa_profile") else "")
 	store = SaveStore.new(save_path)
 	preferences = Preferences.new(save_path.get_basename() + ".prefs.cfg")
 	preferences.apply()
@@ -379,7 +382,7 @@ func _build_progress_panels(ui: Control) -> void:
 	activity_panel = activity_content.get_meta("overlay")
 	var start_content := _panel_content(ui)
 	start_panel = start_content.get_meta("overlay")
-	start_content.add_child(_label("异域调查录", 32))
+	start_content.add_child(_label("异域调查录 · v" + str(ProjectSettings.get_setting("application/config/version", "dev")), 32))
 	start_description = _label("", 18)
 	start_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	start_content.add_child(start_description)
@@ -963,3 +966,11 @@ func _quit_game() -> void:
 func _cancel_failed_quit() -> void:
 	get_tree().paused = pause_panel.visible or start_panel.visible or journal_panel.visible or activity_panel.visible or help_panel.visible or settings_panel.visible or map_panel.visible
 	_sync_focus()
+
+func _exit_tree() -> void:
+	if is_instance_valid(road):
+		road.cue.stop()
+	if is_instance_valid(reservoir):
+		reservoir.cue.stop()
+	# 场景的播放器退出后，留出音频后端释放播放引用的时间。
+	OS.delay_msec(100)

@@ -37,6 +37,7 @@
 - `docs/14_ART_DIRECTION.md`：美术规范；`assets/art/PROVENANCE.md`：生成素材与接入来源。
 - `docs/15_RESIDENTS_AND_DISTRICT_EVENTS.md`：人物碰撞、地点变化、检修笼与工具升级。
 - `docs/16_OUTCOME_AFTERMATH.md`：三种方案的现场呈现、交接单、人物回应与便携脉冲表现。
+- `docs/17_RELEASE_COMPLETION_AUDIT.md`：完成度证据、发布验证与待补的原生试玩。
 
 ## 启动短试玩
 本机 macOS 推荐直接双击：
@@ -105,6 +106,10 @@ v0.3/v0.4/v0.5/v0.6 存档会补齐新增字段，已有道路、工具和记录
 在项目目录运行：
 ```sh
 python3 tests/run_checks.py
+# macOS 启动器与隔离发布包检查（先构建 QA 包，不覆盖普通发行包）
+python3 tests/launcher.py
+python3 tools/export_qa.py
+python3 tests/package_startup.py
 # 图形模式地区流程与截图
 python3 tests/run_checks.py district reservoir service_event factory_event --graphical
 python3 tests/run_checks.py aftermath preferences ui lighting audio map --graphical
