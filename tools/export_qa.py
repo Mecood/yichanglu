@@ -1,4 +1,4 @@
-"""Build an isolated macOS release-template playtest app without editing the project."""
+"""Build an isolated playtest app. Run separately from other same-name macOS exports."""
 from pathlib import Path
 import re
 import shutil
@@ -13,6 +13,7 @@ log_path = output / "export.log"
 
 with tempfile.TemporaryDirectory(prefix="yichanglu_qa_") as temp:
     stage = Path(temp) / "project"
+    staged_package = Path(temp) / "QA.zip"
     shutil.copytree(root, stage, ignore=shutil.ignore_patterns(
         ".git", ".godot", "exports", "artifacts", "tests", "tools", "docs", ".DS_Store"
     ))
@@ -29,11 +30,13 @@ with tempfile.TemporaryDirectory(prefix="yichanglu_qa_") as temp:
                         'application/bundle_identifier="org.yichanglu.investigation.qa"')
     preset.write_text(text)
     with log_path.open("w") as log:
-        for arguments in (("--import",), ("--export-release", "macOS", str(package))):
+        # macOS 导出器按项目名共用系统临时目录；须与普通发行串行执行。
+        for arguments in (("--import",), ("--export-release", "macOS", str(staged_package))):
             subprocess.run(["godot", "--headless", "--path", str(stage), *arguments],
                            stdout=log, stderr=subprocess.STDOUT, check=True, timeout=180)
     content = log_path.read_text()
     assert "ERROR:" not in content and "SCRIPT ERROR:" not in content, content[-3000:]
+    shutil.copy2(staged_package, package)
 
 subprocess.run(["ditto", "-x", "-k", str(package), str(output / "macOS")], check=True)
 print(f"QA app: {output / 'macOS/异域调查录 · 规则小样.app'}")

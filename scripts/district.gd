@@ -228,8 +228,8 @@ func _draw() -> void:
 	_text(Vector2(1055, 250), "← 检修口", 20)
 	_text(Vector2(475, 310), "A", 20)
 	_text(Vector2(820, 295), "B → 闸 / 绞盘", 20)
-	Art.prop(self, 14, Rect2(875, 225, 70, 40))
-	_text(Vector2(825, 190), "事故档案", 20)
+	Art.prop(self, 14, Rect2(875, 185, 70, 40))
+	_text(Vector2(825, 165), "事故档案", 20)
 
 func _text(point: Vector2, text: String, size: int) -> void:
 	draw_string(font, point, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color("e0dac4"))

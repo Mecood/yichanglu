@@ -60,7 +60,7 @@ func _draw() -> void:
 		_draw_tree(point)
 	# 水塔和记录桌是旧建筑独有地标，帮助辨认出口。
 	Art.prop(self, 7, Rect2(2240, 1350, 80, 145))
-	Art.prop(self, 14, Rect2(2015, 1570, 70, 40))
+	Art.prop(self, 14, Rect2(2015, 1544, 70, 40))
 	for point in SIGNS.slice(0, 2):
 		draw_line(point, point + Vector2(0, -24), Color("b4aa83"), 5)
 		draw_rect(Rect2(point + Vector2(-22, -35), Vector2(44, 20)), Color("b5ab85"))
@@ -75,7 +75,7 @@ func _draw() -> void:
 				draw_circle(point + Vector2(2, -46), 4, Color("b7d6b0"))
 				_label(point + Vector2(-65, 50), "现场监测台", Color("dfd6b2"))
 		elif id == "workbench":
-			Art.prop(self, 8, Rect2(point - Vector2(35, 18), Vector2(70, 45)))
+			Art.prop(self, 8, Rect2(point - Vector2(35, 58), Vector2(70, 45)))
 		elif id == "parts" and not parts_taken:
 			Art.prop(self, 9, Rect2(point - Vector2(27, 17), Vector2(54, 38)))
 		elif id == "parts":
@@ -83,9 +83,9 @@ func _draw() -> void:
 		elif id == "control":
 			Art.prop(self, 10, Rect2(point - Vector2(16, 24), Vector2(32, 54)))
 		else:
-			Art.prop(self, 14, Rect2(point - Vector2(35, 18), Vector2(70, 40)))
+			Art.prop(self, 14, Rect2(point - Vector2(35, 48), Vector2(70, 40)))
 	_label(Vector2(1180, 795), "04  设备棚", Color("dfd6b2"))
-	_label(Vector2(300, 980), "01  调查据点", Color("dfd6b2"))
+	_label(Vector2(300, 728), "01  调查据点", Color("dfd6b2"))
 	_label(Vector2(320, 1260), "地区出发牌 · E", Color("dfd6b2"))
 	_label(Vector2(1760, 240), "02  道路监测点", Color("cad8ca"))
 	_label(Vector2(1850, 1260), "03  隐藏旧建筑", Color("a2b4ab"))

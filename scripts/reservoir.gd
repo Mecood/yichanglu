@@ -284,7 +284,7 @@ func _draw() -> void:
 		elif id == "reservoir_muffle":
 			Art.prop(self, 10, Rect2(point - Vector2(18, 24), Vector2(36, 54)))
 		else:
-			Art.prop(self, 14, Rect2(point - Vector2(30, 14), Vector2(60, 34)))
+			Art.prop(self, 14, Rect2(point - Vector2(30, 44), Vector2(60, 34)))
 	_text(Vector2(300, 1050), "回声水库 / 安全码头", 25)
 	_text(Vector2(330, 1250), "E 返回据点", 20)
 	_text(Vector2(610, 850), "北岸长堤 ↑", 20)

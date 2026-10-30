@@ -952,7 +952,8 @@ func _apply_state(data: Dictionary) -> void:
 	_refresh_inventory()
 
 func _quit_game() -> void:
-	preferences.save()
+	if session_ready:
+		preferences.save()
 	if _save_progress():
 		get_tree().quit()
 	else:
