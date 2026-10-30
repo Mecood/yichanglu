@@ -9,6 +9,7 @@ signal observed(id: String, text: String)
 
 const ORIGIN := Vector2(3000, 0)
 const SPAWN := Vector2(450, 1100)
+const DETOUR := [Vector2(450, 1200), Vector2(650, 1100), Vector2(760, 210), Vector2(1790, 210), Vector2(1800, 1000), Vector2(2100, 1150)]
 const GATE := Rect2(1220, 850, 40, 140)
 const OBSTACLES: Array[Rect2] = [Rect2(920, 300, 700, 550), Rect2(920, 990, 700, 410), Rect2(1940, 350, 280, 220)]
 const POINTS := {"reservoir_return": Vector2(450, 1200), "reservoir_west": Vector2(840, 960), "reservoir_east": Vector2(1750, 1000), "reservoir_latch": Vector2(1700, 830), "reservoir_muffle": Vector2(1840, 1150), "reservoir_archive": Vector2(2100, 620), "reservoir_sign": Vector2(650, 900), "keeper": Vector2(2010, 1150)}
@@ -242,7 +243,7 @@ func _bell_sound() -> AudioStreamWAV:
 
 func _draw() -> void:
 	Art.ground(self, Color("40564c"), 223)
-	var detour := PackedVector2Array([Vector2(450, 1200), Vector2(650, 1100), Vector2(760, 210), Vector2(1790, 210), Vector2(1800, 1000), Vector2(2100, 1150)])
+	var detour := PackedVector2Array(DETOUR)
 	for layer in 4:
 		draw_polyline(detour, Color(0.56, 0.58, 0.45, 0.10 + layer * 0.06), 100.0 - layer * 10.0, true)
 	draw_rect(Rect2(880, 260, 780, 1180), Color("566f68"))
@@ -288,6 +289,7 @@ func _draw() -> void:
 	_text(Vector2(300, 1050), "回声水库 / 安全码头", 25)
 	_text(Vector2(330, 1250), "E 返回据点", 20)
 	_text(Vector2(610, 850), "北岸长堤 ↑", 20)
+	_text(Vector2(640, 1170), "返程码头 ↙", 20)
 	_text(Vector2(730, 1030), "西岸钟", 22)
 	_text(Vector2(1690, 1060), "东岸钟", 22)
 	_text(Vector2(1640, 790), "机械闸钩：" + ("锁定" if bridge_latched else "释放"), 20)

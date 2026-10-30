@@ -192,7 +192,7 @@ static func build(game: Node) -> void:
 	game.field_map.game = game
 	game.field_map.custom_minimum_size.y = 400
 	map_content.add_child(game.field_map)
-	var legend: Label = game._label("橙色圆点：你的位置；数字：本地区的地面标记。\n地图绘出地理位置，不替你判断异常的连接规则。", 16)
+	var legend: Label = game._label("橙圈：你的位置；数字：地面标记；棕色短线：闸门位置。\n地图绘出地理通路；闸门开闭与异常连接需现场观察。", 16)
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	map_content.add_child(legend)
 

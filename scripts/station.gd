@@ -9,6 +9,7 @@ signal disposition_changed(outcome: String)
 
 const ORIGIN := Vector2(6000, 0)
 const SPAWN := Vector2(550, 1100)
+const DETOUR := [Vector2(550, 1100), Vector2(620, 250), Vector2(1400, 250), Vector2(1450, 1000)]
 const GATE := Rect2(1200, 900, 24, 200)
 const WALLS: Array[Rect2] = [Rect2(1200, 350, 24, 550), Rect2(1200, 1100, 24, 350), Rect2(1540, 410, 540, 170)]
 const POINTS := {"station_return": Vector2(550, 1200), "station_source": Vector2(900, 1000), "station_record": Vector2(2040, 680), "station_terminal": Vector2(1800, 1000), "shen": Vector2(1680, 720)}
@@ -176,7 +177,7 @@ func measurement(target: Vector2, reach: float = 95.0) -> Dictionary:
 func _draw() -> void:
 	Art.ground(self, Color("3d4c44"), 891)
 	Art.surface(self, Rect2(460, 330, 1790, 1150), Color("636e63"), 341)
-	draw_polyline(PackedVector2Array([Vector2(550, 1100), Vector2(620, 250), Vector2(1400, 250), Vector2(1450, 1000)]), Color("8b8e75"), 70, true)
+	draw_polyline(PackedVector2Array(DETOUR), Color("8b8e75"), 70, true)
 	for rect in WALLS:
 		draw_rect(rect, Color("82938c"))
 	Art.prop(self, 2, WALLS[2])
@@ -205,6 +206,8 @@ func _draw() -> void:
 			Art.prop(self, 14, Rect2(point - Vector2(34, 62), Vector2(68, 38)))
 	_text(Vector2(400, 1300), "出发台 / E 返回据点", 23)
 	_text(Vector2(680, 190), "北侧检修栈道 · 随时可走", 23)
+	_text(Vector2(490, 820), "北侧绕行 ↑", 20)
+	_text(Vector2(1320, 830), "北侧绕行 ↑", 20)
 	_text(Vector2(650, 895), "集中校准器 · 已封存" if disposition == "sealed" else "校准源 · E 发出脉冲", 23)
 	_text(Vector2(1280, 1000), "屏障闸：" + ("打开" if gate_open else "关闭"), 22)
 	_text(Vector2(1900, 650), "原始记录 →", 23)
