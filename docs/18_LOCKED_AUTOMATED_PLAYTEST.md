@@ -18,6 +18,7 @@
 python3 tools/export_qa.py --replay map
 python3 tools/export_qa.py --replay journal
 python3 tools/export_qa.py --replay aftermath
+python3 tools/export_qa.py --replay transit
 
 # 三套发行模板图形回放，自动结束并保存画面
 python3 tests/run_release_checks.py map journal aftermath --graphical
@@ -29,7 +30,7 @@ python3 tests/run_release_checks.py map
 python3 tests/run_checks.py
 ```
 
-当前发行回放支持 map、journal、aftermath。普通交付应用保持原启动入口；自动主循环和测试脚本仅进入临时构建的 replay 包。未带 `--replay` 时，`tools/export_qa.py` 仍生成普通可手动试玩的 QA 包。
+当前发行回放支持 map、journal、aftermath、transit（道路转场与暂停/字号恢复）。普通交付应用保持原启动入口；自动主循环和测试脚本仅进入临时构建的 replay 包。未带 `--replay` 时，`tools/export_qa.py` 仍生成普通可手动试玩的 QA 包。
 
 ## 证据与保护
 - `exports/replay/<suite>/replay-graphical.log`：输入流程、断言结果和截图路径。

@@ -42,6 +42,9 @@ var pause_panel: ColorRect
 var resume_button: Button
 var message_remaining: float = 0.0
 var transition_overlay: ColorRect
+var transition_content: VBoxContainer
+var transition_condition: Label
+var transition_progress: ProgressBar
 var location_label: Label
 var old_record_found: bool = false
 var investigation := InvestigationLog.new()
@@ -263,10 +266,17 @@ func _set_paused(enabled: bool) -> void:
 func _on_passage_started() -> void:
 	hint.text = "道路的轮廓正在变化……"
 	message_remaining = 0.0
+	_refresh_passage_display()
+
+func _refresh_passage_display() -> void:
+	transition_condition.text = "从%s跨入 · 入线时手电%s\n入口状态：%s" % [road.EXIT_NAMES[road.source_exit], "开启" if road.light_at_entry else "关闭", "稳定" if road.mode_at_entry == "stabilized" else "自然"]
+	transition_progress.value = 100.0 * road.elapsed / road.travel_seconds
 
 func _on_passage_progress(opacity: float) -> void:
 	transition_overlay.color = Color(0.025, 0.05, 0.045, opacity)
 	transition_overlay.visible = opacity > 0.001
+	transition_content.modulate.a = opacity
+	transition_progress.value = 100.0 * road.elapsed / road.travel_seconds
 
 func _on_arrived(exit_id: String) -> void:
 	investigation.record_passage(road.source_exit, road.light_at_entry, exit_id, road.mode_at_entry)
@@ -903,6 +913,8 @@ func _rebuild_interface() -> void:
 	volume_sliders.clear()
 	preference_toggles.clear()
 	_build_ui()
+	if road.travelling:
+		_refresh_passage_display()
 	_update_flashlight(player.flashlight_on)
 	_update_markers(3 - markers.points.size())
 	_refresh_inventory()

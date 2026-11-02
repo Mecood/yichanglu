@@ -157,7 +157,24 @@ static func build(game: Node) -> void:
 	var transition_center := CenterContainer.new()
 	game.transition_overlay.add_child(transition_center)
 	transition_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	transition_center.add_child(_hud_label(game, "道路正在延伸……", 26))
+	game.transition_content = VBoxContainer.new()
+	game.transition_content.custom_minimum_size.x = 560
+	game.transition_content.add_theme_constant_override("separation", 18)
+	transition_center.add_child(game.transition_content)
+	var transit_title: Label = game._label("道路正在延伸", 30)
+	game.transition_condition = game._label("", 18)
+	var transit_hint: Label = game._label("通行中 · Esc 可暂停", 16)
+	for label: Label in [transit_title, game.transition_condition, transit_hint]:
+		label.add_theme_color_override("font_color", LIGHT_INK)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		game.transition_content.add_child(label)
+	game.transition_progress = ProgressBar.new()
+	game.transition_progress.show_percentage = false
+	game.transition_progress.custom_minimum_size.y = 6
+	game.transition_progress.add_theme_stylebox_override("background", box(Color("35463e"), Color("35463e"), 2))
+	game.transition_progress.add_theme_stylebox_override("fill", box(Color("b9c5a7"), Color("b9c5a7"), 2))
+	game.transition_content.add_child(game.transition_progress)
 	var pause_content := panel_content(ui)
 	game.pause_panel = pause_content.get_meta("overlay")
 	pause_content.add_child(game._label("暂歇 / 调查暂停", 30))
