@@ -1,0 +1,111 @@
+{
+  "path": "assets/art/app-icon-v1.png",
+  "size": [
+    1254,
+    1254
+  ],
+  "sha256": "724536868665374d9cb38028c346abbff8181404598d84cd238759c50ef18867",
+  "alpha": [
+    0,
+    255
+  ],
+  "alpha_bbox": [
+    0,
+    0,
+    1254,
+    1254
+  ],
+  "fully_transparent_fraction": 0.40007,
+  "source": "OpenAI built-in image_gen; receiver-v1.png used only as style reference",
+  "prompt": "assets/art/app-icon-prompt.txt",
+  "pixel_edits": false,
+  "collision_role": "none; application identity only",
+  "review": "accepted-exported-native-scale-2026-11-04",
+  "visible_alpha_threshold": 48,
+  "visible_bbox": [
+    200,
+    77,
+    1054,
+    1176
+  ],
+  "native_sizes_reviewed": [
+    16,
+    32,
+    64,
+    128,
+    256
+  ],
+  "exported_icns_sha256": "aa63f947aa151c6d9d3a992dd85bd7904ad7455af30c5cf66a3b217517ed7b2d",
+  "exported_representations": [
+    {
+      "name": "icon_128x128.png",
+      "size": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "icon_128x128@2x.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "icon_16x16.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "name": "icon_16x16@2x.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "name": "icon_256x256.png",
+      "size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "icon_256x256@2x.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "name": "icon_32x32.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "name": "icon_32x32@2x.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    {
+      "name": "icon_512x512.png",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "name": "icon_512x512@2x.png",
+      "size": [
+        1024,
+        1024
+      ]
+    }
+  ]
+}

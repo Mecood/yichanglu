@@ -356,3 +356,15 @@ v0.19 原生纸本出现句号独占行、在可容纳完整编号时将 D-04 / 
 构建/运行：`python3 tools/export_qa.py --replay campaign`，然后依次 `python3 tests/run_release_checks.py campaign` 与 `python3 tests/run_release_checks.py campaign --graphical`。源码可运行 `python3 tests/run_checks.py campaign [--graphical]`，并已加入默认回归。源码截图按 campaign 前缀隔离，保留原支线图。最初测试直线走向记录器撞到检修坑，修正回放从坑西侧绕至北缘；未删除或绕过游戏碰撞。
 
 发行回放前后默认调查/备份/设置及原手动 QA 文件指纹一致，默认主档仍为 `1b98b759384ec489dc8b8b53e61804e900d7b992ab635c19eca5924ea0768e11`。此次只补验证代码和证据，普通交付应用/ZIP 仍为原 v0.20，不重复改版。本轮没有新增原生 OS 输入、主观听感、外部玩家或其他设备证据。
+
+# 2026-11-04 v0.21 调查册应用图标与交付
+
+原普通应用的 icon.icns 与 Godot 4.7.2 模板字节完全相同，源配置与 macOS preset 均未设置图标。新增内置 image_gen 生成的 app-icon-v1.png：深松绿调查册、旧黄铜夹、冷青分岔符号；receiver-v1.png 仅作材质和笔触参考，原 PNG 未改像素。1254×1254 RGBA、alpha 0–255、透明约 40.007%；尺寸、原 alpha 包围盒、alpha≥48 可见范围、哈希、最终提示词及来源在 assets/art/app-icon.json / app-icon-prompt.txt / PROVENANCE.md。配置窗口与 macOS 图标，不改游戏脚本、规则或第三版存档。
+
+实际导出 ICNS 不再是模板，SHA256 `aa63f947aa151c6d9d3a992dd85bd7904ad7455af30c5cf66a3b217517ed7b2d`；`iconutil -c iconset` 解出 10 份 PNG（16–1024 像素及 Retina 表示），全部可解码、尺寸/alpha 有效。Godot 原生按真实 16/32/64/128/256 像素在深/浅背景绘制后审阅；32 像素分岔符号和书册明确，16 像素保留轮廓与主形，细纹理不作为小尺寸信息。证据为 artifacts/app-icon-exported-native-preview.png；没有脚本编辑源图像素。
+
+相关已有回归：smoke 141、preferences 22，全部通过。普通/QA v0.21.0 版本、两种 bundle ID、代码签名与相同 ICNS 检查通过；QA 4/120 帧启动通过。普通最终应用 Movie Maker 输出 5 张 1280×800 PNG，均解码/非空，审阅到 v0.21.0 启动菜单。首次使用相对路径未能写帧，改为绝对路径后完成；最终无脚本/渲染错误，保留引擎低磁盘空间阈值提示，五帧文件均实际存在，不以进度消息代替图像证据。截图 artifacts/packaged-v21-start-preview.png，交付摘要 artifacts/v21-delivery-report.json。
+
+v0.20 ZIP 已按原 SHA 归档。v0.21 ZIP 约 71.42 MiB，SHA256 `1bb4c1765877a23d5d0d3a08e99d72917a8a0223b9e130cf077bdfa93a223b94`；CRC、启动说明、LICENSES 和素材来源与源文件对应通过。最终普通应用及隔离 QA 已更新。全部检查前后默认调查/备份/设置与手动 QA 调查/备份/设置六个指纹一致。本轮没有重跑全部剧情；完整连续调查的 183/190/184/191 项是上一阶段 v0.20 的证据，未重称为 v0.21 新结果。
+
+原生 Finder/Dock 缓存显示和主观听感未复核；原生尺寸预览不能代替这两项。跨设备与外部玩家验证保持待验。整体目标继续进行完整范围复核，不因应用图标或测试完成而宣告整个游戏完成。

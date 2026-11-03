@@ -13,6 +13,7 @@
 | iron-weight-v1.png | 1254×1254 RGBA | 同一铁配重在原架/A/B 台及随身携带时的表现 | iron-weight-prompt.txt |
 | weight-rack-v1.png | 1536×1024 RGBA | 原配重架的空低托盘，与实际配重分开绘制 | weight-rack-prompt.txt、weight-rack-edit-prompt.txt |
 | receiver-v1.png | 1254×1254 RGBA | 水库两岸、检修笼与校准站的贴地接收盘 | receiver-prompt.txt |
+| app-icon-v1.png | 1254×1254 RGBA | 应用与窗口的调查册图标 | app-icon-prompt.txt |
 
 `residents-v1.png` 是保留的初稿，未用于游戏。v2 通过同一内置图像工具进行背景清理，保留人物身份、构图与衣着。角色动画是小型 2D 循环，有重复姿势，不宣称逐帧手绘。
 
@@ -27,6 +28,8 @@
 地面/水面的细微纹理由 Godot 噪声材质生成，状态线、交互提示和 UI 为原生绘制。字体使用 macOS 系统 Songti SC / Hiragino Sans GB / PingFang SC，只引用，不分发字体文件。声音由数学合成与引擎混音生成，没有外部音频素材。
 
 ## 许可信息
+
+2026-11-04 应用图标：内置 image_gen 以 receiver-v1.png 仅作材质/笔触参考，生成深松绿调查册、旧黄铜夹与冷青分岔符号。原 PNG 原样复制，未编辑像素；SHA256 `724536868665374d9cb38028c346abbff8181404598d84cd238759c50ef18867`，alpha 0–255，完全透明像素约 40.007%。低 alpha 噪点使全 alpha 包围盒覆盖整图；按 alpha≥48 的可见实体范围为 200/77–1054/1176，没有把此范围冒称原始完整 alpha 包围盒，也未裁剪源图。Godot 原生将同一源图用于窗口和 macOS 导出 ICNS；解码的 10 份表示含 16–1024 像素及 Retina 表示，深/浅背景的 16/32/64/128/256 原尺寸预览已审阅。16 像素仅保留书册轮廓与分岔主形，纹理不作为可读内容；无文字、游戏碰撞或保存状态。独立元数据在 app-icon.json，完整最终提示词在 app-icon-prompt.txt，预览在 artifacts/app-icon-exported-native-preview.png。Finder/Dock 缓存显示属于原生 OS 复核，不以引擎预览代替。
 
 此处记录来源和使用方式，不额外宣称第三方授权。生成图像按所用服务的适用条款处理。Godot 及其第三方组件的原文许可从本机实际引擎 `Engine.get_license_text/get_license_info` 导出至项目 `LICENSES.txt`，与发行包一起提供。
 
