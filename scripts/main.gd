@@ -601,12 +601,12 @@ func _activity_name(id: String) -> String:
 	if station.NAMES.has(id):
 		return station.activity_name(id)
 	if reservoir.NAMES.has(id):
-		return str(reservoir.NAMES[id])
+		return reservoir.activity_name(id)
 	if reservoir.service.NAMES.has(id):
-		return str(reservoir.service.NAMES[id])
+		return reservoir.service.activity_name(id)
 	if district.hoist.NAMES.has(id):
-		return str(district.hoist.NAMES[id])
-	return str(district.NAMES[id]) if district.NAMES.has(id) else str(world.ACTIVITY_NAMES[id])
+		return district.hoist.activity_name(id)
+	return district.activity_name(id) if district.NAMES.has(id) else str(world.ACTIVITY_NAMES[id])
 
 func _knows_reservoir() -> bool:
 	return old_record_found or district.archive_found

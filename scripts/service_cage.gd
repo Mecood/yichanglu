@@ -60,6 +60,16 @@ func nearby_activity(global_point: Vector2) -> String:
 			return id
 	return ""
 
+func activity_name(id: String) -> String:
+	match id:
+		"reservoir_service_route":
+			return "把回声分线器接向检修笼" if receiver_target == "bridge" else "把回声分线器接回桥闸"
+		"reservoir_service_latch":
+			return "释放内侧撑杆" if latched else "挂上内侧撑杆"
+		"reservoir_service_cache":
+			return "检查接收头空箱" if cache_taken else str(NAMES[id])
+	return str(NAMES[id])
+
 func interact(id: String) -> void:
 	match id:
 		"reservoir_service_route":

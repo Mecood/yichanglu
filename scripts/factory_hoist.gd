@@ -49,6 +49,13 @@ func nearby_activity(point: Vector2) -> String:
 			return id
 	return ""
 
+func activity_name(id: String) -> String:
+	if id == "factory_winch":
+		if raised:
+			return "检查顶部保险扣（已固定）"
+		return "停止检修绞盘" if enabled else "启动检修绞盘"
+	return "检查记录器空箱" if module_taken else str(NAMES[id])
+
 func interact(id: String) -> void:
 	if id == "factory_winch":
 		if raised:

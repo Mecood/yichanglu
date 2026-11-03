@@ -114,6 +114,13 @@ func nearby_activity(point: Vector2) -> String:
 			return id
 	return ""
 
+func activity_name(id: String) -> String:
+	if id == "reservoir_latch":
+		return "释放机械闸钩" if bridge_latched else "锁定机械闸钩"
+	if id == "reservoir_muffle":
+		return "打开消音闸" if silenced else "合上消音闸"
+	return str(NAMES[id])
+
 func interact(id: String) -> void:
 	if service.NAMES.has(id):
 		service.interact(id)

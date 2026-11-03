@@ -16,6 +16,7 @@ const WALLS: Array[Rect2] = [
 const GATE := Rect2(700, 340, 24, 110)
 const POINTS := {"factory_weight": Vector2(340, 460), "factory_A": Vector2(520, 400), "factory_B": Vector2(850, 400), "factory_lamp": Vector2(610, 540), "factory_archive": Vector2(910, 245)}
 const NAMES := {"factory_weight": "搬运配重", "factory_A": "承重台 A · 放下 / 取回配重", "factory_B": "承重台 B · 放下 / 取回配重", "factory_lamp": "切换车间照明", "factory_archive": "查看事故档案", "resident": "与林岚交谈"}
+const WEIGHT_SPOTS := {"factory_weight": "rack", "factory_A": "source", "factory_B": "receiver"}
 const DEFAULTS := {"lamp_on": true, "weight_location": "rack", "archive_found": false, "met_lan": false, "shared_evidence": false, "hoist": FactoryHoist.DEFAULTS}
 
 @onready var player: CharacterBody2D = get_parent().get_node("Player")
@@ -107,6 +108,18 @@ func nearby_activity(point: Vector2) -> String:
 			return id
 	return ""
 
+func activity_name(id: String) -> String:
+	if id == "factory_lamp":
+		return "关闭车间照明" if lamp_on else "开启车间照明"
+	if WEIGHT_SPOTS.has(id):
+		var spot: String = {"factory_weight": "配重架", "factory_A": "A 台", "factory_B": "B 台"}[id]
+		if weight_location == WEIGHT_SPOTS[id]:
+			return "拿起%s上的铁配重" % spot
+		if weight_location == "carried":
+			return "把铁配重放回配重架" if id == "factory_weight" else "把铁配重放到" + spot
+		return "检查%s（无铁配重）" % spot
+	return str(NAMES[id])
+
 func interact(id: String) -> void:
 	if hoist.NAMES.has(id):
 		hoist.interact(id)
@@ -115,7 +128,7 @@ func interact(id: String) -> void:
 		observed.emit("factory_switch", "车间照明由墙上开关控制；手电与车间灯是两个独立条件。")
 		changed.emit("车间灯已" + ("开启。观察承重台和闸门的变化。" if lamp_on else "关闭。承重台之间出现细线。"))
 	elif id in ["factory_weight", "factory_A", "factory_B"]:
-		var destination: String = {"factory_weight": "rack", "factory_A": "source", "factory_B": "receiver"}[id]
+		var destination: String = WEIGHT_SPOTS[id]
 		if weight_location == destination:
 			weight_location = "carried"
 			changed.emit("拿起唯一的铁配重。靠近任一承重台按 E 放下，也可放回原架。")
