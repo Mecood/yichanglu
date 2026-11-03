@@ -8,7 +8,7 @@ import tempfile
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--replay", choices=["map", "journal", "aftermath", "transit", "documents", "prompts", "weight_visual"], help="Embed a test suite as the release app's main loop")
+parser.add_argument("--replay", choices=["map", "journal", "aftermath", "transit", "documents", "prompts", "weight_visual", "gate_visual"], help="Embed a test suite as the release app's main loop")
 args = parser.parse_args()
 output = root / (f"exports/replay/{args.replay}" if args.replay else "exports/qa")
 output.mkdir(parents=True, exist_ok=True)

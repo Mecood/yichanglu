@@ -122,9 +122,7 @@ func _draw() -> void:
 	Art.surface(self, Rect2(2120, 820, 340, 240), Color("5c6758"), 411)
 	for rect in WALLS:
 		_draw_fence(rect, Color("8a8e79"))
-	if not gate_open:
-		_draw_fence(GATE, Color("c1aa70"))
-		draw_line(GATE.position + Vector2(3, 3), GATE.end - Vector2(3, 3), Color("514f3f"), 3.0, true)
+	Art.sliding_gate(self, GATE, gate_open, Color("c1aa70"))
 	draw_rect(Rect2(2107, 917, 6, 42), Color("abc8b2") if gate_open else Color("c5a65f"))
 	draw_circle(RECEIVER, 18, Color("e0c987") if remaining > 0.0 else Color("587771"))
 	draw_arc(RECEIVER, 23, 0, TAU, 32, Color("b1b79a"), 2.0, true)

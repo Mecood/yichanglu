@@ -267,11 +267,8 @@ func _draw() -> void:
 		draw_line(Vector2(x, 855), Vector2(x, 985), Color("76775f"), 3)
 	draw_line(Vector2(900, 845), Vector2(1640, 845), Color("b7b293"), 5)
 	draw_line(Vector2(900, 995), Vector2(1640, 995), Color("b7b293"), 5)
-	if not gate_open:
-		draw_rect(GATE, Color("a6a57f"))
-		for y in range(860, 990, 22):
-			draw_line(Vector2(1220, y), Vector2(1260, y + 12), Color("4b6059"), 5)
-	_text(Vector2(1090, 815), "桥闸固定" if bridge_latched else ("防夹保持" if safety_hold else "回声窗口 %.1f 秒" % echo_remaining), 22)
+	Art.sliding_gate(self, GATE, gate_open, Color("a6a57f"))
+	_text(Vector2(1090, 815), "桥闸固定" if bridge_latched else ("防夹保持" if safety_hold else ("回声窗口 %.1f 秒" % echo_remaining if gate_open else "桥闸：关闭")), 22)
 	for side: String in ["west", "east"]:
 		var point := Vector2(1050, 920) if side == "west" else Vector2(1460, 920)
 		var receiving: bool = echo_remaining > 0.0 and last_receiver == side

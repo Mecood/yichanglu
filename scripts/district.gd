@@ -221,13 +221,7 @@ func _draw() -> void:
 		var flash: float = source_flash if id == "factory_A" else receiver_flash
 		if flash > 0.0 and not Art.reduced_motion:
 			draw_arc(point, 40 + (0.35 - flash) * 24, 0, TAU, 32, Color(0.65, 0.85, 0.72, flash / 0.35), 2.0, true)
-	if gate_open:
-		draw_rect(Rect2(700, 320, 24, 20), Color("acc8b3"))
-		draw_line(Vector2(705, 355), Vector2(718, 355), Color("9cd9ad"), 4)
-	else:
-		draw_rect(GATE, Color("a59c75"))
-		for y in range(350, 450, 18):
-			draw_line(Vector2(700, y), Vector2(724, y + 10), Color("5b6251"), 5)
+	Art.sliding_gate(self, GATE, gate_open, Color("a59c75"))
 	_text(Vector2(740, 575), "防夹保持" if safety_hold else ("闸门：开" if gate_open else "闸门：关"), 18)
 	Art.weight_rack(self, POINTS.factory_weight)
 	if weight_location != "carried":

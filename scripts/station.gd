@@ -181,8 +181,7 @@ func _draw() -> void:
 	for rect in WALLS:
 		draw_rect(rect, Color("82938c"))
 	Art.prop(self, 2, WALLS[2])
-	if not gate_open:
-		draw_rect(GATE, Color("b9b18b"))
+	Art.sliding_gate(self, GATE, gate_open, Color("b9b18b"))
 	for light: bool in [true, false]:
 		var point := Vector2(1100, 800) if light else Vector2(1100, 1200)
 		var remaining: float = response_on if light else response_off

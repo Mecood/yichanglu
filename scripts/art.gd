@@ -27,6 +27,32 @@ static func weight_rack(canvas: CanvasItem, point: Vector2) -> void:
 	var size := region.size * (50.0 / region.size.x)
 	canvas.draw_texture_rect_region(Sheet.WEIGHT_RACK, Rect2(point - size * 0.5, size), region)
 
+static func gate_panels(rect: Rect2, opened: bool) -> Array[Rect2]:
+	if opened:
+		var pocket: float = minf(16.0, rect.size.y * 0.2)
+		return [Rect2(rect.position - Vector2(0, pocket), Vector2(rect.size.x, pocket)), Rect2(Vector2(rect.position.x, rect.end.y), Vector2(rect.size.x, pocket))]
+	var half := Vector2(rect.size.x, rect.size.y * 0.5)
+	return [Rect2(rect.position, half), Rect2(rect.position + Vector2(0, half.y), half)]
+
+static func sliding_gate(canvas: CanvasItem, rect: Rect2, opened: bool, tint: Color) -> void:
+	for panel: Rect2 in gate_panels(rect, opened):
+		canvas.draw_rect(Rect2(panel.position + Vector2(2, 2), panel.size), Color(0.03, 0.06, 0.05, 0.3))
+		canvas.draw_rect(panel, tint.darkened(0.38))
+		canvas.draw_rect(panel.grow(-2), tint)
+		for y in range(int(panel.position.y) + 4, int(panel.end.y) - 1, 7 if opened else 14):
+			canvas.draw_line(Vector2(panel.position.x + 3, y), Vector2(panel.end.x - 3, y), tint.darkened(0.4), 2.0, true)
+		canvas.draw_line(panel.position + Vector2(1, 1), Vector2(panel.position.x + 1, panel.end.y - 1), tint.lightened(0.3), 1.5, true)
+	for y: float in [rect.position.y, rect.end.y]:
+		canvas.draw_rect(Rect2(rect.position.x - 4, y - 2, rect.size.x + 8, 4), Color("526257"))
+		canvas.draw_line(Vector2(rect.position.x - 3, y - 2), Vector2(rect.end.x + 3, y - 2), Color("bbc2a5"), 1.5, true)
+	var center := rect.get_center()
+	if opened:
+		for side: float in [-1.0, 1.0]:
+			var tip := center + Vector2(side * minf(8.0, rect.size.x * 0.35), 0)
+			canvas.draw_polyline(PackedVector2Array([tip + Vector2(-side * 4, -4), tip, tip + Vector2(-side * 4, 4)]), Color("a5cbbb"), 2.0, true)
+	else:
+		canvas.draw_line(center + Vector2(-rect.size.x * 0.5 + 3, 0), center + Vector2(rect.size.x * 0.5 - 3, 0), Color("dbc59a"), 3.0, true)
+
 static func hero(canvas: CanvasItem, facing: Vector2, walk_phase: float, moving: bool) -> void:
 	var row: int = (1 if facing.x < 0 else 2) if absf(facing.x) > absf(facing.y) else (3 if facing.y < 0 else 0)
 	var frame: int = int(walk_phase * 0.67) % 4 if moving and not reduced_motion else 1
