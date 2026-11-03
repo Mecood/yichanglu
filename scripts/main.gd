@@ -298,7 +298,7 @@ func _on_arrived(exit_id: String) -> void:
 func _observe_seam() -> void:
 	if player.position.distance_to(road.MOUTHS["M"]) <= 170.0:
 		if road.entrance_mode != "natural":
-			investigation.add_fact("mode_" + road.entrance_mode, "监测点入口当前已" + ("稳定，线形保持固定。" if road.entrance_mode == "stabilized" else "封闭，围挡阻止通行。"))
+			investigation.add_fact("mode_" + road.entrance_mode, "曾观察到监测点入口已" + ("稳定，线形保持固定。" if road.entrance_mode == "stabilized" else "封闭，围挡阻止通行。"))
 			return
 		var light: bool = player.flashlight_on
 		investigation.add_fact("seam_light" if light else "seam_dark",

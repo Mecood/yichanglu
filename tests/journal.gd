@@ -16,6 +16,15 @@ func _run() -> void:
 	var restored: RefCounted = load("res://scripts/investigation_log.gd").new()
 	restored.from_data(before)
 	_check(restored.render("facts") == log_data.render("facts"), "既有保存结构可直接恢复分类正文")
+	var legacy: RefCounted = load("res://scripts/investigation_log.gd").new()
+	legacy.add_fact("mode_stabilized", "监测点入口当前已稳定，线形保持固定。")
+	legacy.add_fact("mode_sealed", "监测点入口当前已封闭，围挡阻止通行。")
+	legacy.passages.assign(["1. 调查据点 → 道路监测点；跨线时手电开启。（入口已稳定）", "2. 隐藏旧建筑 → 道路监测点；跨线时手电关闭。（入口已封闭）"])
+	var legacy_before: Dictionary = legacy.to_data()
+	var legacy_text: String = legacy.render()
+	_check("返回口；监测点已稳定" in legacy_text and "返回口；监测点已封闭" in legacy_text, "旧档返回记录区分返回口与监测点改造")
+	_check("入口当前已" not in legacy_text and "曾观察到监测点入口已稳定" in legacy_text and "曾观察到监测点入口已封闭" in legacy_text, "旧档两种改造事实按历史观察展示，不同时宣称当前状态")
+	_check(legacy.to_data() == legacy_before, "旧记录显示修正不重写保存数据")
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
 	game.force_new_game = true

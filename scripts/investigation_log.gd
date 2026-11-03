@@ -15,7 +15,9 @@ func add_fact(id: String, text: String) -> void:
 func record_passage(source: String, light: bool, destination: String, mode: String = "natural") -> void:
 	total_passages += 1
 	var text := "%s → %s；跨线时手电%s。" % [EXIT_NAMES[source], EXIT_NAMES[destination], "开启" if light else "关闭"]
-	if mode != "natural":
+	if source != "M":
+		text += "（返回口" + ("；监测点已稳定" if mode == "stabilized" else "；监测点已封闭" if mode == "sealed" else "") + "）"
+	elif mode != "natural":
 		text += "（入口已稳定）" if mode == "stabilized" else "（入口已封闭）"
 	passages.append("%d. %s" % [total_passages, text])
 	if passages.size() > HISTORY_LIMIT:
@@ -32,14 +34,21 @@ func render(section: String = "all") -> String:
 		if facts.is_empty():
 			lines.append("暂无现场发现。记录只收录你实际见到、读到或做过的事。")
 		else:
-			for fact: String in facts.values():
+			for id: String in facts:
+				var fact: String = facts[id]
+				if id in ["mode_stabilized", "mode_sealed"]:
+					fact = fact.replace("监测点入口当前已", "曾观察到监测点入口已")
 				lines.append(fact + "\n")
 	if section != "facts":
 		lines.append("\n通行实验（最近 %d 次，累计 %d 次）\n" % [passages.size(), total_passages])
 		if passages.is_empty():
 			lines.append("尚无通行记录；每次实际到达后自动记下条件和结果。")
 		else:
-			lines.append_array(passages)
+			for passage: String in passages:
+				# 旧版已保存完整字符串，仅修正显示，保留原始调查数据。
+				if "调查据点 → 道路监测点；" in passage or "隐藏旧建筑 → 道路监测点；" in passage:
+					passage = passage.replace("（入口已稳定）", "（返回口；监测点已稳定）").replace("（入口已封闭）", "（返回口；监测点已封闭）")
+				lines.append(passage)
 		lines.append("\n已观察规律\n")
 		if condition_counts[true] > 0 and condition_counts[false] > 0:
 			lines.append("从监测点跨线：开灯时回到据点，关灯时抵达隐藏旧建筑。")
