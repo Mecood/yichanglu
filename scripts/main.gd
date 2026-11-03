@@ -18,6 +18,7 @@ var force_new_game: bool = false
 var region: String = "district"
 var pending_outcome: String = ""
 var tool_buttons: Dictionary = {}
+var hud_panels: Array[Control] = []
 var help_panel: ColorRect
 var help_close: Button
 var help_return_to_pause: bool = false
@@ -118,6 +119,7 @@ func _ready() -> void:
 			_open_start_menu()
 
 func _process(delta: float) -> void:
+	_frame_player()
 	if get_tree().paused:
 		return
 	if road.travelling:
@@ -619,7 +621,25 @@ func _set_camera_region() -> void:
 	var camera: Camera2D = player.get_node("Camera2D")
 	camera.limit_left = {"district": 0, "reservoir": 3000, "station": 6000}[region]
 	camera.limit_right = camera.limit_left + 2600
+	_frame_player()
 	camera.reset_smoothing()
+
+func _frame_player() -> void:
+	var size := get_viewport_rect().size
+	var top: float = 0.0
+	var bottom: float = size.y
+	for panel: Control in hud_panels:
+		var rect := panel.get_global_rect()
+		if rect.position.y < size.y * 0.5:
+			top = maxf(top, rect.end.y)
+		else:
+			bottom = minf(bottom, rect.position.y)
+	# 为人物及其 95 像素内的工具目标留出 HUD 之外的操作空间。
+	var camera: Camera2D = player.get_node("Camera2D")
+	var local := player.position - Vector2(camera.limit_left, 0)
+	var upper := top + 144.0
+	var lower := size.y - bottom + 144.0
+	camera.offset = Vector2(minf(0, local.x - 48.0) + maxf(0, local.x - 2552.0), minf(0, local.y - upper) + maxf(0, local.y - (1800.0 - lower)))
 
 func _travel_region(destination: String) -> void:
 	if destination not in ["district", "reservoir", "station"] or destination == region or road.travelling:

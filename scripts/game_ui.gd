@@ -137,6 +137,7 @@ static func build(game: Node) -> void:
 	tools.offset_top = -126
 	tools.offset_bottom = -88
 	tools.add_theme_constant_override("separation", 6)
+	game.hud_panels.assign([header, inventory, footer, tools])
 	for id: String in ["marker", "meter", "emitter"]:
 		var button := Button.new()
 		button.text = {"marker": "1 标记", "meter": "2 测距", "emitter": "3 发射"}[id]

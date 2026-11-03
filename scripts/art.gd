@@ -84,6 +84,7 @@ static func resident(canvas: CanvasItem, index: int, point: Vector2) -> void:
 	canvas.draw_texture_rect_region(Sheet.RESIDENTS, destination, region)
 
 static func ground(canvas: CanvasItem, base: Color, seed_value: int) -> void:
+	canvas.draw_rect(Rect2(-64, -320, 2728, 2440), base.darkened(0.28))
 	canvas.draw_rect(Rect2(0, 0, 2600, 1800), base)
 	canvas.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	canvas.draw_texture_rect(_surface_texture(base, seed_value), Rect2(0, 0, 2600, 1800), true)

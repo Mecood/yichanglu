@@ -20,6 +20,7 @@ python3 tools/export_qa.py --replay journal
 python3 tools/export_qa.py --replay aftermath
 python3 tools/export_qa.py --replay campaign
 python3 tools/export_qa.py --replay marker_edges
+python3 tools/export_qa.py --replay camera_frame
 python3 tools/export_qa.py --replay transit
 python3 tools/export_qa.py --replay documents
 python3 tools/export_qa.py --replay report_evidence
@@ -31,7 +32,7 @@ python3 tools/export_qa.py --replay gate_visual
 # 三套发行模板图形回放，自动结束并保存画面
 python3 tests/run_release_checks.py map journal aftermath --graphical
 python3 tests/run_release_checks.py campaign --graphical
-python3 tests/run_release_checks.py marker_edges --graphical
+python3 tests/run_release_checks.py marker_edges camera_frame --graphical
 
 # 无图形发行模板回放（默认 map）
 python3 tests/run_release_checks.py map
@@ -79,3 +80,6 @@ CUA 在回放前后仍报告 Mac 锁屏；同一期间源码地图图形检查 2
 
 
 2026-11-04 v0.22 marker_edges：新开局实际步行复现西边，其他地区/边界为明确的独立布置。每次布置后同步摄像机，断言目标仍在真实视口内，再以鼠标放置并保存/回收。原 70 项用例复现 26 失败，修复并增加 13 项视口坐标检查后，源码 83/86、release 84/87 与三张图通过。拒绝不可行走窄空隙，正常邻位不受影响；未修改 SaveStore 的校验。HUD 在最南边遮住人物另记待修，不把保存回归当画面全部合格。
+
+
+2026-11-04 v0.23 camera_frame：通过实际视口/Control 矩形检验人物与鼠标目标无遮挡，覆盖三地、两窗口、两字号、四角和远距标记，实际放置并走近回收；另有新开局步行至南边及连续移动，边角组合为明确布置。源码 446/450、release 447/451 与四张图通过。固定模拟帧步 30/120 仅验证时步变化下的相同行为，不作为真实 FPS。当前 campaign release 184/191 与七图再次通过，默认与手动 QA 文件指纹保留；这些不新增原生 OS 输入或听感证据。
