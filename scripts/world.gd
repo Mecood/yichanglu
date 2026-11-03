@@ -1,6 +1,8 @@
 extends Node2D
 
 const Art := preload("res://scripts/art.gd")
+const EnvironmentTree := preload("res://scripts/environment_tree.gd")
+const TREE_POSITIONS: Array[Vector2] = [Vector2(120, 745), Vector2(150, 865), Vector2(110, 1240), Vector2(350, 1460), Vector2(460, 1540), Vector2(610, 1490), Vector2(1550, 280), Vector2(1660, 360), Vector2(1600, 490)]
 
 const MAP_SIZE := Vector2(2600, 1800)
 const BUILDINGS: Array[Rect2] = [Rect2(290, 735, 330, 205), Rect2(1790, 320, 180, 130), Rect2(1920, 1320, 330, 220), Rect2(1180, 825, 190, 115)]
@@ -27,6 +29,10 @@ func _ready() -> void:
 	# 围墙将旧建筑与普通道路隔离，只有异常道路能抵达内部安全落点。
 	for rect in WALLS:
 		_add_collision(rect)
+	for point: Vector2 in TREE_POSITIONS:
+		var tree := EnvironmentTree.new()
+		tree.position = point
+		add_child(tree)
 
 func _add_collision(rect: Rect2) -> void:
 	var body := StaticBody2D.new()
@@ -59,8 +65,6 @@ func _draw() -> void:
 		var rect := BUILDINGS[index]
 		draw_ellipse(rect.get_center() + Vector2(8, rect.size.y * 0.34), rect.size.x * 0.48, rect.size.y * 0.20, Color(0, 0, 0, 0.22))
 		Art.prop(self, index, rect)
-	for point in [Vector2(150, 380), Vector2(370, 450), Vector2(700, 500), Vector2(1160, 180), Vector2(1570, 880), Vector2(1250, 1450), Vector2(500, 1460), Vector2(180, 1290), Vector2(2450, 850)]:
-		_draw_tree(point)
 	# 水塔和记录桌是旧建筑独有地标，帮助辨认出口。
 	Art.prop(self, 7, Rect2(2240, 1350, 80, 145))
 	Art.prop(self, 14, Rect2(2015, 1544, 70, 40))
@@ -99,10 +103,6 @@ func _draw() -> void:
 	_label(Vector2(1850, 1260), "03  隐藏旧建筑", Color("a2b4ab"))
 	_label(Vector2(1130, 1010), "山路 →", Color("c2bea3"))
 
-func _draw_tree(point: Vector2) -> void:
-	draw_ellipse(point + Vector2(10, 25), 48.0, 30.0, Color(0.05, 0.12, 0.08, 0.18))
-	Art.prop(self, 4 if int(point.x) % 3 == 0 else 5, Rect2(point - Vector2(64, 70), Vector2(128, 140)))
-
 func _label(point: Vector2, text: String, color: Color) -> void:
 	draw_string(font, point, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, color)
 
@@ -115,7 +115,7 @@ func nearby_activity(point: Vector2) -> String:
 	return ""
 
 func walkable_position(point: Vector2) -> bool:
-	if resident_blocks_position(point):
+	if resident_blocks_position(point) or tree_blocks_position(point):
 		return false
 	if point.x >= 6000.0:
 		return $Station.walkable_position(point)
@@ -134,11 +134,25 @@ func resident_blocks_position(point: Vector2) -> bool:
 			return true
 	return false
 
-func separate_from_resident(point: Vector2) -> Vector2:
-	if resident_blocks_position(point):
+func tree_blocks_position(point: Vector2) -> bool:
+	for body: StaticBody2D in get_tree().get_nodes_in_group("tree_bodies"):
+		if body.blocks_point(point):
+			return true
+	return false
+
+func separate_from_blocker(point: Vector2, occupied: Array[Vector2] = []) -> Vector2:
+	if resident_blocks_position(point) or tree_blocks_position(point):
 		for offset: Vector2 in [Vector2(0, 40), Vector2(-40, 0), Vector2(40, 0), Vector2(0, -40)]:
-			if walkable_position(point + offset):
-				return point + offset
+			var candidate := point + offset
+			if not walkable_position(candidate):
+				continue
+			var clear := true
+			for other: Vector2 in occupied:
+				if candidate.distance_to(other) < 24.0:
+					clear = false
+					break
+			if clear:
+				return candidate
 	return point
 
 func location_name(point: Vector2) -> String:

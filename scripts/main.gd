@@ -1030,7 +1030,7 @@ func _apply_state(data: Dictionary) -> void:
 	road.set_mode(data.entrance_mode)
 	road.current_exit = data.current_exit
 	player.position = Vector2(data.player.x, data.player.y)
-	player.position = world.separate_from_resident(player.position)
+	player.position = world.separate_from_blocker(player.position)
 	if not world.walkable_position(player.position):
 		player.position = {"district": road.MOUTHS[data.current_exit] + road.LANDING_OFFSET, "reservoir": reservoir.ORIGIN + reservoir.SPAWN, "station": station.ORIGIN + station.SPAWN}[region]
 	safe_position = player.position
@@ -1043,7 +1043,14 @@ func _apply_state(data: Dictionary) -> void:
 	road.queue_redraw()
 	markers.points.clear()
 	for marker: Dictionary in data.markers:
-		markers.points[int(marker.id)] = Vector2(marker.x, marker.y)
+		var point := Vector2(marker.x, marker.y)
+		if world.tree_blocks_position(point):
+			var occupied: Array[Vector2] = []
+			for other: Dictionary in data.markers:
+				if int(other.id) != int(marker.id):
+					occupied.append(markers.points.get(int(other.id), Vector2(other.x, other.y)))
+			point = world.separate_from_blocker(point, occupied)
+		markers.points[int(marker.id)] = point
 	markers.preview_enabled = selected_tool == "marker"
 	markers.pending_placement = false
 	markers.queue_redraw()
