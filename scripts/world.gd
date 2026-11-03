@@ -46,11 +46,13 @@ func nearby_sign(point: Vector2) -> int:
 
 func _draw() -> void:
 	Art.ground(self, Color("344e41"), 714)
-	Art.surface(self, Rect2(240, 680, 510, 500), Color("59604e"), 121)
+	Art.terrain_patch(self, PackedVector2Array([Vector2(250, 700), Vector2(585, 680), Vector2(660, 750), Vector2(650, 930), Vector2(765, 1000), Vector2(815, 1115), Vector2(740, 1235), Vector2(545, 1260), Vector2(310, 1215), Vector2(225, 1110), Vector2(210, 900)]), Color("59604e"), 121)
+	Art.trail(self, PackedVector2Array([Vector2(700, 1050), Vector2(700, 725), Vector2(650, 670), Vector2(340, 670), Vector2(340, 610)]), 62.0, Color("696950"), 122)
+	Art.trail(self, PackedVector2Array([Vector2(1060, 1050), Vector2(1160, 1050), Vector2(1260, 985)]), 58.0, Color("696950"), 122)
+	Art.trail(self, PackedVector2Array([Vector2(475, 1035), Vector2(475, 1135), Vector2(460, 1225)]), 62.0, Color("696950"), 122)
 	Art.surface(self, Rect2(1710, 270, 650, 470), Color("4a574c"), 131)
-	var road_points := PackedVector2Array(ROAD)
-	for layer in 5:
-		draw_polyline(road_points, Color(0.48, 0.45, 0.32, 0.12 + layer * 0.06), 150.0 - layer * 12.0, true)
+	Art.trail(self, PackedVector2Array(ROAD), 90.0, Color("59604e"), 121)
+	Art.trail(self, PackedVector2Array(ROAD), 64.0, Color("696950"), 122)
 	for rect in ROCKS:
 		Art.prop(self, 6, rect.grow(8))
 	for index in BUILDINGS.size():

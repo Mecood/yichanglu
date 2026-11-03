@@ -99,6 +99,22 @@ static func surface(canvas: CanvasItem, rect: Rect2, base: Color, seed_value: in
 	canvas.draw_rect(rect, base)
 	canvas.draw_texture_rect(_surface_texture(base, seed_value), rect, true)
 
+static func terrain_patch(canvas: CanvasItem, points: PackedVector2Array, base: Color, seed_value: int) -> void:
+	var uv := PackedVector2Array()
+	for point: Vector2 in points:
+		uv.append(point / 512.0)
+	canvas.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	canvas.draw_polygon(points, PackedColorArray([Color.WHITE]), uv, _surface_texture(base, seed_value))
+
+static func trail(canvas: CanvasItem, points: PackedVector2Array, width: float, base: Color, seed_value: int) -> void:
+	var curve := Curve2D.new()
+	for index in points.size():
+		var tangent := (points[mini(index + 1, points.size() - 1)] - points[maxi(index - 1, 0)]) / 6.0
+		curve.add_point(points[index], -tangent.limit_length(60.0), tangent.limit_length(60.0))
+	var path := curve.get_baked_points()
+	for polygon: PackedVector2Array in Geometry2D.offset_polyline(path, width * 0.5, Geometry2D.JOIN_ROUND, Geometry2D.END_ROUND):
+		terrain_patch(canvas, polygon, base, seed_value)
+
 static func _surface_texture(base: Color, seed_value: int) -> NoiseTexture2D:
 	var key := base.to_html() + str(seed_value)
 	if ground_textures.has(key):
