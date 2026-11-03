@@ -59,6 +59,7 @@ func _station_journey() -> void:
 	_key(KEY_ESCAPE)
 	await _interact_at(Vector2(7800, 1000))
 	_check(_activity_button("公开记录").disabled, "尚未看原始纸时终端说明缺少的可达内容")
+	_check("已与沈砚交谈；请查看" in game.activity_content.get_child(1).text, "人物先行时只提示仍未阅读的纸本")
 	_key(KEY_ESCAPE)
 	await _interact_at(Vector2(8040, 680))
 	_check(game.station.records_read and game.investigation.facts.has("station_record"), "实际查看原始纸")

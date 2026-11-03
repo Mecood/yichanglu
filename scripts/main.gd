@@ -763,7 +763,14 @@ func _build_outcome_controls(description: Label) -> void:
 		_menu_button(activity_content, "确认方案：" + str(station.OUTCOME_NAMES[pending_outcome]), _confirm_outcome)
 		_menu_button(activity_content, "返回比较其他方案", _preview_outcome.bind(""))
 		return
-	description.text = "当前：" + str(station.OUTCOME_NAMES[station.disposition]) + "\n现场：道路" + {"natural": "保持原状", "stabilized": "已固定", "sealed": "已封闭"}[road.entrance_mode] + "；车间配重" + {"rack": "在原架", "source": "在 A 台", "receiver": "在 B 台", "carried": "随身搬运"}[district.weight_location] + "；水库桥" + ("固定" if reservoir.bridge_latched else "依赖回声") + "。\n先与沈砚交谈并查看原始校准纸，再决定记录的用途。结论后可继续探索。"
+	var next_step := "先与沈砚交谈并查看原始校准纸，再决定记录的用途。"
+	if station.records_read and station.met_shen:
+		next_step = "已与沈砚交谈，原始校准纸已收录。可以预览并确认方案，也可以继续调查。"
+	elif station.records_read:
+		next_step = "原始校准纸已收录；请先与沈砚交谈，再决定记录的用途。"
+	elif station.met_shen:
+		next_step = "已与沈砚交谈；请查看原始校准纸，再决定记录的用途。"
+	description.text = "当前：" + str(station.OUTCOME_NAMES[station.disposition]) + "\n现场：道路" + {"natural": "保持原状", "stabilized": "已固定", "sealed": "已封闭"}[road.entrance_mode] + "；车间配重" + {"rack": "在原架", "source": "在 A 台", "receiver": "在 B 台", "carried": "随身搬运"}[district.weight_location] + "；水库桥" + ("固定" if reservoir.bridge_latched else "依赖回声") + "。\n" + next_step + "结论后可继续探索。"
 	description.text += "\n\n" + aftermath.report_evidence()
 	for outcome: String in ["published", "research", "sealed"]:
 		_menu_button(activity_content, str(station.OUTCOME_NAMES[outcome]), _preview_outcome.bind(outcome), station.records_read and station.met_shen)

@@ -113,7 +113,10 @@ func meet() -> void:
 
 func shen_text(endpoint_seen: bool = false) -> String:
 	var reply := "你带来了接收箱留存袋的端号和批次。先与桌上的发送簿对照，再判断链路是否对得上。" if endpoint_seen else "发送簿只有本地回执，我还没有核对旧端的实物。山口水塔旁的旧接收箱 D-04，也许仍留着那批报告；可以先作处理，再回现场核对。"
-	return "沈砚：我记录的道路、承重和回声，是同一种转移的不同表现，你可以回现场再核对。条件先确定，作用才离开。我留下核对原始刻度，外面却只见到沉默。\n\n" + reply + "\n\n我没有替所有地区作决定。先看桌上的校准纸，再到终端选择：公开、继续研究，或停止集中接线。你处理过的现场仍由你决定。\n当前方案：" + OUTCOME_NAMES[disposition]
+	if endpoint_seen and records_read:
+		reply = "你已经看过校准纸，接收箱的材料也已带到这里。端号、批次和签收栏要按纸本逐项核对；抵达旧箱不等于机构收讫。"
+	var next_step := "原始校准纸已收录。可以到终端选择：" if records_read else "先看桌上的校准纸，再到终端选择："
+	return "沈砚：我记录的道路、承重和回声，是同一种转移的不同表现，你可以回现场再核对。条件先确定，作用才离开。我留下核对原始刻度，外面却只见到沉默。\n\n" + reply + "\n\n我没有替所有地区作决定。" + next_step + "公开、继续研究，或停止集中接线。你处理过的现场仍由你决定。\n当前方案：" + OUTCOME_NAMES[disposition]
 
 func choose(outcome: String) -> bool:
 	if outcome not in ["published", "research", "sealed"] or not records_read or not met_shen:
