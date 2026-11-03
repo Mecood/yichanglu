@@ -30,6 +30,8 @@ func placement_error(point: Vector2) -> String:
 		return "太远了，请走近一些再放置标记。"
 	if player.position.distance_to(point) < 20.0:
 		return "请把标记放在身旁的地面上。"
+	if not get_parent().walkable_position(point):
+		return "这里不是可行走的空地，请换个位置放置标记。"
 	var space := get_world_2d().direct_space_state
 	var shape := CircleShape2D.new()
 	shape.radius = 9.0
