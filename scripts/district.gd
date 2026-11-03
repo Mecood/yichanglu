@@ -174,6 +174,11 @@ func from_data(data: Dictionary) -> void:
 	met_lan = data.met_lan
 	shared_evidence = data.shared_evidence
 	hoist.from_data(data.get("hoist", FactoryHoist.DEFAULTS))
+	source_loaded = weight_location == "source"
+	receiver_loaded = weight_location == "receiver" or (not lamp_on and source_loaded)
+	gate_open = receiver_loaded
+	safety_hold = false
+	gate_shape.set_deferred("disabled", gate_open)
 	source_flash = 0.0
 	receiver_flash = 0.0
 	_sync_resident()

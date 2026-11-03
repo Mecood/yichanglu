@@ -11,6 +11,7 @@ signal mode_changed(mode: String)
 const MOUTHS := {"B": Vector2(700, 1100), "M": Vector2(2120, 510), "O": Vector2(1850, 1450)}
 const EXIT_NAMES := {"B": "调查据点", "M": "道路监测点", "O": "隐藏旧建筑"}
 const LANDING_OFFSET := Vector2(0, 100)
+const BARRIER_SIZE := Vector2(156, 26)
 
 @export_range(1.0, 10.0) var travel_seconds: float = 5.0
 @onready var player: CharacterBody2D = $"../Player"
@@ -43,7 +44,7 @@ func _ready() -> void:
 	player.flashlight_changed.connect(_on_flashlight_changed)
 	var barrier := StaticBody2D.new()
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(156, 26)
+	shape.size = BARRIER_SIZE
 	barrier.position = MOUTHS["M"]
 	barrier_shape.shape = shape
 	barrier_shape.disabled = true
@@ -139,6 +140,9 @@ func _make_cue(two_pulses: bool) -> AudioStreamWAV:
 	stream.data = samples
 	return stream
 
+func walkable_position(point: Vector2) -> bool:
+	return entrance_mode != "sealed" or not Rect2(MOUTHS.M - BARRIER_SIZE * 0.5, BARRIER_SIZE).grow(14).has_point(point)
+
 func _draw() -> void:
 	for exit_id: String in MOUTHS:
 		var mouth: Vector2 = MOUTHS[exit_id]
@@ -148,7 +152,7 @@ func _draw() -> void:
 		draw_line(mouth + Vector2(-78, 12), mouth + Vector2(-78, -92), Color("82988b"), 5)
 		draw_line(mouth + Vector2(78, 12), mouth + Vector2(78, -92), Color("82988b"), 5)
 		if exit_id == "M" and entrance_mode == "sealed":
-			draw_rect(Rect2(mouth - Vector2(78, 13), Vector2(156, 26)), Color("b09a77"))
+			draw_rect(Rect2(mouth - BARRIER_SIZE * 0.5, BARRIER_SIZE), Color("b09a77"))
 			for x in range(-70, 65, 25):
 				draw_line(mouth + Vector2(x, -12), mouth + Vector2(x + 16, 12), Color("513f31"), 4)
 		elif exit_id == "M" and entrance_mode == "stabilized":

@@ -124,7 +124,7 @@ func walkable_position(point: Vector2) -> bool:
 	for rect in BUILDINGS + ROCKS + WALLS:
 		if rect.grow(14).has_point(point):
 			return false
-	return $District.walkable_position(point)
+	return $District.walkable_position(point) and $RoadAnomaly.walkable_position(point)
 
 func resident_blocks_position(point: Vector2) -> bool:
 	for body: StaticBody2D in get_tree().get_nodes_in_group("resident_bodies"):

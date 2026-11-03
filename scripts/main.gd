@@ -138,10 +138,11 @@ func _process(delta: float) -> void:
 		hint.text = "E  " + _activity_name(activity)
 		return
 	var sign_index: int = world.nearby_sign(player.position)
+	var mouth: String = road.nearby_mouth(player.position)
 	if sign_index >= 0:
 		hint.text = "E  查看记录" if sign_index == 2 else "E  查看路牌 / 试验纸"
-	elif not road.nearby_mouth(player.position).is_empty():
-		hint.text = "沿箭头向前跨过接缝；留意随身设备与路面线形。"
+	elif not mouth.is_empty():
+		hint.text = "入口已封闭。可在控制箱拆除围挡；普通山路仍可通行。" if mouth == "M" and road.entrance_mode == "sealed" else "沿箭头向前跨过接缝；留意随身设备与路面线形。"
 	else:
 		hint.text = {"district": "东侧山路通往监测点；西北停工车间可调查，据点南侧出发牌可前往其他地区。", "reservoir": "敲钟后观察对岸响应；也可从北岸长堤绕行。码头的出发牌可返回据点。", "station": "可实验校准源，或沿北侧检修栈道绕行见沈砚。出发台可返回据点。"}[region]
 
@@ -293,7 +294,7 @@ func _on_arrived(exit_id: String) -> void:
 	investigation.add_fact("visited_" + exit_id, "已亲自抵达" + str(road.EXIT_NAMES[exit_id]) + "。")
 	var exit_name: String = road.EXIT_NAMES[exit_id]
 	location_label.text = "所在：" + exit_name
-	hint.text = "已到达%s。松开方向键，再沿箭头走入返回口。" % exit_name
+	hint.text = "已到达%s。入口已封闭，可在控制箱拆除围挡或走普通山路离开。" % exit_name if exit_id == "M" and road.entrance_mode == "sealed" else "已到达%s。松开方向键，再沿箭头跨过接缝。" % exit_name
 	message_remaining = 5.0
 	_save_progress()
 
@@ -459,8 +460,16 @@ func _focus_after_cancel() -> void:
 func _continue_game() -> void:
 	if boot_result.status not in ["valid", "backup"]:
 		return
+	continue_button.disabled = true
+	new_game_button.disabled = true
 	_apply_state(boot_result.data)
+	# 碰撞形状的延迟更新完成后再恢复物理，避免首帧把门洞内的人物挤走。
+	call_deferred("_finish_continue")
+
+func _finish_continue() -> void:
 	start_panel.hide()
+	continue_button.disabled = false
+	new_game_button.disabled = false
 	_sync_focus()
 	session_ready = true
 	get_tree().paused = false
