@@ -805,6 +805,9 @@ func _measure(target: Vector2) -> void:
 	if not player_has_spatial_meter:
 		return
 	var reach: float = 230.0 if spatial_meter_upgraded else 95.0
+	if player.position.distance_to(target) > reach:
+		_show_message("超出测距范围（%d 世界像素），请走近目标再点击测量。" % int(reach))
+		return
 	if region == "station" or region == "district":
 		var site_reading: Dictionary = station.measurement(target, reach) if region == "station" else district.measurement(target, reach)
 		if not site_reading.is_empty():
@@ -824,7 +827,7 @@ func _measure(target: Vector2) -> void:
 		return
 	var mouth: Vector2 = road.MOUTHS["M"]
 	if player.position.distance_to(mouth) > reach or target.distance_to(mouth) > 85.0:
-		_show_message("请走近监测点接缝，并点击接缝测量。")
+		_show_message("请走近监测点接缝，并点击接缝测量。" if target.distance_to(mouth) <= 85.0 else "这里没有测量目标。可点击道路接缝或车间承重台。")
 		return
 	var reading := ""
 	match road.entrance_mode:
@@ -878,7 +881,7 @@ func _select_tool(id: String) -> void:
 	markers.preview_enabled = id == "marker"
 	markers.pending_placement = false
 	_refresh_tools()
-	_show_message({"marker": "已选标记：左键放置，靠近后 E 回收。", "meter": "已选远距测距器：可在 230 世界像素内点击设施测量。" if spatial_meter_upgraded else "已选测距器：走近接缝或收音设施，左键测量。", "emitter": "已选校准发射器：左键发射，可用于水库与校准站。"}[id])
+	_show_message({"marker": "已选标记：左键放置，靠近后 E 回收。", "meter": "已选远距测距器：可在 230 世界像素内点击设施测量。" if spatial_meter_upgraded else "已选测距器：可在 95 世界像素内点击接缝、承重台或收音设施测量。", "emitter": "已选校准发射器：左键发射，可用于水库与校准站。"}[id])
 
 func _toggle_journal() -> void:
 	if journal_panel.visible:
