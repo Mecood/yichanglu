@@ -272,9 +272,7 @@ func _draw() -> void:
 	for side: String in ["west", "east"]:
 		var point := Vector2(1050, 920) if side == "west" else Vector2(1460, 920)
 		var receiving: bool = echo_remaining > 0.0 and last_receiver == side
-		draw_circle(point, 20, Color("b3e3d6") if receiving else Color("496b6c"))
-		if receiving:
-			draw_arc(point, 30.0 + fmod(echo_remaining, 1.0) * 35.0, 0, TAU, 40, Color("81bbb5"), 3, true)
+		Art.receiver(self, point, echo_remaining if receiving else 0.0, 6.0)
 	for pulse: Dictionary in pulses:
 		var to: Vector2 = service.RECEIVER if pulse.receiver == "service" else (Vector2(1460, 920) if pulse.receiver == "east" else Vector2(1050, 920))
 		draw_circle(pulse.origin.lerp(to, 1.0 - pulse.remaining / 1.2), 8, Color("c1d9c1"))

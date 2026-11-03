@@ -185,7 +185,7 @@ func _draw() -> void:
 	for light: bool in [true, false]:
 		var point := Vector2(1100, 800) if light else Vector2(1100, 1200)
 		var remaining: float = response_on if light else response_off
-		draw_circle(point, 25, Color("c6d99d") if remaining > 0.0 else Color("3d5a55"))
+		Art.receiver(self, point, remaining, 8.0, 52.0, Color("d0dfa9"))
 		_text(point + Vector2(-110, -45), ("上台" if light else "下台") + " %.1f 秒" % remaining, 20)
 	for pulse: Dictionary in pulses:
 		var destination := Vector2(1100, 800) if pulse.light else Vector2(1100, 1200)

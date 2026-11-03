@@ -27,6 +27,16 @@ static func weight_rack(canvas: CanvasItem, point: Vector2) -> void:
 	var size := region.size * (50.0 / region.size.x)
 	canvas.draw_texture_rect_region(Sheet.WEIGHT_RACK, Rect2(point - size * 0.5, size), region)
 
+static func receiver(canvas: CanvasItem, point: Vector2, remaining: float, window: float, width: float = 44.0, active_color: Color = Color("b8ded2")) -> void:
+	var region: Rect2 = Sheet.RECEIVER_REGIONS[0]
+	var size := region.size * (width / region.size.x)
+	canvas.draw_ellipse(point + Vector2(0, size.y * 0.35), width * 0.45, 4.0, Color(0.03, 0.06, 0.05, 0.25))
+	canvas.draw_texture_rect_region(Sheet.RECEIVER, Rect2(point - size * 0.5, size), region)
+	canvas.draw_circle(point, 7.0, active_color if remaining > 0.0 else Color("304740"))
+	canvas.draw_arc(point, 7.0, 0, TAU, 24, Color("8eaa98"), 1.5, true)
+	if remaining > 0.0:
+		canvas.draw_arc(point, width * 0.6, -PI * 0.5, -PI * 0.5 + TAU * clampf(remaining / window, 0.0, 1.0), 40, active_color, 2.0, true)
+
 static func gate_panels(rect: Rect2, opened: bool) -> Array[Rect2]:
 	if opened:
 		var pocket: float = minf(16.0, rect.size.y * 0.2)

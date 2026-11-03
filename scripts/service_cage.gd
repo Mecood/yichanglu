@@ -124,10 +124,7 @@ func _draw() -> void:
 		_draw_fence(rect, Color("8a8e79"))
 	Art.sliding_gate(self, GATE, gate_open, Color("c1aa70"))
 	draw_rect(Rect2(2107, 917, 6, 42), Color("abc8b2") if gate_open else Color("c5a65f"))
-	draw_circle(RECEIVER, 18, Color("e0c987") if remaining > 0.0 else Color("587771"))
-	draw_arc(RECEIVER, 23, 0, TAU, 32, Color("b1b79a"), 2.0, true)
-	if remaining > 0.0:
-		draw_arc(RECEIVER, 30.0 if Art.reduced_motion else 28.0 + fmod(remaining, 1.0) * 20.0, 0, TAU, 32, Color("c8c79a"), 2.0, true)
+	Art.receiver(self, RECEIVER, remaining, 6.0, 40.0, Color("e0d7a7"))
 	Art.prop(self, 10, Rect2(POINTS.reservoir_service_route - Vector2(20, 30), Vector2(40, 60)))
 	Art.prop(self, 15, Rect2(POINTS.reservoir_service_latch - Vector2(23, 23), Vector2(46, 46)))
 	if not cache_taken:

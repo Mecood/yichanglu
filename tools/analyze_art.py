@@ -14,6 +14,7 @@ SHEETS = [
     ("factory_hoist", "factory-hoist-v1.png", 1, 1, 48),
     ("iron_weight", "iron-weight-v1.png", 1, 1, 48),
     ("weight_rack", "weight-rack-v1.png", 1, 1, 48),
+    ("receiver", "receiver-v1.png", 1, 1, 48),
 ]
 
 

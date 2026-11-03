@@ -19,3 +19,6 @@ const IRON_WEIGHT_PIVOTS := [503.116]
 const WEIGHT_RACK := preload("res://assets/art/weight-rack-v1.png")
 const WEIGHT_RACK_REGIONS := [Rect2(145, 186, 1246, 650)]
 const WEIGHT_RACK_PIVOTS := [622.5]
+const RECEIVER := preload("res://assets/art/receiver-v1.png")
+const RECEIVER_REGIONS := [Rect2(169, 203, 911, 853)]
+const RECEIVER_PIVOTS := [451.096]

@@ -399,5 +399,38 @@
       26.083
     ],
     "collision_role": "Low floor tray centred at the existing rack interaction point; no collision or inventory state. Weight is a separate single-instance drawing."
+  },
+  "receiver": {
+    "path": "assets/art/receiver-v1.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "23e371d480aa6f52d1ad69c534b719c87540a6e3f99ed67c46891d4eba65f82d",
+    "alpha": [
+      0,
+      255
+    ],
+    "regions": [
+      [
+        169,
+        203,
+        911,
+        853
+      ]
+    ],
+    "head_pivot_x": [
+      451.096
+    ],
+    "source": "OpenAI built-in image_gen, original project generation",
+    "status": "accepted-in-engine-2026-11-03",
+    "review": "Original built-in image_gen PNG unchanged. Alpha, source bounds and native-scale shape checked; 44px bridge, 40px service and 52px station receivers reviewed idle/active/expired, opposite-bank response, anti-crush hold and mechanical latch independent of light state, plus 960x600. Real viewport centre pixels verified across the three-region gate_visual journey.",
+    "runtime_rect": [
+      -22,
+      -20.599,
+      44,
+      41.198
+    ],
+    "collision_role": "Flush floor plate with no collision; overlay and timer derive from existing response values. Original pulse destinations and measurement centres unchanged."
   }
 }
