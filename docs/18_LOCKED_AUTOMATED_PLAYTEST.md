@@ -21,6 +21,7 @@ python3 tools/export_qa.py --replay aftermath
 python3 tools/export_qa.py --replay transit
 python3 tools/export_qa.py --replay documents
 python3 tools/export_qa.py --replay report_evidence
+python3 tools/export_qa.py --replay typography
 python3 tools/export_qa.py --replay prompts
 python3 tools/export_qa.py --replay weight_visual
 python3 tools/export_qa.py --replay gate_visual
@@ -35,7 +36,7 @@ python3 tests/run_release_checks.py map
 python3 tests/run_checks.py
 ```
 
-当前发行回放支持 map、journal、aftermath、transit（道路转场与暂停/字号恢复）、documents（现场纸本阅读）、report_evidence（先读接收端到终章、旧正文重读与两端对照）、prompts（新开局两地区设备提示/实际操作/重载）、weight_visual（配重取放/四方向移动/重载/重开及画面）、gate_visual（三地区四处闸门开闭/防夹/永久固定及画面）。普通交付应用保持原启动入口；自动主循环和测试脚本仅进入临时构建的 replay 包。未带 `--replay` 时，`tools/export_qa.py` 仍生成普通可手动试玩的 QA 包。
+当前发行回放支持 map、journal、aftermath、transit（道路转场与暂停/字号恢复）、documents（现场纸本阅读）、report_evidence（先读接收端到终章、旧正文重读与两端对照）、typography（发行模板中文断行、正常/大字与两种窗口的实际字符位置）、prompts（新开局两地区设备提示/实际操作/重载）、weight_visual（配重取放/四方向移动/重载/重开及画面）、gate_visual（三地区四处闸门开闭/防夹/永久固定及画面）。普通交付应用保持原启动入口；自动主循环和测试脚本仅进入临时构建的 replay 包。未带 `--replay` 时，`tools/export_qa.py` 仍生成普通可手动试玩的 QA 包。
 
 ## 证据与保护
 - `exports/replay/<suite>/replay-graphical.log`：输入流程、断言结果和截图路径。
@@ -65,3 +66,6 @@ CUA 在回放前后仍报告 Mac 锁屏；同一期间源码地图图形检查 2
 
 
 2026-11-03 v0.19：report_evidence 新开局先读旧接收箱，走长堤与校准站绕行取得发送簿，覆盖仅有旧信/亲自见人/两端纸本核对、重读/保存继续、旧版正文不自动获得新端号；最终 77/81、release 82 项和 4 张图通过。aftermath 保留原三个方案，再实际回访旧建筑和据点交接，262/283、release 284 项和 21 张图通过。25 张最终发行图与原生键鼠回访的证据分开记录，不累计为玩家样本。
+
+
+2026-11-03 v0.20：增加 typography。它明确准备排版正文和对话样本，不当作完整故事路线；直接读取实际 Label 字符边界和 RichTextLabel 行范围，检查闭合标点行首、可容纳编号同一行、原文/保存内容不变及返回可见性。源码 41 项通过，但原导出设置的 release 42 项中复现 12 项失败。启用引擎随包断行数据后，release 无图形 42 / 图形 52 项、10 张图通过；日志 PACKED_DATA=true 证明 PCK 内存在数据文件。CJK_SUPPORT_REQUIRED 表示该语言需要支持数据，并非数据已加载的标志。完整 aftermath release 284 项、21 张图再次通过，普通应用与原生 QA 的复核另记 TEST_REPORT。
