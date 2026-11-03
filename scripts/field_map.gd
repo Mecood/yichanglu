@@ -20,6 +20,8 @@ func landmarks() -> Dictionary:
 		var places := {"调查据点": Vector2(480, 1050), "停工车间": Vector2(420, 350), "南门": Vector2(340, 650), "检修口": Vector2(1040, 250), "出发牌": game.world.ACTIVITIES.expedition, "设备棚": Vector2(1260, 985), "监测点": Vector2(2120, 580)}
 		if game.investigation.facts.has("visited_O"):
 			places["旧建筑"] = Vector2(2050, 1480)
+		if game.investigation.facts.has("archive_endpoint"):
+			places["D-04 接收箱"] = game.world.ACTIVITIES.archive_endpoint
 		if game.monitor_installed:
 			places.erase("调查据点")
 			places["调查据点 · 监测台"] = Vector2(480, 1050)

@@ -15,6 +15,7 @@ const WALLS: Array[Rect2] = [Rect2(1200, 350, 24, 550), Rect2(1200, 1100, 24, 35
 const POINTS := {"station_return": Vector2(550, 1200), "station_source": Vector2(900, 1000), "station_record": Vector2(2040, 680), "station_terminal": Vector2(1800, 1000), "shen": Vector2(1680, 720)}
 const NAMES := {"station_return": "返回调查据点", "station_source": "发出校准脉冲", "station_record": "查看原始校准纸", "station_terminal": "配置校准记录的去向", "shen": "与沈砚交谈"}
 const DEFAULTS := {"records_read": false, "met_shen": false, "disposition": "unresolved"}
+const REPORT_REFERENCE := "D-04 / 04–06"
 const OUTCOME_NAMES := {"unresolved": "尚未决定", "published": "公开记录", "research": "保留现场研究", "sealed": "封存集中校准器"}
 const OUTCOME_TEXT := {"published": "公开原始记录，三地居民建立协作便车，可从林岚、周弥和沈砚处直接前往其他地区。本站实验继续可用。", "research": "保留现场研究，获得便携校准发射器。按 3 选择、左键发射：水库遵守原消音条件，本站遵守发出时的手电条件。", "sealed": "封存集中校准器：停止本站新脉冲，实验闸关闭；北侧检修栈道和返程保留。"}
 
@@ -103,15 +104,16 @@ func interact(id: String) -> void:
 		emit_pulse()
 	elif id == "station_record":
 		records_read = true
-		observed.emit("station_record", "沈砚的校准纸：发出时的条件决定接收端，途中的改动不会追回已经离开的作用。两端同时响应时，屏障闸可开。调查报告也沿同类的旧接收链投往撤销的档案端，外界因此失去后续记录。")
+		observed.emit("station_record", "沈砚的校准纸：发出时的条件决定接收端，途中的改动不会追回已经离开的作用。两端同时响应时，屏障闸可开。\n\n发送簿端号 / 批次：" + REPORT_REFERENCE + "。三封报告均记有发送端本地回执，没有人工转寄的签收栏。沈砚在页边写道：旧链路仍选中撤销的档案端；要判断报告去了哪里，应到接收箱核对同批纸本，不能把本地回执当作外界收讫。")
 		changed.emit("原始校准纸已收录。可以与沈砚讨论，再到中央终端配置记录。")
 
 func meet() -> void:
 	met_shen = true
-	observed.emit("shen_met", "已找到沈砚。他主动留守校准站，反对在未验证前统一固定各地异常；报告被旧接收链送至撤销的档案端，外界将沉默误认为调查中断。他愿意交出原始记录，重新判断其用途。")
+	observed.emit("shen_met", "已亲自找到沈砚。他说自己主动留守校准站，反对在未验证前统一固定各地异常；他认为报告仍送往撤销的档案端，愿意交出原始记录，让调查者到接收端核对。")
 
-func shen_text() -> String:
-	return "沈砚：我记录的道路、承重和回声，是同一种转移的不同表现，你可以回现场再核对。条件先确定，作用才离开。我的报告去了已经撤销的接收端；我留下核对原始刻度，外面却只见到沉默。\n我没有替所有地区作决定。先看桌上的校准纸，再到终端选择：公开、继续研究，或停止集中接线。你处理过的现场仍由你决定。\n当前方案：" + OUTCOME_NAMES[disposition]
+func shen_text(endpoint_seen: bool = false) -> String:
+	var reply := "你带来了接收箱留存袋的端号和批次。先与桌上的发送簿对照，再判断链路是否对得上。" if endpoint_seen else "发送簿只有本地回执，我还没有核对旧端的实物。山口水塔旁的旧接收箱 D-04，也许仍留着那批报告；可以先作处理，再回现场核对。"
+	return "沈砚：我记录的道路、承重和回声，是同一种转移的不同表现，你可以回现场再核对。条件先确定，作用才离开。我留下核对原始刻度，外面却只见到沉默。\n\n" + reply + "\n\n我没有替所有地区作决定。先看桌上的校准纸，再到终端选择：公开、继续研究，或停止集中接线。你处理过的现场仍由你决定。\n当前方案：" + OUTCOME_NAMES[disposition]
 
 func choose(outcome: String) -> bool:
 	if outcome not in ["published", "research", "sealed"] or not records_read or not met_shen:

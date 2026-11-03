@@ -23,10 +23,24 @@ func nearby_activity(point: Vector2) -> String:
 	var ray := PhysicsRayQueryParameters2D.create(point, BOARDS[game.region], 1)
 	return "aftermath" if get_world_2d().direct_space_state.intersect_ray(ray).is_empty() else ""
 
+func report_evidence() -> String:
+	var reference: String = station.REPORT_REFERENCE
+	var received: bool = reference in str(game.investigation.facts.get("archive_endpoint", ""))
+	var sent: bool = reference in str(game.investigation.facts.get("station_record", ""))
+	if received and sent:
+		return "报告对照：已核对两端纸本，" + reference + " 的端号与批次相符。旧箱收到报告却未转寄；抵达章不等于机构签收。这支持报告滞留旧端的解释，不能替代其他现场的实验。"
+	if received:
+		if station.met_shen:
+			return "报告对照：已读旧箱留存袋，也已亲自找到沈砚；尚未核对发送簿中的端号和批次。"
+		return "报告对照：已读旧箱留存袋，尚未核对发送簿中的端号和批次。旧信不能证明写信人此刻仍在站内，可继续寻找原始纸本。"
+	if sent:
+		return "报告对照：已读发送簿中的 " + reference + "，尚未核对旧接收箱的实物；沈砚的报告去向解释仍待接收端对照。此项核对不限制方案选择。"
+	return "报告对照：尚未取得两端可对照的端号和批次。可重读校准纸及旧接收箱的留存袋，不影响已有方案与探索。"
+
 func summary() -> String:
 	if station.disposition == "unresolved":
 		return "尚未形成调查结论。可以继续在现场观察与记录。"
-	var lines: Array[String] = ["当前选择：" + str(station.OUTCOME_NAMES[station.disposition]), "\n沈砚已交出原始校准纸。先前报告沿旧接收链送到撤销的档案端，造成了外界的沉默；他留守核对刻度，并未替所有现场决定处理方式。", "\n现在可以做什么\n" + str(station.OUTCOME_TEXT[station.disposition]), "\n现场交接"]
+	var lines: Array[String] = ["当前选择：" + str(station.OUTCOME_NAMES[station.disposition]), "\n沈砚已交出原始校准纸。他把外界的沉默解释为报告仍送往撤销的档案端；他留守核对刻度，并未替所有现场决定处理方式。", "\n" + report_evidence(), "\n现在可以做什么\n" + str(station.OUTCOME_TEXT[station.disposition]), "\n现场交接"]
 	if game.investigation.total_passages > 0:
 		lines.append("道路：" + {"natural": "保持原状，仍由实际手电条件选择去向。", "stabilized": "入口已固定；原返回口与普通山路保留。", "sealed": "监测点入口有围挡；普通山路与已有记录保留。"}[game.road.entrance_mode])
 	else:

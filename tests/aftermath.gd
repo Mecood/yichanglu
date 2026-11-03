@@ -27,6 +27,8 @@ func _run() -> void:
 	await _handoff_journey()
 	phase = "派生边界"
 	await _derived_boundaries()
+	phase = "终章后回访接收端"
+	await _late_report_journey()
 	game.road.cue.stop()
 	game.reservoir.cue.stop()
 	game.queue_free()
@@ -49,6 +51,7 @@ func _select_outcome(outcome: String) -> void:
 	await _frames(3)
 	_check(game.activity_id == "aftermath" and paused, "真实终端按钮打开纸面交接单")
 	var text: String = game.aftermath.summary()
+	_check(not game.investigation.facts.has("archive_endpoint") and "尚未核对旧接收箱" in text and "已核对两端纸本" not in text, "漏掉接收端也能确认方案，但交接单不冒称已核对：" + outcome)
 	_check(str(game.station.OUTCOME_NAMES[outcome]) in text and "桥已用闸钩固定" in text and "声路已消音" in text, "交接单总结当前方案和实际水库改造")
 	_check("隐藏旧建筑" not in text and "尚无亲历通行" in text, "从工厂先行的路线仍不泄露未见出口")
 	for id: String in ["resident", "keeper", "shen"]:
@@ -91,6 +94,31 @@ func _handoff_journey() -> void:
 	_check("封存" in game._activity_name("station_source") and "发出" not in game._activity_name("station_source"), "封存设备提示不再邀请不可执行的发送")
 	_check(game.station.pulses.is_empty() and "封存" in game.hint.text, "封存提示与实际拒绝新发送一致")
 	await _capture("aftermath-sealed-source-preview")
+
+func _late_report_journey() -> void:
+	await _interact_at(Vector2(6550, 1200))
+	_check(await _walk_to(Vector2(700, 1200)), "从据点走到原返回口")
+	_check(await _walk_to(Vector2(700, 1090), true) and await _arrive_at("M"), "终章后实际返回监测点")
+	await _set_light(false)
+	_check(await _walk_to(Vector2(2120, 500), true) and await _arrive_at("O"), "终章不关闭原关灯道路")
+	for point: Vector2 in [Vector2(1850, 1605), Vector2(2300, 1605)]:
+		_check(await _walk_to(point), "晚到时仍可从院内抵达旧箱：%s" % point)
+	await _interact_at(game.world.ACTIVITIES.archive_endpoint, true)
+	_check(game.document_fact_id == "archive_endpoint" and "已核对两端纸本" in game.aftermath.report_evidence(), "先读发送簿、再来旧箱也可形成同一对照")
+	_check(not game.old_record_found and game.station.disposition == "sealed", "新增现场不替代前任路线奖励，不改变已选方案")
+	await _capture("report-late-paper-preview")
+	await _close_document()
+	_check(await _walk_to(Vector2(1850, 1605)), "看完旧箱后可回到返回口")
+	_check(await _walk_to(Vector2(1850, 1440), true) and await _arrive_at("M"), "旧箱回访保留原返程")
+	await _set_light(true)
+	_check(await _walk_to(Vector2(2120, 500), true) and await _arrive_at("B"), "实际回到据点查看更新交接")
+	await _interact_at(Vector2(600, 1320))
+	_check(game.activity_id == "aftermath" and "已核对两端纸本" in game.activity_content.get_child(2).text, "真实据点告示显示补取得的两端对照")
+	await _capture("report-late-handoff-preview")
+	_key(KEY_ESCAPE)
+	_check(game._save_progress(), "终章后补取得证据正常保存")
+	await _resume_fixture()
+	_check(game.investigation.facts.has("archive_endpoint") and "已核对两端纸本" in game.aftermath.summary(), "晚到的对照随原方案继续")
 
 func _derived_boundaries() -> void:
 	var saved: Dictionary = game._snapshot()

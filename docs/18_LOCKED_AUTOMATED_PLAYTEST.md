@@ -20,6 +20,7 @@ python3 tools/export_qa.py --replay journal
 python3 tools/export_qa.py --replay aftermath
 python3 tools/export_qa.py --replay transit
 python3 tools/export_qa.py --replay documents
+python3 tools/export_qa.py --replay report_evidence
 python3 tools/export_qa.py --replay prompts
 python3 tools/export_qa.py --replay weight_visual
 python3 tools/export_qa.py --replay gate_visual
@@ -34,7 +35,7 @@ python3 tests/run_release_checks.py map
 python3 tests/run_checks.py
 ```
 
-当前发行回放支持 map、journal、aftermath、transit（道路转场与暂停/字号恢复）、documents（现场纸本阅读）、prompts（新开局两地区设备提示/实际操作/重载）、weight_visual（配重取放/四方向移动/重载/重开及画面）、gate_visual（三地区四处闸门开闭/防夹/永久固定及画面）。普通交付应用保持原启动入口；自动主循环和测试脚本仅进入临时构建的 replay 包。未带 `--replay` 时，`tools/export_qa.py` 仍生成普通可手动试玩的 QA 包。
+当前发行回放支持 map、journal、aftermath、transit（道路转场与暂停/字号恢复）、documents（现场纸本阅读）、report_evidence（先读接收端到终章、旧正文重读与两端对照）、prompts（新开局两地区设备提示/实际操作/重载）、weight_visual（配重取放/四方向移动/重载/重开及画面）、gate_visual（三地区四处闸门开闭/防夹/永久固定及画面）。普通交付应用保持原启动入口；自动主循环和测试脚本仅进入临时构建的 replay 包。未带 `--replay` 时，`tools/export_qa.py` 仍生成普通可手动试玩的 QA 包。
 
 ## 证据与保护
 - `exports/replay/<suite>/replay-graphical.log`：输入流程、断言结果和截图路径。
@@ -61,3 +62,6 @@ CUA 在回放前后仍报告 Mac 锁屏；同一期间源码地图图形检查 2
 
 
 2026-11-03 v0.18 扩展 gate_visual：同一三地区实际输入路线另走过贴地接收盘，以真实视口中心像素核对五处未响应/响应/过期，并区分门被固定、防夹与撑杆时接收盘仍然熄灭。最新源码 82/134、release 图形 135 项与 16 张画面通过；测试统计包含原门态用例。两岸西台新观察路线先回桥面，再水平走，避开实际桥下水域，不绕过水域碰撞。原生 OS 复核另记 TEST_REPORT，不混入回放计数。
+
+
+2026-11-03 v0.19：report_evidence 新开局先读旧接收箱，走长堤与校准站绕行取得发送簿，覆盖仅有旧信/亲自见人/两端纸本核对、重读/保存继续、旧版正文不自动获得新端号；最终 77/81、release 82 项和 4 张图通过。aftermath 保留原三个方案，再实际回访旧建筑和据点交接，262/283、release 284 项和 21 张图通过。25 张最终发行图与原生键鼠回访的证据分开记录，不累计为玩家样本。

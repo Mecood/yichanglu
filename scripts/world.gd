@@ -8,9 +8,10 @@ const ROCKS: Array[Rect2] = [Rect2(790, 790, 130, 110), Rect2(1330, 330, 180, 11
 const ROAD := [Vector2(480, 1050), Vector2(1060, 1050), Vector2(1060, 620), Vector2(2120, 620)]
 const SIGNS := [Vector2(650, 1010), Vector2(1970, 570), Vector2(2050, 1590)]
 const SIGN_TEXT := ["调查据点｜沿山路向东到道路监测点；向西北可调查停工车间，也可找林岚了解情况。", "旧试验纸｜仪器没动，灯灭以后，前方却出现了水塔。", "前任记录｜另一地区——回声水库，也发现了类似的接缝。调查员最后写道：别只相信地图。记录中夹着从据点前往水库的路线。"]
+const ARCHIVE_REPORT := "旧档案接收箱的留存袋\n\n箱门封条：档案端 D-04 已撤销，停止人工转寄。本机的抵达章不作机构签收凭据。\n\n袋上端号 / 批次：D-04 / 04–06。三封报告相隔数日，落款都是沈砚，发件地为山顶校准站；纸边留着抵达压痕，转寄栏却全部空白。\n\n最后一封的附言：我留在站内保存原始刻度，暂不执行统一固定。若有人来，请带各自现场的记录。行路图夹在院内的前任记录里，回声水库泵房还留着后半程。\n\n现场观察：撤销后的旧地址仍收到报告，但没有转寄。旧信可以解释消息为何断在这里，不能证明写信人此刻仍在站内；还需核对发送端原始纸本。"
 
-const ACTIVITIES := {"parts": Vector2(1260, 985), "workbench": Vector2(370, 1000), "control": Vector2(2260, 590), "expedition": Vector2(460, 1200), "briefing": Vector2(525, 990), "monitor": Vector2(550, 1120)}
-const ACTIVITY_NAMES := {"parts": "设备棚零件箱", "workbench": "据点工作台", "control": "入口控制箱", "expedition": "据点出发牌", "briefing": "阅读调查交接单", "monitor": "读取现场监测台"}
+const ACTIVITIES := {"parts": Vector2(1260, 985), "workbench": Vector2(370, 1000), "control": Vector2(2260, 590), "expedition": Vector2(460, 1200), "briefing": Vector2(525, 990), "monitor": Vector2(550, 1120), "archive_endpoint": Vector2(2300, 1590)}
+const ACTIVITY_NAMES := {"parts": "设备棚零件箱", "workbench": "据点工作台", "control": "入口控制箱", "expedition": "据点出发牌", "briefing": "阅读调查交接单", "monitor": "读取现场监测台", "archive_endpoint": "查看旧接收箱中的留存报告"}
 const WALLS: Array[Rect2] = [Rect2(1750, 1190, 650, 24), Rect2(1750, 1660, 650, 24), Rect2(1750, 1190, 24, 494), Rect2(2376, 1190, 24, 494)]
 
 var parts_taken: bool = false
@@ -82,6 +83,11 @@ func _draw() -> void:
 			draw_rect(Rect2(point - Vector2(23, 12), Vector2(46, 24)), Color("665e49"))
 		elif id == "control":
 			Art.prop(self, 10, Rect2(point - Vector2(16, 24), Vector2(32, 54)))
+		elif id == "archive_endpoint":
+			Art.prop(self, 10, Rect2(point - Vector2(20, 88), Vector2(40, 60)), Color("849084"))
+			Art.prop(self, 14, Rect2(point - Vector2(35, 44), Vector2(70, 40)))
+			draw_line(point + Vector2(-15, -82), point + Vector2(15, -38), Color("c4b898"), 4.0, true)
+			draw_string(font, point + Vector2(-72, 43), "D-04 旧接收箱", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("c9c6ae"))
 		else:
 			Art.prop(self, 14, Rect2(point - Vector2(35, 48), Vector2(70, 40)))
 	_label(Vector2(1180, 795), "04  设备棚", Color("dfd6b2"))
