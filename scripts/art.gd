@@ -15,6 +15,18 @@ static func font(heading: bool = false) -> SystemFont:
 static func prop(canvas: CanvasItem, index: int, destination: Rect2, tint: Color = Color.WHITE) -> void:
 	canvas.draw_texture_rect_region(Sheet.ENVIRONMENT, destination, Sheet.ENVIRONMENT_REGIONS[index], tint)
 
+static func iron_weight(canvas: CanvasItem, point: Vector2, width: float = 32.0, grounded: bool = true) -> void:
+	var region: Rect2 = Sheet.IRON_WEIGHT_REGIONS[0]
+	var size := region.size * (width / region.size.x)
+	if grounded:
+		canvas.draw_ellipse(point + Vector2(0, 5), width * 0.48, 4.0, Color(0.03, 0.06, 0.05, 0.28))
+	canvas.draw_texture_rect_region(Sheet.IRON_WEIGHT, Rect2(point + Vector2(-size.x * 0.5, 8.0 - size.y), size), region)
+
+static func weight_rack(canvas: CanvasItem, point: Vector2) -> void:
+	var region: Rect2 = Sheet.WEIGHT_RACK_REGIONS[0]
+	var size := region.size * (50.0 / region.size.x)
+	canvas.draw_texture_rect_region(Sheet.WEIGHT_RACK, Rect2(point - size * 0.5, size), region)
+
 static func hero(canvas: CanvasItem, facing: Vector2, walk_phase: float, moving: bool) -> void:
 	var row: int = (1 if facing.x < 0 else 2) if absf(facing.x) > absf(facing.y) else (3 if facing.y < 0 else 0)
 	var frame: int = int(walk_phase * 0.67) % 4 if moving and not reduced_motion else 1

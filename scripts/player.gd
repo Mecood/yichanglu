@@ -7,6 +7,7 @@ signal flashlight_changed(enabled: bool)
 @export var speed: float = 210.0
 var flashlight_on: bool = true
 var movement_locked: bool = false
+var carrying_weight: bool = false
 var facing: Vector2 = Vector2.RIGHT
 var walk_phase: float = 0.0
 var beam_outline := PackedVector2Array()
@@ -50,4 +51,15 @@ func _draw() -> void:
 	draw_set_transform(Vector2(0, 5), 0, Vector2(1.0, 0.45))
 	draw_circle(Vector2.ZERO, 20, Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2.ZERO)
+	var behind: bool = absf(facing.y) >= absf(facing.x) and facing.y < 0.0
+	if carrying_weight and behind:
+		_draw_carried_weight()
 	Art.hero(self, facing, walk_phase, velocity.length() > 1.0)
+	if carrying_weight and not behind:
+		_draw_carried_weight()
+
+func _draw_carried_weight() -> void:
+	var offset := Vector2(-18, -4) if facing.x < 0 else Vector2(18, -4)
+	if absf(facing.y) >= absf(facing.x):
+		offset = Vector2(16, -13) if facing.y < 0 else Vector2(15, -4)
+	Art.iron_weight(self, offset, 28.0, false)

@@ -21,6 +21,7 @@ python3 tools/export_qa.py --replay aftermath
 python3 tools/export_qa.py --replay transit
 python3 tools/export_qa.py --replay documents
 python3 tools/export_qa.py --replay prompts
+python3 tools/export_qa.py --replay weight_visual
 
 # 三套发行模板图形回放，自动结束并保存画面
 python3 tests/run_release_checks.py map journal aftermath --graphical
@@ -32,7 +33,7 @@ python3 tests/run_release_checks.py map
 python3 tests/run_checks.py
 ```
 
-当前发行回放支持 map、journal、aftermath、transit（道路转场与暂停/字号恢复）、documents（现场纸本阅读）、prompts（新开局两地区设备提示/实际操作/重载）。普通交付应用保持原启动入口；自动主循环和测试脚本仅进入临时构建的 replay 包。未带 `--replay` 时，`tools/export_qa.py` 仍生成普通可手动试玩的 QA 包。
+当前发行回放支持 map、journal、aftermath、transit（道路转场与暂停/字号恢复）、documents（现场纸本阅读）、prompts（新开局两地区设备提示/实际操作/重载）、weight_visual（配重取放/四方向移动/重载/重开及画面）。普通交付应用保持原启动入口；自动主循环和测试脚本仅进入临时构建的 replay 包。未带 `--replay` 时，`tools/export_qa.py` 仍生成普通可手动试玩的 QA 包。
 
 ## 证据与保护
 - `exports/replay/<suite>/replay-graphical.log`：输入流程、断言结果和截图路径。
@@ -53,3 +54,6 @@ CUA 在回放前后仍报告 Mac 锁屏；同一期间源码地图图形检查 2
 原实现等待 `RenderingServer.frame_post_draw`；本次源码图形回放在暂停的人物对话处复现超时，发行模板也在水库阶段超时（早期重写截图方法未保留 pending 名称，定位信息较弱）。改为等待布局帧后调用 `RenderingServer.force_draw(false)`，主动绘制视口再读 PNG；不等待锁屏/遮挡时可能停止的窗口重绘。源码完整结论图形回放随后 258 项通过。回放包保留截图等待名及步行起止日志，供超时诊断；不通过提高时限或跳过画面判通过。
 
 修正后的最终 release 结论图形 259、无图形 240，文档图形 35 项全部通过；22 张图片有效并审阅关键像素。普通 v0.13 应用另输出五帧启动图。图形等待问题未再阻断这两套完整回放；原生 OS 输入和主观听感的边界保持。
+
+
+回放套件含下划线时，目录和套件名维持原名，macOS bundle ID 用连字符（例如 weight_visual 对应 `.replay.weight-visual`）。原先直接把下划线放入 bundle ID 会被 Godot 拒绝导出，已在构建及验包两端统一规范；不改普通游戏和手动 QA 的标识。

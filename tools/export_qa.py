@@ -8,7 +8,7 @@ import tempfile
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--replay", choices=["map", "journal", "aftermath", "transit", "documents", "prompts"], help="Embed a test suite as the release app's main loop")
+parser.add_argument("--replay", choices=["map", "journal", "aftermath", "transit", "documents", "prompts", "weight_visual"], help="Embed a test suite as the release app's main loop")
 args = parser.parse_args()
 output = root / (f"exports/replay/{args.replay}" if args.replay else "exports/qa")
 output.mkdir(parents=True, exist_ok=True)
@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory(prefix="yichanglu_qa_") as temp:
     assert text.count('custom_features=""') == 1
     assert text.count('application/bundle_identifier="org.yichanglu.investigation.prototype"') == 1
     text = text.replace('custom_features=""', 'custom_features="qa_profile"')
-    bundle_id = "org.yichanglu.investigation.qa" + (f".replay.{args.replay}" if args.replay else "")
+    bundle_id = "org.yichanglu.investigation.qa" + (f".replay.{args.replay.replace('_', '-')}" if args.replay else "")
     text = text.replace('application/bundle_identifier="org.yichanglu.investigation.prototype"',
                         f'application/bundle_identifier="{bundle_id}"')
     if args.replay:

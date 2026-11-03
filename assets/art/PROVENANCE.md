@@ -10,6 +10,8 @@
 | investigator-v1.png | 1254×1254 RGBA | 主角四方向、每方向四姿势的行走循环 | investigator-prompt.txt |
 | residents-v2.png | 2048×768 RGBA | 林岚、周弥、沈砚 | residents-prompt.txt、residents-edit-prompt.txt |
 | factory-hoist-v1.png | 1024×1536 RGBA | 工厂检修绞盘固定架；钢索与吊箱由引擎单独绘制 | factory-hoist-prompt.txt |
+| iron-weight-v1.png | 1254×1254 RGBA | 同一铁配重在原架/A/B 台及随身携带时的表现 | iron-weight-prompt.txt |
+| weight-rack-v1.png | 1536×1024 RGBA | 原配重架的空低托盘，与实际配重分开绘制 | weight-rack-prompt.txt、weight-rack-edit-prompt.txt |
 
 `residents-v1.png` 是保留的初稿，未用于游戏。v2 通过同一内置图像工具进行背景清理，保留人物身份、构图与衣着。角色动画是小型 2D 循环，有重复姿势，不宣称逐帧手绘。
 
@@ -26,3 +28,8 @@
 ## 许可信息
 
 此处记录来源和使用方式，不额外宣称第三方授权。生成图像按所用服务的适用条款处理。Godot 及其第三方组件的原文许可从本机实际引擎 `Engine.get_license_text/get_license_info` 导出至项目 `LICENSES.txt`，与发行包一起提供。
+
+
+2026-11-03 铁配重：内置 image_gen 以 environment-v1.png 仅作风格参考，生成一件宽厚铸铁底座和低提环的独立透明物件；工具输出 PNG 原样复制，未改像素。alpha 范围 0–255，完全透明像素约 50.1%；原生区域为 114/154/1007/942。地面约 32 像素宽，携带 28 像素宽；人物背向时在身体后画，其余方向在身前/侧面，手持位置不再贴脚。源图及最终提示词在本目录，尺寸/哈希/验收记录见 manifest。原碰撞、唯一配重状态和第三版存档不变。
+
+同日空托盘：以既有环境及铁配重作风格参考生成，再用内置 image_gen 做外围透明清理。输出仍有低 alpha 的外围淡影，原文件原样保留；沿用图集分析器选取实体有效区域 145/186/1246/650，未把外围 padding 绘入游戏，也没有脚本改像素。以原比例显示约 50×26 世界像素，中心沿用原配重架交互点。已审阅有配重和空托盘、移动携带时不留第二块物件。两份 PNG 都经引擎原生导入，完整提示词和工具清理说明在同目录。

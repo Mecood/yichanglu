@@ -9,7 +9,7 @@ import shutil
 import subprocess
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("suites", nargs="*", default=["map"], choices=["map", "journal", "aftermath", "transit", "documents", "prompts"])
+parser.add_argument("suites", nargs="*", default=["map"], choices=["map", "journal", "aftermath", "transit", "documents", "prompts", "weight_visual"])
 parser.add_argument("--graphical", action="store_true")
 args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
@@ -27,7 +27,7 @@ try:
         folder = root / f"exports/replay/{suite}"
         app = folder / "macOS/异域调查录 · 规则小样.app"
         info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
-        assert info["CFBundleIdentifier"] == f"org.yichanglu.investigation.qa.replay.{suite}"
+        assert info["CFBundleIdentifier"] == f"org.yichanglu.investigation.qa.replay.{suite.replace('_', '-')}"
         assert info["CFBundleShortVersionString"] == info["CFBundleVersion"] == version
         subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
         mode = "graphical" if args.graphical else "headless"

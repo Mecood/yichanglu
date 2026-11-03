@@ -801,12 +801,14 @@ func _measure(target: Vector2) -> void:
 func _refresh_inventory() -> void:
 	world.monitor_installed = monitor_installed
 	world.queue_redraw()
+	player.carrying_weight = district.weight_location == "carried"
+	player.queue_redraw()
 	inventory_label.text = "零件：%s  ·  测距器：%s\n处理组件：%s" % ["有" if meter_parts_collected and not player_has_spatial_meter else "无", ("远距" if spatial_meter_upgraded else "可用") if player_has_spatial_meter else "未制作", {"unissued": "未领取", "inventory": "随身", "installed": "已安装"}[handling_component_location]]
 	if reservoir.service.cache_taken and not spatial_meter_upgraded:
 		inventory_label.text += "\n远距接收头：待加装"
 	if district.hoist.module_taken and not monitor_installed:
 		inventory_label.text += "\n载荷记录器：可安装监测台"
-	if district.weight_location == "carried":
+	if player.carrying_weight:
 		inventory_label.text += "\n正在搬运车间铁配重（可带到两个承重台）"
 	if station.disposition == "research":
 		inventory_label.text += "\n校准发射器：可用（3 / 左键）"

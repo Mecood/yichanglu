@@ -7,7 +7,7 @@ import sys
 
 parser = argparse.ArgumentParser()
 # Aftermath runs the complete station journey plus the conclusion/revisit checks.
-parser.add_argument("suites", nargs="*", default=["smoke", "playthrough", "slice", "district", "reservoir", "aftermath", "ui", "journal", "transit", "documents", "prompts", "preferences", "lighting", "audio", "map", "residents", "service_event", "factory_event", "start_menu_quit", "shutdown"])
+parser.add_argument("suites", nargs="*", default=["smoke", "playthrough", "slice", "district", "reservoir", "aftermath", "ui", "journal", "transit", "documents", "prompts", "weight_visual", "preferences", "lighting", "audio", "map", "residents", "service_event", "factory_event", "start_menu_quit", "shutdown"])
 parser.add_argument("--graphical", action="store_true")
 args = parser.parse_args()
 root = pathlib.Path(__file__).resolve().parent.parent

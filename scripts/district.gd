@@ -229,10 +229,10 @@ func _draw() -> void:
 		for y in range(350, 450, 18):
 			draw_line(Vector2(700, y), Vector2(724, y + 10), Color("5b6251"), 5)
 	_text(Vector2(740, 575), "防夹保持" if safety_hold else ("闸门：开" if gate_open else "闸门：关"), 18)
-	var weight_point: Vector2 = {"rack": POINTS.factory_weight, "source": POINTS.factory_A, "receiver": POINTS.factory_B, "carried": player.position + Vector2(20, 4)}[weight_location]
-	draw_rect(Rect2(POINTS.factory_weight - Vector2(25, 17), Vector2(50, 34)), Color("716c57"))
-	draw_rect(Rect2(weight_point - Vector2(13, 11), Vector2(26, 22)), Color("b4aaa0"))
-	draw_arc(weight_point + Vector2(0, -10), 7, PI, TAU, 12, Color("d1c5ad"), 3)
+	Art.weight_rack(self, POINTS.factory_weight)
+	if weight_location != "carried":
+		var weight_point: Vector2 = {"rack": POINTS.factory_weight, "source": POINTS.factory_A, "receiver": POINTS.factory_B}[weight_location]
+		Art.iron_weight(self, weight_point)
 	Art.prop(self, 12, Rect2(POINTS.factory_lamp - Vector2(22, 32), Vector2(44, 48)))
 	draw_circle(POINTS.factory_lamp, 7, Color("ffe0a0") if lamp_on else Color("4a6265"))
 	_text(Vector2(450, 175), "车间灯：" + ("亮" if lamp_on else "灭"), 22)

@@ -333,5 +333,71 @@
       150
     ],
     "collision_role": "Fixed frame is visual; service pit has independent StaticBody2D collision."
+  },
+  "iron_weight": {
+    "path": "assets/art/iron-weight-v1.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "25c3012d0c4f6f751da99220ab9887adb9edb93b1c6e2b469f0676b3e6805da7",
+    "alpha": [
+      0,
+      255
+    ],
+    "regions": [
+      [
+        114,
+        154,
+        1007,
+        942
+      ]
+    ],
+    "head_pivot_x": [
+      503.116
+    ],
+    "source": "OpenAI built-in image_gen, original project generation",
+    "status": "accepted-in-engine-2026-11-03",
+    "review": "Unchanged tool output; alpha/layout checked. Original rack, A/B placement, four directions during actual movement, carried-save reload, restart and 960x600 display reviewed in weight_visual graphical captures. Ground width 32 world pixels; carried width 28, drawn by Player with facing-dependent overlap.",
+    "runtime_rect": [
+      -16,
+      -21.934,
+      32,
+      29.934
+    ],
+    "collision_role": "Display rectangle relative to rack/platform point; no new collision. Carrying appearance derives from existing weight_location and does not add save fields."
+  },
+  "weight_rack": {
+    "path": "assets/art/weight-rack-v1.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "sha256": "224ebee197c6c91bd99f239c1424c051a9f71d71eaa6d09c2424c96023ab3cfe",
+    "alpha": [
+      0,
+      254
+    ],
+    "regions": [
+      [
+        145,
+        186,
+        1246,
+        650
+      ]
+    ],
+    "head_pivot_x": [
+      622.5
+    ],
+    "source": "OpenAI built-in image_gen, original project generation",
+    "status": "accepted-in-engine-2026-11-03",
+    "review": "Original tool PNG retained, including unused low-alpha padding. Entity region extracted by the same alpha/layout pipeline as other props; 50px-wide aspect-preserving tray reviewed occupied and empty during four-direction carry, A/B placement and restart captures. The tray contains no baked weight.",
+    "runtime_rect": [
+      -25,
+      -13.042,
+      50,
+      26.083
+    ],
+    "collision_role": "Low floor tray centred at the existing rack interaction point; no collision or inventory state. Weight is a separate single-instance drawing."
   }
 }
