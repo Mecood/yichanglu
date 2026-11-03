@@ -65,6 +65,27 @@ func _run() -> void:
 	await _frames(3)
 	for id: String in game.tool_buttons:
 		_check(root.get_visible_rect().encloses(game.tool_buttons[id].get_global_rect()), "最低窗口工具栏不溢出：" + id)
+	# 明确的回访版面样本；完整 campaign 另验证实际找到沈砚再回据点。
+	game._set_preference(true, "large_text")
+	await _frames(4)
+	_key(KEY_ESCAPE)
+	await _frames(3)
+	_key(KEY_ESCAPE)
+	game.station.met_shen = true
+	game._open_activity("briefing")
+	await _frames(4)
+	var briefing_text := ""
+	for child in game.activity_content.get_children():
+		if child is Label:
+			briefing_text += child.text
+	_check("已亲自找到沈砚" in briefing_text and "前任调查员沈砚数周未归" not in briefing_text, "交接单回访承认已找到人，不继续发布过时调查目的")
+	var close: Button = null
+	for child in game.activity_content.get_children():
+		if child is Button and child.text.begins_with("返回现场"):
+			close = child
+	_check(close != null and root.get_visible_rect().encloses(close.get_global_rect()) and root.get_visible_rect().encloses(game.activity_content.get_child(0).get_global_rect()), "最低窗口回访交接单从标题开始，返回按钮可见")
+	await _capture("briefing-return-small-preview")
+	_key(KEY_ESCAPE)
 	game.road.cue.stop()
 	game.reservoir.cue.stop()
 	game.queue_free()

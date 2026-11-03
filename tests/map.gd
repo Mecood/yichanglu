@@ -86,6 +86,7 @@ func _run() -> void:
 	_key(KEY_M)
 	await _frames(3)
 	_check(game.field_map.origin() == Vector2(6000, 0) and game.field_map.landmarks().has("北侧栈道"), "校准站地图提供另一条实体通路")
+	_check(not game.station.met_shen and not game.field_map.landmarks().has("沈砚"), "尚未见到沈砚时，地图不把旧信推测当作本人位置")
 	_check(not _map_wall_at(game.station.GATE.get_center()) and game.field_map.gates().has(game.station.GATE), "校准站分隔墙保留实际闸口，不再画成连续墙")
 	_check(game.field_map.landmarks()["出发台"] == game.station.POINTS.station_return, "出发台对齐实际返程交互点")
 	await _capture("field-map-station-preview")

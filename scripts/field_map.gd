@@ -32,7 +32,10 @@ func landmarks() -> Dictionary:
 		return places
 	if game.region == "reservoir":
 		return {"码头 · 交接单" if game.station.disposition != "unresolved" else "返程码头": game.reservoir.POINTS.reservoir_return, "西岸钟": Vector2(840, 960), "东岸平台": Vector2(1790, 1000), "泵房": Vector2(2100, 490), "北岸长堤": Vector2(1280, 210), "检修笼": Vector2(2290, 880), "分线器": Vector2(1880, 1360)}
-	return {"出发台 · 交接单" if game.station.disposition != "unresolved" else "出发台": game.station.POINTS.station_return, "校准源": Vector2(900, 1000), "记录终端": Vector2(1800, 1000), "沈砚": Vector2(1680, 720), "北侧栈道": Vector2(1020, 250)}
+	var places := {"出发台 · 交接单" if game.station.disposition != "unresolved" else "出发台": game.station.POINTS.station_return, "校准源": Vector2(900, 1000), "记录终端": Vector2(1800, 1000), "北侧栈道": Vector2(1020, 250)}
+	if game.station.met_shen:
+		places["沈砚"] = game.station.POINTS.shen
+	return places
 
 func walls() -> Array[Rect2]:
 	if game.region == "district":

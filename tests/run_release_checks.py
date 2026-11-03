@@ -9,7 +9,7 @@ import shutil
 import subprocess
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("suites", nargs="*", default=["map"], choices=["map", "journal", "aftermath", "campaign", "marker_edges", "camera_frame", "road_restore", "transit", "documents", "report_evidence", "typography", "prompts", "weight_visual", "gate_visual", "service_event"])
+parser.add_argument("suites", nargs="*", default=["map"], choices=["map", "journal", "aftermath", "campaign", "marker_edges", "camera_frame", "road_restore", "transit", "documents", "report_evidence", "typography", "prompts", "weight_visual", "gate_visual", "service_event", "ui"])
 parser.add_argument("--graphical", action="store_true")
 args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent

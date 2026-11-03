@@ -57,6 +57,11 @@ func _run() -> void:
 	_check(await _walk_to(Vector2(1850, 1440), true) and await _arrive_at("M"), "从旧建筑实际返回监测点")
 	await _set_light(true)
 	_check(await _walk_to(Vector2(2120, 500), true) and await _arrive_at("B"), "按原规则回据点")
+	await _interact_at(game.world.ACTIVITIES.briefing)
+	var briefing: String = game.activity_content.get_child(2).text
+	_check("尚未当面找到沈砚" in briefing and "尚未核对发送簿" in briefing, "只有旧信时实际回访交接单，不把旧信当作已找到本人")
+	await _capture("report-briefing-receiver-only-small-preview")
+	_key(KEY_ESCAPE)
 	await _interact_at(Vector2(460, 1200))
 	_click_button(_activity_button("前往回声"))
 	await _frames(4)

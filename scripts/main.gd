@@ -549,7 +549,12 @@ func _refresh_activity() -> void:
 	if activity_id == "document":
 		description.text = str(investigation.facts[document_fact_id]) + "\n\n已收进调查记录，离开后可按 Tab 重读。阅读时现场暂停。"
 	elif activity_id == "briefing":
-		description.text = "山口临时调查据点 / 交接单\n\n前任调查员沈砚数周未归，后续报告也没有送到。\n监测点出现了地图上没有的道路，西北车间仍在停工，林岚留在附近看护设备。\n\n你可以先走山路、去车间，或听听居民的说法。把亲眼见到的事实记下来，一次改变一个条件。没有仪器也能开始调查。\n\nWASD 移动，E 交互，F 手电。Tab 查记录，M 看地区图，H 看手册。"
+		description.text = "山口临时调查据点 / 接手时的交接单\n\n前任调查员沈砚数周未归，后续报告也没有送到。\n监测点出现了地图上没有的道路，西北车间仍在停工，林岚留在附近看护设备。\n\n你可以先走山路、去车间，或听听居民的说法。把亲眼见到的事实记下来，一次改变一个条件。没有仪器也能开始调查。\n\nWASD 移动，E 交互，F 手电。Tab 查记录，M 看地区图，H 看手册。"
+		if station.met_shen:
+			description.text = "当前进展：已亲自找到沈砚。他主动留守校准站核对原始刻度。\n当前方案：" + str(station.OUTCOME_NAMES[station.disposition]) + "\n\n" + aftermath.report_evidence()
+			description.text += "\n\n" + ("可回校准站终端预览或调整记录配置；各地区已有处理保留。" if station.records_read else "可在校准站查看原始校准纸，再到终端比较方案。") + "也可以继续实验、检修和使用据点工具。"
+		elif station.records_read or investigation.facts.has("archive_endpoint"):
+			description.text += "\n\n当前进展：尚未当面找到沈砚。\n" + aftermath.report_evidence()
 	elif activity_id == "station_terminal":
 		_build_outcome_controls(description)
 	elif activity_id == "shen":
@@ -592,7 +597,7 @@ func _refresh_activity() -> void:
 			if destination != region:
 				_menu_button(activity_content, "协作便车：" + {"district": "山口据点", "reservoir": "回声水库", "station": "山顶校准站"}[destination], _travel_region.bind(destination))
 	var close := _menu_button(activity_content, "返回现场（Esc）", _close_activity)
-	if activity_id in ["aftermath", "document"]:
+	if activity_id in ["aftermath", "document", "briefing"]:
 		activity_content.move_child(close, 1)
 	_sync_focus()
 	close.grab_focus()
