@@ -8,7 +8,7 @@ import tempfile
 
 root = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--replay", choices=["map", "journal", "aftermath", "transit"], help="Embed a test suite as the release app's main loop")
+parser.add_argument("--replay", choices=["map", "journal", "aftermath", "transit", "documents"], help="Embed a test suite as the release app's main loop")
 args = parser.parse_args()
 output = root / (f"exports/replay/{args.replay}" if args.replay else "exports/qa")
 output.mkdir(parents=True, exist_ok=True)
@@ -56,7 +56,7 @@ func _capture(name: String) -> void:
 \t\treturn
 \tplayer.get_node("Camera2D").reset_smoothing()
 \tawait process_frame
-\tawait RenderingServer.frame_post_draw
+\tRenderingServer.force_draw(false)
 \tvar folder := "user://tests/replay_{args.replay}_%d" % OS.get_process_id()
 \tvar error := DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 \tvar path := folder + "/" + name + ".png"
@@ -69,6 +69,16 @@ func _check_detour(area: Node2D, title: String) -> void:
 \tawait _capture("route-reservoir-start" if area == game.reservoir else "route-station-start")
 \tawait super._check_detour(area, title)
 \tawait _capture("route-reservoir" if area == game.reservoir else "route-station")
+'''
+        if args.replay == "aftermath":
+            runner = runner.replace('func _capture(name: String) -> void:\n', 'func _capture(name: String) -> void:\n\tcapture_pending = name\n')
+            runner = runner.replace('\tprint("QA_CAPTURE=" + ProjectSettings.globalize_path(path))', '\tprint("QA_CAPTURE=" + ProjectSettings.globalize_path(path))\n\tcapture_pending = ""')
+            runner += '''
+func _walk_to(target: Vector2, enter_road: bool = false) -> bool:
+\tprint("QA_WALK_START=%s from=%s paused=%s" % [target, player.position, paused])
+\tvar result: bool = await super._walk_to(target, enter_road)
+\tprint("QA_WALK_DONE=%s position=%s ok=%s" % [target, player.position, result])
+\treturn result
 '''
         (stage / "tests/qa_replay_entry.gd").write_text(runner)
     preset.write_text(text)

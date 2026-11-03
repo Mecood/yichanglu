@@ -20,6 +20,12 @@ func _frames(count: int) -> void:
 	for index in count:
 		await physics_frame
 
+func _close_document() -> void:
+	_check(paused and game.activity_panel.visible and game.activity_id == "document", "现场文档打开并暂停")
+	_key(KEY_ESCAPE)
+	await _frames(3)
+	_check(not paused and not game.activity_panel.visible, "读完文档后 Esc 返回现场")
+
 func _travel(actions: Array[String], start: Vector2, count: int = 30) -> float:
 	player.position = start
 	game.get_node("World/RoadAnomaly").previous_position = start
@@ -162,9 +168,11 @@ func _test_road() -> bool:
 	_key(KEY_E)
 	await _frames(2)
 	_check(game.old_record_found and "另一地区" in game.hint.text, "O 的前任记录可查看")
+	await _close_document()
 	_key(KEY_E)
 	await _frames(2)
 	_check(game.old_record_found, "重复查看记录保留已读状态")
+	await _close_document()
 	for index in 3:
 		await _cross("M", true, "B")
 		await _cross("M", false, "O")

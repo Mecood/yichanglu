@@ -6,7 +6,7 @@ func _activity_button(prefix: String) -> Button:
 			return child
 	return null
 
-func _interact_at(point: Vector2) -> void:
+func _interact_at(point: Vector2, keep_document_open: bool = false) -> void:
 	var approach := point
 	for body: StaticBody2D in get_nodes_in_group("resident_bodies"):
 		if body.global_position.distance_to(point) < 1.0:
@@ -20,6 +20,9 @@ func _interact_at(point: Vector2) -> void:
 	if marker_first:
 		_key(KEY_E)
 		await _frames(3)
+	# 回放读完纸本后实际按 Esc 返回，再继续步行；人物/操作菜单保持打开。
+	if not keep_document_open and game.activity_panel.visible and game.activity_id == "document":
+		await _close_document()
 
 func _resume_fixture(expected_status: String = "valid") -> void:
 	game.get_node("World/RoadAnomaly").cue.stop()

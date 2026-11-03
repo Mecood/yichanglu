@@ -70,6 +70,8 @@ var save_label: Label
 var activity_panel: ColorRect
 var activity_content: VBoxContainer
 var activity_id: String = ""
+var document_fact_id: String = ""
+var document_title: String = ""
 var start_panel: ColorRect
 var start_description: Label
 var continue_button: Button
@@ -195,6 +197,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			investigation.add_fact("document_%d" % sign_index, str(world.SIGN_TEXT[sign_index]))
 			message_remaining = 8.0
 			_save_progress()
+			if sign_index in [1, 2]:
+				_open_document("document_%d" % sign_index, "旧试验纸" if sign_index == 1 else "前任调查记录")
 			get_viewport().set_input_as_handled()
 
 	elif not get_tree().paused and not player.movement_locked:
@@ -269,7 +273,8 @@ func _on_passage_started() -> void:
 	_refresh_passage_display()
 
 func _refresh_passage_display() -> void:
-	transition_condition.text = "从%s跨入 · 入线时手电%s\n入口状态：%s" % [road.EXIT_NAMES[road.source_exit], "开启" if road.light_at_entry else "关闭", "稳定" if road.mode_at_entry == "stabilized" else "自然"]
+	var entry: String = "返回口" if road.source_exit != "M" else ("稳定" if road.mode_at_entry == "stabilized" else "自然")
+	transition_condition.text = "从%s跨入 · 入线时手电%s\n入口状态：%s" % [road.EXIT_NAMES[road.source_exit], "开启" if road.light_at_entry else "关闭", entry]
 	transition_progress.value = 100.0 * road.elapsed / road.travel_seconds
 
 func _on_passage_progress(opacity: float) -> void:
@@ -469,12 +474,18 @@ func _open_activity(id: String) -> void:
 		return
 	if id.begins_with("station_") and id != "station_terminal":
 		station.interact(id)
+		if id == "station_record":
+			_open_document(id, "原始校准纸")
 		return
 	if id.begins_with("reservoir_"):
 		reservoir.interact(id)
+		if id == "reservoir_archive":
+			_open_document(id, "泵房原始记录")
 		return
 	if id.begins_with("factory_"):
 		district.interact(id)
+		if id == "factory_archive":
+			_open_document(id, "停工事故档案")
 		return
 	if id == "parts":
 		if meter_parts_collected:
@@ -507,6 +518,11 @@ func _open_activity(id: String) -> void:
 	activity_panel.show()
 	_refresh_activity()
 
+func _open_document(fact_id: String, title: String) -> void:
+	document_fact_id = fact_id
+	document_title = title
+	_open_activity("document")
+
 func _refresh_activity() -> void:
 	for child in activity_content.get_children():
 		activity_content.remove_child(child)
@@ -515,7 +531,9 @@ func _refresh_activity() -> void:
 	var description := _label("", 18)
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	activity_content.add_child(description)
-	if activity_id == "briefing":
+	if activity_id == "document":
+		description.text = str(investigation.facts[document_fact_id]) + "\n\n已收进调查记录，离开后可按 Tab 重读。阅读时现场暂停。"
+	elif activity_id == "briefing":
 		description.text = "山口临时调查据点 / 交接单\n\n前任调查员沈砚数周未归，后续报告也没有送到。\n监测点出现了地图上没有的道路，西北车间仍在停工，林岚留在附近看护设备。\n\n你可以先走山路、去车间，或听听居民的说法。把亲眼见到的事实记下来，一次改变一个条件。没有仪器也能开始调查。\n\nWASD 移动，E 交互，F 手电。Tab 查记录，M 看地区图，H 看手册。"
 	elif activity_id == "station_terminal":
 		_build_outcome_controls(description)
@@ -559,7 +577,7 @@ func _refresh_activity() -> void:
 			if destination != region:
 				_menu_button(activity_content, "协作便车：" + {"district": "山口据点", "reservoir": "回声水库", "station": "山顶校准站"}[destination], _travel_region.bind(destination))
 	var close := _menu_button(activity_content, "返回现场（Esc）", _close_activity)
-	if activity_id == "aftermath":
+	if activity_id in ["aftermath", "document"]:
 		activity_content.move_child(close, 1)
 	_sync_focus()
 	close.grab_focus()
@@ -576,6 +594,8 @@ func _nearby_activity() -> String:
 	return local if not local.is_empty() else world.nearby_activity(player.position)
 
 func _activity_name(id: String) -> String:
+	if id == "document":
+		return document_title
 	if id == "aftermath":
 		return "当前调查 · 现场交接单"
 	if station.NAMES.has(id):

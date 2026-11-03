@@ -33,7 +33,8 @@ func _capture(name: String) -> void:
 		return
 	player.get_node("Camera2D").reset_smoothing()
 	await process_frame
-	await RenderingServer.frame_post_draw
+	# 锁屏/遮挡且界面静止时不一定继续重绘，主动绘制后读取视口。
+	RenderingServer.force_draw(false)
 	_check(root.get_texture().get_image().save_png("res://artifacts/" + name + ".png") == OK, "截图保存：" + name)
 
 func _click_button(button: Button) -> void:
@@ -112,6 +113,7 @@ func _journey() -> bool:
 	_key(KEY_E)
 	await _frames(2)
 	_check(game.old_record_found and "另一地区" in game.hint.text, "可实际阅读关键记录")
+	await _close_document()
 	_mouse(MOUSE_BUTTON_LEFT, Vector2(2010, 1640))
 	await _frames(3)
 	_check(markers.points.size() == 1, "旧建筑也可放置标记")

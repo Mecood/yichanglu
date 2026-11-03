@@ -78,6 +78,7 @@ func _factory_journey() -> void:
 	_key(KEY_E)
 	await _frames(3)
 	_check(district.archive_found and district.weight_location == "carried", "重复看档案不复制配重")
+	await _close_document()
 	await _interact_at(Vector2(850, 400))
 	_check(district.weight_location == "receiver" and district.gate_open, "绕行后可将实体配重放 B，亮灯也开门")
 	_check(await _walk_to(Vector2(610, 395)), "B 的实体配重维持第二种通行方案")

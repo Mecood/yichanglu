@@ -27,7 +27,7 @@ func _run() -> void:
 	var board := FrameBoard.new()
 	root.add_child(board)
 	await process_frame
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw(false)
 	var result := root.get_texture().get_image().save_png("res://artifacts/character-frames-preview.png")
 	print("Character contact sheet: ", error_string(result))
 	quit(0 if result == OK else 1)
