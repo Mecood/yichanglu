@@ -18,6 +18,7 @@
 python3 tools/export_qa.py --replay map
 python3 tools/export_qa.py --replay journal
 python3 tools/export_qa.py --replay aftermath
+python3 tools/export_qa.py --replay campaign
 python3 tools/export_qa.py --replay transit
 python3 tools/export_qa.py --replay documents
 python3 tools/export_qa.py --replay report_evidence
@@ -28,6 +29,7 @@ python3 tools/export_qa.py --replay gate_visual
 
 # 三套发行模板图形回放，自动结束并保存画面
 python3 tests/run_release_checks.py map journal aftermath --graphical
+python3 tests/run_release_checks.py campaign --graphical
 
 # 无图形发行模板回放（默认 map）
 python3 tests/run_release_checks.py map
@@ -45,7 +47,7 @@ python3 tests/run_checks.py
 - 启动时检查 bundle ID、两处版本、本地签名；测试额外断言自身处于非编辑器的 release 模板。退出码、脚本错误和 ObjectDB 泄漏均会使运行失败，图形回放没有画面也会失败。
 - 逻辑测试用唯一 `user://tests/run_<pid>_<ticks>.json`，截图也在 `user://tests/`，不写只读 PCK。运行器比较默认调查、备份、设置及原手动 QA 进度的前后指纹。
 
-地图回放包含显式准备的路线状态，再以游戏输入实际走完闭闸绕行；排版回放有合成长文本。剧情回放包含完整路线和独立边界布置。这些检查不能累加当作不同玩家，也不把布置状态说成实际取得奖励。
+地图回放包含显式准备的路线状态，再以游戏输入实际走完闭闸绕行；排版回放有合成长文本。剧情回放包含完整路线和独立边界布置。campaign 则从全新调查连续取得工厂/检修笼奖励、制作与安装工具，走道路和两端报告、三地区及三方案，不合并存档、不调用状态布置。它会正常保存并重新创建场景继续，不冒称每次继续都重启了操作系统进程。这些检查不能累加当作不同玩家，也不把布置状态说成实际取得奖励。
 
 ## 本次实测
 CUA 在回放前后仍报告 Mac 锁屏；同一期间源码地图图形检查 28 项通过，发行模板地图无图形 25 项、最终图形 33 项通过。最终地图图形回放保存 8 张画面，包含两条闭闸绕行的出发/到达现场；记录页图形回放 25 项、2 张画面，三地区结论图形回放 253 项、19 张画面，均通过。29 张 PNG 尺寸和非空画面检查通过，并抽看了地图、绕行指示、记录页与小字交接单的实际像素。
@@ -69,3 +71,6 @@ CUA 在回放前后仍报告 Mac 锁屏；同一期间源码地图图形检查 2
 
 
 2026-11-03 v0.20：增加 typography。它明确准备排版正文和对话样本，不当作完整故事路线；直接读取实际 Label 字符边界和 RichTextLabel 行范围，检查闭合标点行首、可容纳编号同一行、原文/保存内容不变及返回可见性。源码 41 项通过，但原导出设置的 release 42 项中复现 12 项失败。启用引擎随包断行数据后，release 无图形 42 / 图形 52 项、10 张图通过；日志 PACKED_DATA=true 证明 PCK 内存在数据文件。CJK_SUPPORT_REQUIRED 表示该语言需要支持数据，并非数据已加载的标志。完整 aftermath release 284 项、21 张图再次通过，普通应用与原生 QA 的复核另记 TEST_REPORT。
+
+
+2026-11-03 v0.20 campaign：从新调查连续取得工厂记录器/监测台与检修笼接收头/远距仪器，再实际走道路、两端报告、三个方案和三位换岗居民便车、封存后回访及保存继续。源码 183/190、release 184/191 项通过，7 张最终发行图有效。该套件没有边界状态布置或分段样本合并；继续由真实存档重建场景，原生 OS 重启另有历史测试，不能混称。普通与手动 QA 进度/设置指纹保留。

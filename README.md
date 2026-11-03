@@ -124,6 +124,7 @@ python3 tools/export_qa.py
 python3 tests/package_startup.py
 # 图形模式地区流程与截图
 python3 tests/run_checks.py district reservoir service_event factory_event --graphical
+python3 tests/run_checks.py campaign --graphical
 python3 tests/run_checks.py aftermath journal preferences ui lighting audio map --graphical
 # 性能取样单独使用实时模式，不能用 fixed-fps 结果当真实帧率
 python3 tests/run_checks.py performance --graphical
