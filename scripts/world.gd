@@ -3,6 +3,7 @@ extends Node2D
 const Art := preload("res://scripts/art.gd")
 const EnvironmentBuilding := preload("res://scripts/environment_building.gd")
 const EnvironmentTree := preload("res://scripts/environment_tree.gd")
+const EnvironmentProp := preload("res://scripts/environment_prop.gd")
 const TREE_POSITIONS: Array[Vector2] = [Vector2(120, 745), Vector2(150, 865), Vector2(110, 1240), Vector2(350, 1460), Vector2(460, 1540), Vector2(610, 1490), Vector2(1550, 280), Vector2(1660, 360), Vector2(1600, 490)]
 
 const MAP_SIZE := Vector2(2600, 1800)
@@ -20,6 +21,7 @@ const WALLS: Array[Rect2] = [Rect2(1750, 1190, 650, 24), Rect2(1750, 1660, 650, 
 var parts_taken: bool = false
 var monitor_installed: bool = false
 var font: Font
+var props: Dictionary = {}
 
 func _ready() -> void:
 	font = Art.font()
@@ -40,6 +42,73 @@ func _ready() -> void:
 		var tree := EnvironmentTree.new()
 		tree.position = point
 		add_child(tree)
+	for id: String in ACTIVITIES:
+		var bounds := Rect2(-35, -48, 70, 40)
+		var footprint := Rect2(-26, -22, 52, 12)
+		match id:
+			"workbench":
+				bounds = Rect2(-35, -58, 70, 45)
+				footprint = Rect2(-26, -30, 52, 16)
+			"parts":
+				bounds = Rect2(-27, -17, 54, 38)
+				footprint = Rect2(-22, -2, 44, 14)
+			"control":
+				bounds = Rect2(-16, -24, 32, 54)
+				footprint = Rect2(-12, 12, 24, 16)
+			"monitor":
+				bounds = Rect2(-23, -70, 46, 65)
+				footprint = Rect2(-16, -22, 32, 15)
+			"archive_endpoint":
+				bounds = Rect2(-35, -88, 70, 84)
+				footprint = Rect2(-26, -22, 52, 16)
+		props[id] = EnvironmentProp.new(ACTIVITIES[id], bounds, footprint, $Player, _draw_prop.bind(id))
+		add_child(props[id])
+	for index in SIGNS.size():
+		var bounds := Rect2(-22, -35, 44, 35)
+		var footprint := Rect2(-3, -5, 6, 6)
+		if index == 2:
+			bounds = Rect2(-35, -46, 70, 40)
+			footprint = Rect2(-26, -22, 52, 14)
+		props["sign_%d" % index] = EnvironmentProp.new(SIGNS[index], bounds, footprint, $Player, _draw_sign.bind(index))
+		add_child(props["sign_%d" % index])
+	var tower := EnvironmentProp.new(Vector2(2280, 1495), Rect2(-40, -145, 80, 145), Rect2(-24, -23, 48, 18), $Player, _draw_tower)
+	add_child(tower)
+	sync_props()
+
+func sync_props() -> void:
+	props.monitor.set_present(monitor_installed)
+
+func _draw_tower(canvas: CanvasItem) -> void:
+	Art.prop(canvas, 7, Rect2(-40, -145, 80, 145))
+
+func _draw_sign(canvas: CanvasItem, index: int) -> void:
+	if index == 2:
+		Art.prop(canvas, 14, Rect2(-35, -46, 70, 40))
+		return
+	canvas.draw_line(Vector2.ZERO, Vector2(0, -24), Color("b4aa83"), 5)
+	canvas.draw_rect(Rect2(-22, -35, 44, 20), Color("b5ab85"))
+	canvas.draw_line(Vector2(-14, -25), Vector2(14, -25), Color("455447"), 3)
+
+func _draw_prop(canvas: CanvasItem, id: String) -> void:
+	match id:
+		"monitor":
+			Art.prop(canvas, 10, Rect2(-23, -70, 46, 65))
+			canvas.draw_circle(Vector2(2, -46), 4, Color("b7d6b0"))
+		"workbench":
+			Art.prop(canvas, 8, Rect2(-35, -58, 70, 45))
+		"parts":
+			if not parts_taken:
+				Art.prop(canvas, 9, Rect2(-27, -17, 54, 38))
+			else:
+				canvas.draw_rect(Rect2(-23, -12, 46, 24), Color("665e49"))
+		"control":
+			Art.prop(canvas, 10, Rect2(-16, -24, 32, 54))
+		"archive_endpoint":
+			Art.prop(canvas, 10, Rect2(-20, -88, 40, 60), Color("849084"))
+			Art.prop(canvas, 14, Rect2(-35, -44, 70, 40))
+			canvas.draw_line(Vector2(-15, -82), Vector2(15, -38), Color("c4b898"), 4.0, true)
+		_:
+			Art.prop(canvas, 14, Rect2(-35, -48, 70, 40))
 
 func _add_collision(rect: Rect2) -> void:
 	var body := StaticBody2D.new()
@@ -53,7 +122,7 @@ func _add_collision(rect: Rect2) -> void:
 
 func nearby_sign(point: Vector2) -> int:
 	for index in SIGNS.size():
-		if point.distance_to(SIGNS[index]) <= 90.0:
+		if props["sign_%d" % index].can_interact(point, 90.0):
 			return index
 	return -1
 
@@ -74,36 +143,10 @@ func _draw() -> void:
 	Art.trail(self, PackedVector2Array([Vector2(2110, 1540), Vector2(2110, 1590)]), 50.0, Color("696950"), 122)
 	for rect in ROCKS:
 		Art.prop(self, 6, rect.grow(8))
-	# 水塔和记录桌是旧建筑独有地标，帮助辨认出口。
-	Art.prop(self, 7, Rect2(2240, 1350, 80, 145))
-	Art.prop(self, 14, Rect2(2015, 1544, 70, 40))
-	for point in SIGNS.slice(0, 2):
-		draw_line(point, point + Vector2(0, -24), Color("b4aa83"), 5)
-		draw_rect(Rect2(point + Vector2(-22, -35), Vector2(44, 20)), Color("b5ab85"))
-		draw_line(point + Vector2(-14, -25), point + Vector2(14, -25), Color("455447"), 3)
 	Art.walls(self, WALLS)
-	for id: String in ACTIVITIES:
-		var point: Vector2 = ACTIVITIES[id]
-		if id == "monitor":
-			if monitor_installed:
-				Art.prop(self, 10, Rect2(point - Vector2(23, 70), Vector2(46, 65)))
-				draw_circle(point + Vector2(2, -46), 4, Color("b7d6b0"))
-				_label(point + Vector2(-65, 50), "现场监测台", Color("dfd6b2"))
-		elif id == "workbench":
-			Art.prop(self, 8, Rect2(point - Vector2(35, 58), Vector2(70, 45)))
-		elif id == "parts" and not parts_taken:
-			Art.prop(self, 9, Rect2(point - Vector2(27, 17), Vector2(54, 38)))
-		elif id == "parts":
-			draw_rect(Rect2(point - Vector2(23, 12), Vector2(46, 24)), Color("665e49"))
-		elif id == "control":
-			Art.prop(self, 10, Rect2(point - Vector2(16, 24), Vector2(32, 54)))
-		elif id == "archive_endpoint":
-			Art.prop(self, 10, Rect2(point - Vector2(20, 88), Vector2(40, 60)), Color("849084"))
-			Art.prop(self, 14, Rect2(point - Vector2(35, 44), Vector2(70, 40)))
-			draw_line(point + Vector2(-15, -82), point + Vector2(15, -38), Color("c4b898"), 4.0, true)
-			draw_string(font, point + Vector2(-72, 43), "D-04 旧接收箱", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("c9c6ae"))
-		else:
-			Art.prop(self, 14, Rect2(point - Vector2(35, 48), Vector2(70, 40)))
+	if monitor_installed:
+		_label(ACTIVITIES.monitor + Vector2(-65, 50), "现场监测台", Color("dfd6b2"))
+	draw_string(font, ACTIVITIES.archive_endpoint + Vector2(-72, 43), "D-04 旧接收箱", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("c9c6ae"))
 	_label(Vector2(1180, 780), "04  设备棚", Color("dfd6b2"))
 	_label(Vector2(300, 1025), "01  调查据点", Color("dfd6b2"))
 	_label(Vector2(320, 1260), "地区出发牌 · E", Color("dfd6b2"))
@@ -121,13 +164,13 @@ func nearby_activity(point: Vector2) -> String:
 		if id == "monitor" and not monitor_installed:
 			continue
 		var candidate: float = point.distance_to(ACTIVITIES[id])
-		if candidate <= 80.0 and candidate < distance:
+		if candidate < distance and props[id].can_interact(point, 80.0):
 			nearest = id
 			distance = candidate
 	return nearest
 
 func walkable_position(point: Vector2) -> bool:
-	if resident_blocks_position(point) or tree_blocks_position(point):
+	if resident_blocks_position(point) or tree_blocks_position(point) or prop_blocks_position(point):
 		return false
 	if point.x >= 6000.0:
 		return $Station.walkable_position(point)
@@ -153,8 +196,8 @@ func tree_blocks_position(point: Vector2) -> bool:
 	return false
 
 func separate_from_blocker(point: Vector2, occupied: Array[Vector2] = []) -> Vector2:
-	if resident_blocks_position(point) or tree_blocks_position(point):
-		for offset: Vector2 in [Vector2(0, 40), Vector2(-40, 0), Vector2(40, 0), Vector2(0, -40)]:
+	if resident_blocks_position(point) or tree_blocks_position(point) or prop_blocks_position(point):
+		for offset: Vector2 in [Vector2(0, 40), Vector2(-40, 0), Vector2(40, 0), Vector2(0, -40), Vector2(0, 64), Vector2(-64, 0), Vector2(64, 0), Vector2(0, -64), Vector2(-40, 40), Vector2(40, 40), Vector2(-40, -40), Vector2(40, -40)]:
 			var candidate := point + offset
 			if not walkable_position(candidate):
 				continue
@@ -166,6 +209,12 @@ func separate_from_blocker(point: Vector2, occupied: Array[Vector2] = []) -> Vec
 			if clear:
 				return candidate
 	return point
+
+func prop_blocks_position(point: Vector2) -> bool:
+	for body: StaticBody2D in get_tree().get_nodes_in_group("prop_bodies"):
+		if body.blocks_point(point):
+			return true
+	return false
 
 func location_name(point: Vector2) -> String:
 	if point.x >= 6000.0:

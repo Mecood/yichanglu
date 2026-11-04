@@ -1,6 +1,7 @@
 extends Node2D
 
 const Art := preload("res://scripts/art.gd")
+const EnvironmentProp := preload("res://scripts/environment_prop.gd")
 const DEFAULTS := {"receiver_target": "bridge", "latched": false, "cache_taken": false}
 const WALLS: Array[Rect2] = [Rect2(2120, 820, 340, 18), Rect2(2442, 820, 18, 240), Rect2(2120, 1042, 340, 18), Rect2(2120, 820, 18, 80), Rect2(2120, 980, 18, 80)]
 const GATE := Rect2(2120, 900, 18, 80)
@@ -18,11 +19,23 @@ var cache_taken: bool = false
 var remaining: float = 0.0
 var gate_open: bool = false
 var gate_shape: CollisionShape2D
+var props: Dictionary = {}
 
 func _ready() -> void:
 	for rect in WALLS:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
+	for id: String in POINTS:
+		var bounds := Rect2(-20, -30, 40, 60)
+		var footprint := Rect2(-14, 12, 28, 16)
+		if id == "reservoir_service_latch":
+			bounds = Rect2(-23, -23, 46, 46)
+			footprint = Rect2(-17, 8, 34, 13)
+		elif id == "reservoir_service_cache":
+			bounds = Rect2(-28, -20, 56, 40)
+			footprint = Rect2(-23, -2, 46, 14)
+		props[id] = EnvironmentProp.new(POINTS[id], bounds, footprint, get_parent().player, _draw_prop.bind(id))
+		add_child(props[id])
 	process_physics_priority = 3
 
 func _add_collision(rect: Rect2) -> CollisionShape2D:
@@ -58,8 +71,7 @@ func nearby_activity(global_point: Vector2) -> String:
 		var candidate: float = local.distance_to(POINTS[id])
 		if candidate > 70.0 or candidate >= distance:
 			continue
-		var ray := PhysicsRayQueryParameters2D.create(global_point, to_global(POINTS[id]), 1)
-		if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+		if props[id].can_interact(global_point, 70.0):
 			nearest = id
 			distance = candidate
 	return nearest
@@ -129,17 +141,21 @@ func _draw() -> void:
 	Art.sliding_gate(self, GATE, gate_open, Color("c1aa70"))
 	draw_rect(Rect2(2107, 917, 6, 42), Color("abc8b2") if gate_open else Color("c5a65f"))
 	Art.receiver(self, RECEIVER, remaining, 6.0, 40.0, Color("e0d7a7"))
-	Art.prop(self, 10, Rect2(POINTS.reservoir_service_route - Vector2(20, 30), Vector2(40, 60)))
-	Art.prop(self, 15, Rect2(POINTS.reservoir_service_latch - Vector2(23, 23), Vector2(46, 46)))
-	if not cache_taken:
-		Art.prop(self, 9, Rect2(POINTS.reservoir_service_cache - Vector2(28, 20), Vector2(56, 40)))
-	else:
-		draw_rect(Rect2(POINTS.reservoir_service_cache - Vector2(22, 12), Vector2(44, 24)), Color("746a52"))
 	var font := Art.font()
 	var status := "撑杆固定" if latched else ("响应 %.1f 秒" % remaining if remaining > 0.0 else ("防夹保持" if gate_open else "等待回声"))
 	draw_string(font, Vector2(2150, 785), "检修笼 · " + status, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("e0dac4"))
 	draw_string(font, Vector2(1780, 1420), "分线器 → " + ("桥闸" if receiver_target == "bridge" else "检修笼"), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("e0dac4"))
 	draw_string(font, POINTS.reservoir_service_latch + Vector2(-25, 45), "内侧撑杆", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("e0dac4"))
+
+func _draw_prop(canvas: CanvasItem, id: String) -> void:
+	if id == "reservoir_service_route":
+		Art.prop(canvas, 10, Rect2(-20, -30, 40, 60))
+	elif id == "reservoir_service_latch":
+		Art.prop(canvas, 15, Rect2(-23, -23, 46, 46))
+	elif not cache_taken:
+		Art.prop(canvas, 9, Rect2(-28, -20, 56, 40))
+	else:
+		canvas.draw_rect(Rect2(-22, -12, 44, 24), Color("746a52"))
 
 func _draw_fence(rect: Rect2, tint: Color) -> void:
 	draw_rect(rect, tint.darkened(0.45))

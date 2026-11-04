@@ -26,7 +26,7 @@ func _run() -> void:
 		print("Tool preview: %d checks, %d failures" % [checks, failures])
 		quit(1)
 		return
-	_check(await _walk_to(Vector2(660, 1000)), "实际走到据点屋外准备放置")
+	_check(await _walk_to(Vector2(680, 1000)), "实际走到据点屋外准备放置")
 	await _hover(Vector2(700, 1020))
 	_check(preview.active and preview.valid and preview.target.distance_to(Vector2(700, 1020)) < 0.1 and preview.reach == 95.0, "可用空地显示真实鼠标位置及标记范围")
 	var facts: Dictionary = game.investigation.to_data()
@@ -39,7 +39,7 @@ func _run() -> void:
 	_key(KEY_E)
 	await _frames(3)
 	_check(game.markers.points.is_empty(), "新预览保持原 E 回收")
-	for point: Vector2 in [Vector2(700, 1000), Vector2(660, 1040), Vector2(620, 1000)]:
+	for point: Vector2 in [Vector2(720, 1000), Vector2(680, 1040), Vector2(680, 960)]:
 		await _hover(point)
 		_check(preview.valid, "有余量时依次预览三处不同空地")
 		_mouse(MOUSE_BUTTON_LEFT, point)

@@ -1,6 +1,7 @@
 extends Node2D
 
 const Art := preload("res://scripts/art.gd")
+const EnvironmentProp := preload("res://scripts/environment_prop.gd")
 const ResidentBody := preload("res://scripts/resident_body.gd")
 const FactoryHoist := preload("res://scripts/factory_hoist.gd")
 
@@ -36,6 +37,7 @@ var resident_body := ResidentBody.new()
 var hoist := FactoryHoist.new()
 var source_flash: float = 0.0
 var receiver_flash: float = 0.0
+var props: Dictionary = {}
 
 func _ready() -> void:
 	font = Art.font()
@@ -47,6 +49,10 @@ func _ready() -> void:
 	for rect in WALLS:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
+	props.factory_lamp = EnvironmentProp.new(POINTS.factory_lamp, Rect2(-22, -32, 44, 48), Rect2(-16, 4, 32, 10), player, _draw_prop.bind("factory_lamp"))
+	props.factory_archive = EnvironmentProp.new(POINTS.factory_archive, Rect2(-35, -60, 70, 40), Rect2(-26, -34, 52, 12), player, _draw_prop.bind("factory_archive"))
+	for prop: StaticBody2D in props.values():
+		add_child(prop)
 	add_child(hoist)
 	hoist.changed.connect(changed.emit)
 	hoist.observed.connect(observed.emit)
@@ -116,7 +122,7 @@ func nearby_activity(point: Vector2) -> String:
 			distance = candidate
 	for id: String in POINTS:
 		var candidate: float = point.distance_to(POINTS[id])
-		if candidate <= 65.0 and candidate < distance:
+		if candidate <= 65.0 and candidate < distance and (not props.has(id) or props[id].can_interact(point, 65.0)):
 			nearest = id
 			distance = candidate
 	return nearest
@@ -246,16 +252,20 @@ func _draw() -> void:
 	if weight_location != "carried":
 		var weight_point: Vector2 = {"rack": POINTS.factory_weight, "source": POINTS.factory_A, "receiver": POINTS.factory_B}[weight_location]
 		Art.iron_weight(self, weight_point)
-	Art.prop(self, 12, Rect2(POINTS.factory_lamp - Vector2(22, 32), Vector2(44, 48)))
-	draw_circle(POINTS.factory_lamp, 7, Color("ffe0a0") if lamp_on else Color("4a6265"))
 	_text(Vector2(450, 175), "车间灯：" + ("亮" if lamp_on else "灭"), 22)
 	_text(Vector2(230, 555), "入口 / 配重架", 18)
 	_text(Vector2(350, 700), "05  停工车间 · 异位承重", 22)
 	_text(Vector2(1055, 250), "← 检修口", 20)
 	_text(Vector2(475, 310), "A", 20)
 	_text(Vector2(820, 295), "B → 闸 / 绞盘", 20)
-	Art.prop(self, 14, Rect2(875, 185, 70, 40))
 	_text(Vector2(825, 165), "事故档案", 20)
+
+func _draw_prop(canvas: CanvasItem, id: String) -> void:
+	if id == "factory_lamp":
+		Art.prop(canvas, 12, Rect2(-22, -32, 44, 48))
+		canvas.draw_circle(Vector2.ZERO, 7, Color("ffe0a0") if lamp_on else Color("4a6265"))
+	else:
+		Art.prop(canvas, 14, Rect2(-35, -60, 70, 40))
 
 func _text(point: Vector2, text: String, size: int) -> void:
 	draw_string(font, point, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color("e0dac4"))

@@ -892,7 +892,11 @@ func _measure(target: Vector2) -> void:
 		_save_progress()
 
 func _refresh_inventory() -> void:
+	var monitor_added: bool = monitor_installed and not world.monitor_installed
 	world.monitor_installed = monitor_installed
+	world.sync_props()
+	if monitor_added:
+		_separate_prop_contents()
 	world.queue_redraw()
 	player.carrying_weight = district.weight_location == "carried"
 	player.queue_redraw()
@@ -908,6 +912,20 @@ func _refresh_inventory() -> void:
 	if station.disposition != "unresolved":
 		inventory_label.text += "\n结论：" + str(station.OUTCOME_NAMES[station.disposition])
 	_refresh_tools()
+
+func _separate_prop_contents() -> void:
+	if world.prop_blocks_position(player.position):
+		player.position = world.separate_from_blocker(player.position)
+		safe_position = player.position
+		road.previous_position = player.position
+	for id: int in markers.points:
+		if world.prop_blocks_position(markers.points[id]):
+			var occupied: Array[Vector2] = []
+			for other: int in markers.points:
+				if other != id:
+					occupied.append(markers.points[other])
+			markers.points[id] = world.separate_from_blocker(markers.points[id], occupied)
+	markers.queue_redraw()
 
 func _refresh_tools() -> void:
 	for id: String in tool_buttons:
@@ -1064,6 +1082,8 @@ func _apply_state(data: Dictionary) -> void:
 	player_has_spatial_meter = data.player_has_spatial_meter
 	spatial_meter_upgraded = data.get("spatial_meter_upgraded", false)
 	monitor_installed = data.get("monitor_installed", false)
+	world.monitor_installed = monitor_installed
+	world.sync_props()
 	handling_component_location = data.handling_component_location
 	ending_returned = data.ending_returned
 	selected_tool = data.selected_tool
@@ -1088,7 +1108,7 @@ func _apply_state(data: Dictionary) -> void:
 	markers.points.clear()
 	for marker: Dictionary in data.markers:
 		var point := Vector2(marker.x, marker.y)
-		if world.tree_blocks_position(point):
+		if world.tree_blocks_position(point) or world.prop_blocks_position(point):
 			var occupied: Array[Vector2] = []
 			for other: Dictionary in data.markers:
 				if int(other.id) != int(marker.id):

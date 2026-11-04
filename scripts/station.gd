@@ -1,6 +1,7 @@
 extends Node2D
 
 const Art := preload("res://scripts/art.gd")
+const EnvironmentProp := preload("res://scripts/environment_prop.gd")
 const EnvironmentBuilding := preload("res://scripts/environment_building.gd")
 const ResidentBody := preload("res://scripts/resident_body.gd")
 
@@ -32,6 +33,7 @@ var gate_open: bool = false
 var gate_shape: CollisionShape2D
 var font: Font
 var resident_body := ResidentBody.new()
+var props: Dictionary = {}
 
 func _ready() -> void:
 	position = ORIGIN
@@ -44,6 +46,19 @@ func _ready() -> void:
 	for rect in WALLS + [Rect2(-40, -40, 2680, 40), Rect2(-40, 1800, 2680, 40), Rect2(-40, 0, 40, 1800), Rect2(2600, 0, 40, 1800)]:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
+	for id: String in POINTS:
+		if id == "shen":
+			continue
+		var bounds := Rect2(-34, -62, 68, 38)
+		var footprint := Rect2(-25, -38, 50, 12)
+		if id == "station_source":
+			bounds = Rect2(-20, -90, 40, 60)
+			footprint = Rect2(-15, -46, 30, 14)
+		elif id == "station_terminal":
+			bounds = Rect2(-42, -70, 84, 48)
+			footprint = Rect2(-32, -40, 64, 16)
+		props[id] = EnvironmentProp.new(POINTS[id], bounds, footprint, player, _draw_prop.bind(id))
+		add_child(props[id])
 	for wing in 2:
 		var building := EnvironmentBuilding.new()
 		building.footprint = Rect2(WALLS[2].position + Vector2(wing * WALLS[2].size.x * 0.5, 0), Vector2(WALLS[2].size.x * 0.5, WALLS[2].size.y))
@@ -97,7 +112,7 @@ func nearby_activity(point: Vector2) -> String:
 			if resident_body.can_interact(point, 70.0):
 				return id
 			continue
-		if (point - ORIGIN).distance_to(POINTS[id]) <= 70.0:
+		if props[id].can_interact(point, 70.0):
 			return id
 	return ""
 
@@ -213,19 +228,6 @@ func _draw() -> void:
 	for pulse: Dictionary in pulses:
 		var destination := Vector2(1100, 800) if pulse.light else Vector2(1100, 1200)
 		draw_circle(pulse.origin.lerp(destination, 1.0 - pulse.remaining / 0.8), 8, Color("d1e0bb"))
-	for id: String in POINTS:
-		var point: Vector2 = POINTS[id]
-		if id == "shen":
-			continue
-		elif id == "station_source":
-			Art.prop(self, 10, Rect2(point - Vector2(20, 90), Vector2(40, 60)), Color("82928a") if disposition == "sealed" else Color.WHITE)
-			if disposition == "sealed":
-				draw_line(point + Vector2(-18, -82), point + Vector2(18, -41), Color("dacdab"), 6.0, true)
-				draw_line(point + Vector2(18, -82), point + Vector2(-18, -41), Color("dacdab"), 6.0, true)
-		elif id == "station_terminal":
-			Art.prop(self, 8, Rect2(point - Vector2(42, 70), Vector2(84, 48)))
-		else:
-			Art.prop(self, 14, Rect2(point - Vector2(34, 62), Vector2(68, 38)))
 	_text(Vector2(400, 1300), "出发台 / E 返回据点", 23)
 	_text(Vector2(680, 190), "北侧检修栈道 · 随时可走", 23)
 	_text(Vector2(490, 820), "北侧绕行 ↑", 20)
@@ -235,6 +237,17 @@ func _draw() -> void:
 	_text(Vector2(1900, 650), "原始记录 →", 23)
 	_text(Vector2(1640, 1080), "记录终端：" + str(OUTCOME_NAMES[disposition]), 22)
 	_text(Vector2(1440, 1370), "山顶校准站", 30)
+
+func _draw_prop(canvas: CanvasItem, id: String) -> void:
+	if id == "station_source":
+		Art.prop(canvas, 10, Rect2(-20, -90, 40, 60), Color("82928a") if disposition == "sealed" else Color.WHITE)
+		if disposition == "sealed":
+			canvas.draw_line(Vector2(-18, -82), Vector2(18, -41), Color("dacdab"), 6.0, true)
+			canvas.draw_line(Vector2(18, -82), Vector2(-18, -41), Color("dacdab"), 6.0, true)
+	elif id == "station_terminal":
+		Art.prop(canvas, 8, Rect2(-42, -70, 84, 48))
+	else:
+		Art.prop(canvas, 14, Rect2(-34, -62, 68, 38))
 
 func _text(point: Vector2, text: String, size: int) -> void:
 	draw_string(font, point, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color("e0dcc7"))

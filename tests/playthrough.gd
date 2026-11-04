@@ -1,15 +1,29 @@
 extends "res://tests/smoke.gd"
 
 func _walk_to(target: Vector2, enter_road: bool = false) -> bool:
+	if game.world.prop_blocks_position(target):
+		var approaches: Array[Vector2] = [target + Vector2(0, 40), target + Vector2(-40, 0), target + Vector2(40, 0), target + Vector2(0, -40)]
+		approaches.sort_custom(func(a: Vector2, b: Vector2) -> bool: return player.position.distance_to(a) < player.position.distance_to(b))
+		for point: Vector2 in approaches:
+			if game.world.walkable_position(point):
+				target = point
+				break
 	var road: Node2D = game.get_node("World/RoadAnomaly")
+	var detour: Array[Vector2] = []
 	for index in 1200:
 		for action in ["move_left", "move_right", "move_up", "move_down"]:
 			Input.action_release(action)
 		if road.travelling:
 			return enter_road
-		var offset := target - player.position
+		if not detour.is_empty() and player.position.distance_to(detour[0]) < 5.1:
+			detour.pop_front()
+		if detour.is_empty():
+			detour = _prop_detour(target)
+		var offset := (target if detour.is_empty() else detour[0]) - player.position
 		if absf(offset.x) <= 3.6 and absf(offset.y) <= 3.6:
-			return not enter_road
+			if detour.is_empty():
+				return not enter_road
+			continue
 		if absf(offset.x) > 3.6:
 			Input.action_press("move_right" if offset.x > 0.0 else "move_left")
 		else:
@@ -18,6 +32,40 @@ func _walk_to(target: Vector2, enter_road: bool = false) -> bool:
 	for action in ["move_left", "move_right", "move_up", "move_down"]:
 		Input.action_release(action)
 	return false
+
+# 回放遇到新实体时用方向键侧绕；只绕道具，不代替各地区已有门洞/长堤路线。
+func _prop_detour(target: Vector2) -> Array[Vector2]:
+	var start := player.position
+	var horizontal: bool = absf(target.x - start.x) > 3.6
+	var end := Vector2(target.x, start.y) if horizontal else target
+	for body: StaticBody2D in get_nodes_in_group("prop_bodies"):
+		if not body.present:
+			continue
+		var rect: Rect2 = Rect2(body.to_global(body.footprint.position), body.footprint.size).grow(13.0)
+		var span := Rect2(start.min(end), (end - start).abs() + Vector2(0.01, 0.01))
+		if not rect.intersects(span):
+			continue
+		rect = rect.grow(6.0)
+		var options: Array = []
+		for side: float in [rect.position.y, rect.end.y] if horizontal else [rect.position.x, rect.end.x]:
+			var edge: float = (rect.end.x if end.x > start.x else rect.position.x) if horizontal else (rect.end.y if end.y > start.y else rect.position.y)
+			var route: Array[Vector2] = []
+			route.assign([Vector2(start.x, side), Vector2(edge, side), Vector2(edge, start.y)] if horizontal else [Vector2(side, start.y), Vector2(side, edge), Vector2(start.x, edge)])
+			var previous := start
+			var clear := true
+			var distance := 0.0
+			for point: Vector2 in route:
+				var steps: int = ceili(previous.distance_to(point) / 6.0)
+				for step in range(1, steps + 1):
+					clear = clear and game.world.walkable_position(previous.lerp(point, float(step) / steps))
+				distance += previous.distance_to(point)
+				previous = point
+			if clear:
+				options.append({"route": route, "distance": distance})
+		if not options.is_empty():
+			options.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.distance < b.distance)
+			return options[0].route
+	return []
 
 func _arrive_at(expected: String) -> bool:
 	var road: Node2D = game.get_node("World/RoadAnomaly")

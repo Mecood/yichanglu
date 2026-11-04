@@ -7,14 +7,16 @@ func _map_wall_at(point: Vector2) -> bool:
 	return false
 
 func _check_detour(area: Node2D, title: String) -> void:
-	var clear: bool = true
+	var blocked: Array[Vector2] = []
 	for index in range(1, area.DETOUR.size()):
 		var start: Vector2 = area.DETOUR[index - 1]
 		var finish: Vector2 = area.DETOUR[index]
 		var samples := ceili(start.distance_to(finish) / 20.0)
 		for sample in samples + 1:
-			clear = game.world.walkable_position(area.ORIGIN + start.lerp(finish, float(sample) / samples)) and clear
-	_check(clear, title + "地图与地面共用路线，沿线按人物半径采样可走")
+			var point: Vector2 = area.ORIGIN + start.lerp(finish, float(sample) / samples)
+			if not game.world.walkable_position(point):
+				blocked.append(point)
+	_check(blocked.is_empty(), title + "地图与地面共用路线，沿线按人物半径采样可走：%s" % str(blocked))
 	var reached: bool = true
 	for point: Vector2 in area.DETOUR:
 		if not await _walk_to(area.ORIGIN + point):

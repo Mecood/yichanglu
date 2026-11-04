@@ -1,6 +1,7 @@
 extends Node2D
 
 const Art := preload("res://scripts/art.gd")
+const EnvironmentProp := preload("res://scripts/environment_prop.gd")
 const EnvironmentBuilding := preload("res://scripts/environment_building.gd")
 const ResidentBody := preload("res://scripts/resident_body.gd")
 const ServiceCage := preload("res://scripts/service_cage.gd")
@@ -10,7 +11,7 @@ signal observed(id: String, text: String)
 
 const ORIGIN := Vector2(3000, 0)
 const SPAWN := Vector2(450, 1100)
-const DETOUR := [Vector2(450, 1200), Vector2(650, 1100), Vector2(760, 210), Vector2(1790, 210), Vector2(1800, 1000), Vector2(2100, 1150)]
+const DETOUR := [Vector2(450, 1220), Vector2(680, 1100), Vector2(760, 210), Vector2(1790, 210), Vector2(1800, 1000), Vector2(2100, 1150)]
 const GATE := Rect2(1220, 850, 40, 140)
 const OBSTACLES: Array[Rect2] = [Rect2(920, 300, 700, 550), Rect2(920, 990, 700, 410), Rect2(1940, 350, 280, 220)]
 const POINTS := {"reservoir_return": Vector2(450, 1200), "reservoir_west": Vector2(840, 960), "reservoir_east": Vector2(1750, 1000), "reservoir_latch": Vector2(1700, 830), "reservoir_muffle": Vector2(1840, 1150), "reservoir_archive": Vector2(2100, 620), "reservoir_sign": Vector2(650, 900), "keeper": Vector2(2010, 1150)}
@@ -33,6 +34,7 @@ var font: Font
 var cue := AudioStreamPlayer.new()
 var resident_body := ResidentBody.new()
 var service := ServiceCage.new()
+var props: Dictionary = {}
 
 func _ready() -> void:
 	position = ORIGIN
@@ -45,6 +47,22 @@ func _ready() -> void:
 	for rect in OBSTACLES + [Rect2(-40, -40, 2680, 40), Rect2(-40, 1800, 2680, 40), Rect2(-40, 0, 40, 1800), Rect2(2600, 0, 40, 1800)]:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
+	for id: String in POINTS:
+		if id == "keeper":
+			continue
+		var bounds := Rect2(-30, -44, 60, 34)
+		var footprint := Rect2(-22, -24, 44, 12)
+		if id in ["reservoir_west", "reservoir_east"]:
+			bounds = Rect2(-26, -30, 52, 56)
+			footprint = Rect2(-20, 8, 40, 16)
+		elif id == "reservoir_latch":
+			bounds = Rect2(-27, -28, 54, 56)
+			footprint = Rect2(-18, 10, 36, 14)
+		elif id == "reservoir_muffle":
+			bounds = Rect2(-18, -24, 36, 54)
+			footprint = Rect2(-13, 12, 26, 16)
+		props[id] = EnvironmentProp.new(POINTS[id], bounds, footprint, player, _draw_prop.bind(id))
+		add_child(props[id])
 	var building := EnvironmentBuilding.new()
 	building.footprint = OBSTACLES[2]
 	building.art_index = 1
@@ -117,13 +135,12 @@ func nearby_activity(point: Vector2) -> String:
 	var service_activity: String = service.nearby_activity(point)
 	if not service_activity.is_empty():
 		return service_activity
-	var local := point - ORIGIN
 	for id: String in POINTS:
 		if id == "keeper":
 			if resident_body.can_interact(point, 70.0):
 				return id
 			continue
-		if local.distance_to(POINTS[id]) <= 70.0:
+		if props[id].can_interact(point, 70.0):
 			return id
 	return ""
 
@@ -303,18 +320,6 @@ func _draw() -> void:
 	for pulse: Dictionary in pulses:
 		var to: Vector2 = service.RECEIVER if pulse.receiver == "service" else (Vector2(1460, 920) if pulse.receiver == "east" else Vector2(1050, 920))
 		draw_circle(pulse.origin.lerp(to, 1.0 - pulse.remaining / 1.2), 8, Color("c1d9c1"))
-	for id: String in POINTS:
-		var point: Vector2 = POINTS[id]
-		if id in ["reservoir_east", "reservoir_west"]:
-			Art.prop(self, 11, Rect2(point - Vector2(26, 30), Vector2(52, 56)))
-		elif id == "keeper":
-			continue
-		elif id == "reservoir_latch":
-			Art.prop(self, 15, Rect2(point - Vector2(27, 28), Vector2(54, 56)))
-		elif id == "reservoir_muffle":
-			Art.prop(self, 10, Rect2(point - Vector2(18, 24), Vector2(36, 54)))
-		else:
-			Art.prop(self, 14, Rect2(point - Vector2(30, 44), Vector2(60, 34)))
 	_text(Vector2(300, 1050), "回声水库 / 安全码头", 25)
 	_text(Vector2(330, 1250), "E 返回据点", 20)
 	_text(Vector2(610, 850), "北岸长堤 ↑", 20)
@@ -326,6 +331,16 @@ func _draw() -> void:
 	_text(Vector2(1970, 210), "泵房 / 沈砚的记录", 22)
 	_text(Vector2(1990, 680), "原始记录" + ("（已收录）" if archive_found else ""), 20)
 	_text(Vector2(1050, 170), "北岸检修长堤 · 随时可走", 22)
+
+func _draw_prop(canvas: CanvasItem, id: String) -> void:
+	if id in ["reservoir_east", "reservoir_west"]:
+		Art.prop(canvas, 11, Rect2(-26, -30, 52, 56))
+	elif id == "reservoir_latch":
+		Art.prop(canvas, 15, Rect2(-27, -28, 54, 56))
+	elif id == "reservoir_muffle":
+		Art.prop(canvas, 10, Rect2(-18, -24, 36, 54))
+	else:
+		Art.prop(canvas, 14, Rect2(-30, -44, 60, 34))
 
 func _text(point: Vector2, text: String, size: int) -> void:
 	draw_string(font, point, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color("e0dcc7"))

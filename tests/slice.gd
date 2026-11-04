@@ -121,7 +121,7 @@ func _slice_journey() -> bool:
 	await _capture("stabilized-choice-preview")
 	_key(KEY_ESCAPE)
 	_key(KEY_1)
-	_mouse(MOUSE_BUTTON_LEFT, Vector2(2300, 610))
+	_mouse(MOUSE_BUTTON_LEFT, Vector2(2220, 650))
 	await _frames(3)
 	_check(game.markers.points.size() == 1, "改造后可留下现场标记")
 	_check(game._save_progress(), "稳定状态保存成功")

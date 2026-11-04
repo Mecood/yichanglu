@@ -1,6 +1,7 @@
 extends Node2D
 
 const Art := preload("res://scripts/art.gd")
+const EnvironmentProp := preload("res://scripts/environment_prop.gd")
 const FRAME := preload("res://assets/art/factory-hoist-v1.png")
 const PIT := Rect2(940, 440, 60, 100)
 const POINTS := {"factory_winch": Vector2(900, 550), "factory_recorder": Vector2(970, 410)}
@@ -16,6 +17,7 @@ var raised: bool = false
 var module_taken: bool = false
 var progress: float = 0.0
 var loaded: bool = false
+var winch: StaticBody2D
 
 func _ready() -> void:
 	var body := StaticBody2D.new()
@@ -26,6 +28,8 @@ func _ready() -> void:
 	body.position = PIT.get_center()
 	body.add_child(collision)
 	add_child(body)
+	winch = EnvironmentProp.new(POINTS.factory_winch, Rect2(-20, -26, 40, 44), Rect2(-15, 4, 30, 12), get_parent().player, _draw_winch)
+	add_child(winch)
 
 func drive(delta: float, receiver_loaded: bool) -> void:
 	loaded = receiver_loaded
@@ -45,6 +49,8 @@ func nearby_activity(point: Vector2) -> String:
 		if point.distance_to(POINTS[id]) > 60.0:
 			continue
 		var ray := PhysicsRayQueryParameters2D.create(point, POINTS[id], 1)
+		if id == "factory_winch":
+			ray.exclude = [winch.get_rid()]
 		if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
 			return id
 	return ""
@@ -100,9 +106,11 @@ func _draw() -> void:
 	Art.prop(self, 9, Rect2(cargo - Vector2(24, 18), Vector2(48, 36)), Color("9aa59c") if module_taken else Color.WHITE)
 	if module_taken:
 		draw_line(cargo + Vector2(-14, -3), cargo + Vector2(14, -3), Color("35483e"), 4.0)
-	Art.prop(self, 15, Rect2(POINTS.factory_winch - Vector2(20, 26), Vector2(40, 44)))
-	draw_circle(POINTS.factory_winch + Vector2(23, -22), 4, Color("b6d5b4") if enabled else Color("6b7660"))
 	draw_rect(Rect2(930, 570, 70, 5), Color("293e35"))
 	draw_rect(Rect2(930, 570, 70 * progress, 5), Color("c7b47b"))
 	var status := "保险扣固定" if raised else ("提升 %d%%" % roundi(progress * 100) if enabled and loaded else ("等待 B 台负载" if enabled else "电机停止"))
 	draw_string(Art.font(), Vector2(800, 595), "绞盘 · " + status, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("e0dac4"))
+
+func _draw_winch(canvas: CanvasItem) -> void:
+	Art.prop(canvas, 15, Rect2(-20, -26, 40, 44))
+	canvas.draw_circle(Vector2(23, -22), 4, Color("b6d5b4") if enabled else Color("6b7660"))
