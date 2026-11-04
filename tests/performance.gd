@@ -13,10 +13,17 @@ func _run() -> void:
 	current_scene = game
 	player = game.player
 	await _frames(10)
-	# 明确的运行取样，奖励取得由 campaign 验证。
+	# 明确的运行取样，工具和结论的实际取得由 campaign 验证。
 	game.meter_parts_collected = true
 	game.player_has_spatial_meter = true
 	game._refresh_inventory()
+	game.station.records_read = true
+	game.station.met_shen = true
+	_check(game.station.choose("published"), "明确的运行样本启用结论交接桌")
+	await _frames(3)
+	for region: String in game.aftermath.props:
+		var prop: StaticBody2D = game.aftermath.props[region]
+		_check(prop.present and prop.collision_layer == 1, "取样包含已出现的交接桌：" + region)
 	for sample: String in ["district", "factory", "reservoir", "station"]:
 		var region: String = "district" if sample == "factory" else sample
 		if region == "reservoir":

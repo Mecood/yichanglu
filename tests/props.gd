@@ -17,7 +17,7 @@ func _run() -> void:
 	var hit: Dictionary = player.get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(player.position, player.position + Vector2(0, -205), 1))
 	_check(not hit.is_empty() and hit.collider.is_in_group("prop_bodies"), "前方手电首先遇到工作台实体")
 	await _capture("prop-workbench-contact-preview")
-	_check(get_nodes_in_group("prop_bodies").size() == 28, "三地共 28 个道具实体，不重复添加")
+	_check(get_nodes_in_group("prop_bodies").size() == 31, "三地共 31 个道具节点（含未启用设施），不重复添加")
 	for body: StaticBody2D in get_nodes_in_group("prop_bodies"):
 		if body.present:
 			var center: Vector2 = body.to_global(body.footprint.get_center())
@@ -61,7 +61,7 @@ func _run() -> void:
 	_key(KEY_ESCAPE)
 	await _recover_markers()
 	await _resume_fixture()
-	_check(game.monitor_installed and game.world.props.monitor.present and game.markers.points.is_empty() and get_nodes_in_group("prop_bodies").size() == 28, "保存继续保留监测台且不复活标记或重复实体")
+	_check(game.monitor_installed and game.world.props.monitor.present and game.markers.points.is_empty() and get_nodes_in_group("prop_bodies").size() == 31, "保存继续保留监测台且不复活标记或重复实体")
 	data = game._snapshot()
 	data.player.x = 550
 	data.player.y = 1105
@@ -90,6 +90,7 @@ func _run() -> void:
 		await _capture("prop-" + id + "-contact-preview")
 	for point: Vector2 in [Vector2(520, 400), Vector2(850, 400), Vector2(4050, 920), Vector2(7100, 800)]:
 		_check(not game.world.prop_blocks_position(point), "承重台和地面接收盘仍能踩踏：%s" % point)
+	await _handoff_contact()
 	game.road.cue.stop()
 	game.reservoir.cue.stop()
 	game.queue_free()
@@ -112,3 +113,136 @@ func _recover_markers() -> void:
 		_key(KEY_E)
 		await _frames(3)
 	_check(game.markers.points.is_empty(), "三枚旧标记均实际回收，容量完整")
+
+func _handoff_contact() -> void:
+	# 明确的结论物理样本；实际取得纸本/人物和方案另由 campaign 验证。
+	game.region = "district"
+	game._set_camera_region()
+	_place(Vector2(600, 1355))
+	game.station.records_read = true
+	game.station.met_shen = true
+	_check(game.station.choose("published"), "物理边界样本可生成公开交接桌")
+	await _frames(3)
+	Input.action_press("move_up")
+	await _frames(22)
+	Input.action_release("move_up")
+	await _frames(3)
+	_check(player.position.y >= 1309.9 and player.position.y < 1313.0, "交接桌脚部阻挡实际北行，不穿过桌面")
+	var hit: Dictionary = player.get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(player.position, player.position + Vector2(0, -150), 1))
+	_check(not hit.is_empty() and hit.collider.is_in_group("prop_bodies"), "手电射线遇到交接桌底座")
+	_check(game.aftermath.nearby_activity(player.position) == "aftermath", "桌脚不阻断交接单自身的 E 查询")
+	_key(KEY_E)
+	await _frames(3)
+	_check(game.activity_id == "aftermath" and paused, "碰到交接桌后仍能实际打开交接单")
+	_key(KEY_ESCAPE)
+	await _frames(3)
+	await _capture("handoff-public-contact-preview")
+	for point: Vector2 in [Vector2(670, 1310), Vector2(670, 1250), Vector2(600, 1255)]:
+		_check(await _walk_to(point), "实际绕到交接桌后方：%s" % point)
+	await _frames(3)
+	_check(game.aftermath.props.district.z_index > player.z_index and game.aftermath.props.district.modulate.a < 1.0, "桌后前后遮挡与减淡一致")
+	await _capture("handoff-behind-preview")
+	_key(KEY_E)
+	await _frames(3)
+	_check(game.activity_id == "aftermath" and paused, "从桌后也能实际读取，自身底座不误挡 E")
+	_key(KEY_ESCAPE)
+	await _handoff_lifecycle()
+
+func _place(point: Vector2) -> void:
+	super._place(point)
+	game._frame_player()
+	var camera: Camera2D = player.get_node("Camera2D")
+	camera.reset_smoothing()
+	camera.force_update_scroll()
+
+func _handoff_lifecycle() -> void:
+	# 以下路线/纸本条件为明确边界样本；放标记、确认方案、读单和回收使用实际输入。
+	game.station.from_data({"records_read": true, "met_shen": true, "disposition": "unresolved"})
+	game.district.archive_found = true
+	game.reservoir.archive_found = true
+	await _frames(3)
+	for region: String in game.aftermath.BOARDS:
+		var prop: StaticBody2D = game.aftermath.props[region]
+		_check(not prop.present and prop.collision_layer == 0 and not game.world.prop_blocks_position(prop.to_global(prop.footprint.get_center())), "没有结论时无隐藏交接桌碰撞：" + region)
+		game._travel_region(region)
+		await _frames(3)
+		var point: Vector2 = game.aftermath.BOARDS[region]
+		_check(await _walk_to(point + Vector2(0, 30)), "实际走到尚无交接桌的空地：" + region)
+		_key(KEY_1)
+		_mouse(MOUSE_BUTTON_LEFT, point - Vector2(0, 31))
+		await _frames(3)
+		_check(game.markers.points.size() == game.aftermath.BOARDS.keys().find(region) + 1, "在未来桌脚空地实际放置标记：" + region)
+	_place(Vector2(7800, 1000))
+	await _frames(3)
+	_key(KEY_E)
+	await _frames(3)
+	_check(game.activity_id == "station_terminal" and paused, "边界取景中的实际 E 打开方案终端")
+	_click_button(_activity_button("公开记录"))
+	await _frames(3)
+	_click_button(_activity_button("确认方案"))
+	await _frames(3)
+	_check(game.station.disposition == "published" and game.markers.points.size() == 3, "实际确认方案，三枚远近标记均保留")
+	_check_markers("交接桌出现")
+	var moved: Dictionary = game.markers.points.duplicate()
+	var saved: Dictionary = game.store.load_progress()
+	_check(saved.status == "valid" and saved.data.markers.size() == 3, "确认方案的自动保存包含迁移后的三个标记")
+	for marker: Dictionary in saved.data.markers:
+		_check(Vector2(marker.x, marker.y) == moved[int(marker.id)], "自动保存写入实际迁移位置，未保留被压住的旧坐标")
+	var redraws: Array[int] = [0]
+	game.aftermath.props.station.draw.connect(func() -> void: redraws[0] += 1)
+	for outcome: String in ["research", "sealed"]:
+		var before: int = redraws[0]
+		_click_button(_activity_button(game.station.OUTCOME_NAMES[outcome]))
+		await _frames(3)
+		_click_button(_activity_button("确认方案"))
+		await _frames(3)
+		_check(game.station.disposition == outcome and game.markers.points == moved and get_nodes_in_group("prop_bodies").size() == 31, "重选只切换方案，不重复迁移标记或添加实体：" + outcome)
+		if DisplayServer.get_name() != "headless":
+			_check(paused and redraws[0] > before, "暂停中重选也重绘桌上装饰，不留旧方案缓存：" + outcome)
+	_key(KEY_ESCAPE)
+	for region: String in game.aftermath.BOARDS:
+		var prop: StaticBody2D = game.aftermath.props[region]
+		_check(prop.present and prop.collision_layer == 1, "当前方案三处桌体均有实体：" + region)
+		game._travel_region(region)
+		await _frames(3)
+		var point: Vector2 = moved[game.aftermath.BOARDS.keys().find(region) + 1]
+		_check(await _walk_to(point), "实际接近迁移后的旧标记：" + region)
+		_key(KEY_E)
+		await _frames(3)
+		_check(not game.markers.points.has(game.aftermath.BOARDS.keys().find(region) + 1), "实际收回该地区标记：" + region)
+		_key(KEY_E)
+		await _frames(3)
+		_check(game.activity_id == "aftermath" and paused, "三地区交接桌仍能实际回访：" + region)
+		_key(KEY_ESCAPE)
+		await _frames(3)
+		Input.action_press("move_up")
+		await _frames(12)
+		Input.action_release("move_up")
+		await _frames(3)
+		var front: float = game.aftermath.BOARDS[region].y
+		_check(player.position.y >= front - 10.1 and player.position.y < front - 7.0, "该地区桌脚实际阻挡北行：" + region)
+		await _capture("handoff-" + region + "-revisit-preview")
+	_check(game.markers.points.is_empty(), "三处出现位置的标记全部实际找回")
+	for region: String in game.aftermath.BOARDS:
+		var data: Dictionary = game._snapshot()
+		var point: Vector2 = game.aftermath.BOARDS[region] - Vector2(0, 31)
+		data.region = region
+		data.player.x = point.x
+		data.player.y = point.y
+		data.markers = [{"id": 1, "x": point.x - 24, "y": point.y}, {"id": 2, "x": point.x, "y": point.y}, {"id": 3, "x": point.x + 24, "y": point.y}]
+		_check(game.store.write_progress(data), "旧档桌脚人物与三标记的合法样本：" + region)
+		await _resume_fixture()
+		_check(player.position.distance_to(point) <= 64.0 and game.world.walkable_position(player.position), "旧人物就近修复，未送回出发台：" + region)
+		_check(game.investigation.to_data() == data.investigation and game.station.disposition == "sealed", "旧事实及结论保留：" + region)
+		_check_markers("旧交接桌：" + region)
+		if region == "district":
+			await _capture("handoff-legacy-restored-preview")
+		await _recover_markers()
+	await _resume_fixture()
+	_check(game.markers.points.is_empty() and get_nodes_in_group("prop_bodies").size() == 31, "再次继续不复活标记、不重复创建桌体")
+	game.station.from_data({"records_read": true, "met_shen": true, "disposition": "unresolved"})
+	var point: Vector2 = game.aftermath.BOARDS.station - Vector2(0, 31)
+	_place(point)
+	_check(game.station.choose("research"), "重新出现的状态边界可用")
+	await _frames(3)
+	_check(player.position.distance_to(point) <= 64.0 and game.world.walkable_position(player.position), "实时出现时也保护原空地上的人物")

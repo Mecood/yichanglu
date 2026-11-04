@@ -105,6 +105,7 @@ func _ready() -> void:
 	reservoir.observed.connect(_district_observed)
 	station.changed.connect(_district_changed)
 	station.observed.connect(_district_observed)
+	aftermath.props_activated.connect(_separate_prop_contents)
 	get_tree().auto_accept_quit = false
 	get_tree().root.close_requested.connect(_quit_game)
 	_refresh_inventory()
@@ -660,7 +661,8 @@ func _activity_bounds(id: String) -> Rect2:
 		var body: StaticBody2D = {"resident": district.resident_body, "keeper": reservoir.resident_body, "shen": station.resident_body}[id]
 		return Rect2(body.global_position - Vector2(22, 44), Vector2(44, 57))
 	if id == "aftermath":
-		return Rect2(aftermath.BOARDS[region] - Vector2(44, 71), Vector2(94, 52))
+		var prop: StaticBody2D = aftermath.props[region]
+		return Rect2(prop.to_global(prop.bounds.position), prop.bounds.size)
 	return Rect2(district.POINTS[id] - Vector2(35, 35), Vector2(70, 70))
 
 func _nearby_activity() -> String:

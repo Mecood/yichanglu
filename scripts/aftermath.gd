@@ -1,27 +1,40 @@
 extends Node2D
 
 const Art := preload("res://scripts/art.gd")
+const EnvironmentProp := preload("res://scripts/environment_prop.gd")
 const BOARDS := {"district": Vector2(600, 1320), "reservoir": Vector2(3590, 1320), "station": Vector2(6690, 1320)}
 const TITLES := {"published": "公开记录 · 协作接驳", "research": "现场研究 · 实验交接", "sealed": "集中校准器 · 封存交接"}
+signal props_activated
+var props: Dictionary = {}
 
 @onready var game: Node = get_parent().get_parent()
 @onready var station: Node2D = get_parent().get_node("Station")
 
 func _ready() -> void:
+	for region: String in BOARDS:
+		var prop := EnvironmentProp.new(BOARDS[region], Rect2(-44, -71, 94, 52), Rect2(-32, -39, 64, 16), get_parent().get_node("Player"), _draw_board)
+		prop.set_present(false)
+		props[region] = prop
+		add_child(prop)
 	station.disposition_changed.connect(_sync_outcome)
 	_sync_outcome()
 
 func _sync_outcome(_outcome: String = "") -> void:
+	var activated := false
+	for prop: StaticBody2D in props.values():
+		if not prop.present and station.disposition != "unresolved":
+			activated = true
+		prop.set_present(station.disposition != "unresolved")
+		prop.queue_redraw()
 	for body: StaticBody2D in get_tree().get_nodes_in_group("resident_bodies"):
 		body.cooperation_available = station.disposition == "published"
 		body.queue_redraw()
 	queue_redraw()
+	if activated:
+		props_activated.emit()
 
 func nearby_activity(point: Vector2) -> String:
-	if station.disposition == "unresolved" or point.distance_to(BOARDS[game.region]) > 70.0:
-		return ""
-	var ray := PhysicsRayQueryParameters2D.create(point, BOARDS[game.region], 1)
-	return "aftermath" if get_world_2d().direct_space_state.intersect_ray(ray).is_empty() else ""
+	return "aftermath" if props[game.region].can_interact(point, 70.0) else ""
 
 func report_evidence() -> String:
 	var reference: String = station.REPORT_REFERENCE
@@ -66,25 +79,30 @@ func resident_response(id: String) -> String:
 			return {"resident": "林岚：你停下的是山顶的集中发射，不是这里每一台机器。车间和那条路，仍照你在现场留下的状态工作。", "keeper": "周弥：山顶贴了封存签，水库的桥、分线器和笼门仍由这里的装置控制。需要检修时还可以来。", "shen": "沈砚：集中发射器停止接受新发送。已经离开的作用仍会抵达，北侧检修栈道也还在；封存没有替各地改接线。"}.get(id, "")
 	return ""
 
+func _draw_board(canvas: CanvasItem) -> void:
+	if station.disposition == "unresolved":
+		return
+	var tint: Color = {"published": Color("dac58e"), "research": Color("9dbfb4"), "sealed": Color("b2b49e")}[station.disposition]
+	var top := Vector2(0, -45)
+	Art.prop(canvas, 14, Rect2(top - Vector2(42, 24), Vector2(84, 48)))
+	match station.disposition:
+		"published":
+			for offset in 3:
+				canvas.draw_rect(Rect2(top + Vector2(-15 + offset * 5, -16 + offset * 4), Vector2(21, 28)), Color("e1d6b6"))
+				canvas.draw_line(top + Vector2(-10 + offset * 5, -8 + offset * 4), top + Vector2(1 + offset * 5, -8 + offset * 4), Color("7b8069"), 1.5)
+		"research":
+			Art.prop(canvas, 10, Rect2(top + Vector2(15, -22), Vector2(25, 42)))
+			canvas.draw_arc(top + Vector2(25, -9), 9, 0, TAU, 24, tint, 2.0, true)
+		"sealed":
+			Art.prop(canvas, 9, Rect2(top + Vector2(5, -16), Vector2(42, 34)), Color("9ba59a"))
+			canvas.draw_line(top + Vector2(6, -12), top + Vector2(41, 15), Color("d4caaa"), 5.0, true)
+			canvas.draw_line(top + Vector2(41, -12), top + Vector2(6, 15), Color("d4caaa"), 5.0, true)
+
 func _draw() -> void:
 	if station.disposition == "unresolved":
 		return
 	var tint: Color = {"published": Color("dac58e"), "research": Color("9dbfb4"), "sealed": Color("b2b49e")}[station.disposition]
 	for point: Vector2 in BOARDS.values():
-		var top := point - Vector2(0, 45)
-		Art.prop(self, 14, Rect2(top - Vector2(42, 24), Vector2(84, 48)))
-		match station.disposition:
-			"published":
-				for offset in 3:
-					draw_rect(Rect2(top + Vector2(-15 + offset * 5, -16 + offset * 4), Vector2(21, 28)), Color("e1d6b6"))
-					draw_line(top + Vector2(-10 + offset * 5, -8 + offset * 4), top + Vector2(1 + offset * 5, -8 + offset * 4), Color("7b8069"), 1.5)
-			"research":
-				Art.prop(self, 10, Rect2(top + Vector2(15, -22), Vector2(25, 42)))
-				draw_arc(top + Vector2(25, -9), 9, 0, TAU, 24, tint, 2.0, true)
-			"sealed":
-				Art.prop(self, 9, Rect2(top + Vector2(5, -16), Vector2(42, 34)), Color("9ba59a"))
-				draw_line(top + Vector2(6, -12), top + Vector2(41, 15), Color("d4caaa"), 5.0, true)
-				draw_line(top + Vector2(41, -12), top + Vector2(6, 15), Color("d4caaa"), 5.0, true)
 		var title: String = TITLES[station.disposition]
 		var width := Art.font().get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 		draw_string(Art.font(), point + Vector2(-width / 2.0, 30), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, tint)
