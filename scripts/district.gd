@@ -39,6 +39,11 @@ var receiver_flash: float = 0.0
 
 func _ready() -> void:
 	font = Art.font()
+	var terrain := Node2D.new()
+	terrain.name = "Terrain"
+	terrain.show_behind_parent = true
+	terrain.draw.connect(_draw_ground.bind(terrain))
+	add_child(terrain)
 	for rect in WALLS:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
@@ -217,12 +222,13 @@ func measurement(target: Vector2, reach: float = 95.0) -> Dictionary:
 		return {"id": "B", "reading": "B 台响应：" + ("有" if receiver_loaded else "无") + "；闸门" + ("打开" if gate_open else "关闭")}
 	return {}
 
+func _draw_ground(canvas: CanvasItem) -> void:
+	Art.surface(canvas, Rect2(140, 100, 900, 520), Color("384844"), 331)
+	Art.surface(canvas, Rect2(164, 124, 532, 472), Color("545f53"), 332)
+	Art.surface(canvas, Rect2(728, 124, 288, 472), Color("3e5350"), 332)
+	Art.walls(canvas, WALLS)
+
 func _draw() -> void:
-	Art.surface(self, Rect2(140, 100, 900, 520), Color("384844"), 331)
-	Art.surface(self, Rect2(164, 124, 532, 472), Color("545f53"), 332)
-	Art.surface(self, Rect2(728, 124, 288, 472), Color("3e5350"), 332)
-	for rect in WALLS:
-		draw_rect(rect, Color("89918a"))
 	var cable := PackedVector2Array([POINTS.factory_A, Vector2(520, 520), Vector2(850, 520), POINTS.factory_B])
 	draw_polyline(cable, Color("536e71") if lamp_on else Color("88d0ce"), 3, true)
 	for id: String in ["factory_A", "factory_B"]:

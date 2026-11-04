@@ -1,0 +1,22 @@
+{
+  "path": "assets/art/wall-surface-v1.png",
+  "size": [
+    1254,
+    1254
+  ],
+  "mode": "RGB",
+  "alpha": [
+    255,
+    255
+  ],
+  "sha256": "cb5ac7c61f40b2c54b48db99c5c058c039fd38aa9365c21e809e2f1d1e5bf17a",
+  "source": "OpenAI built-in image_gen",
+  "reference": "assets/art/environment-v1.png",
+  "prompt": "assets/art/wall-surface-prompt.txt",
+  "original_pixels_unchanged": true,
+  "world_repeat_size": 128,
+  "status": "accepted for current wall material",
+  "mipmap_import": true,
+  "texture_filter": "linear_with_mipmaps",
+  "validation": "Native 3x3 repeat at 128 world pixels, factory/old courtyard/station views, corrected camera placement and release mipmap check passed. Explicit visual fixtures, not actual story acquisition."
+}

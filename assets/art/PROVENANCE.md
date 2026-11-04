@@ -17,6 +17,7 @@
 | iron-weight-v1.png | 1254×1254 RGBA | 同一铁配重在原架/A/B 台及随身携带时的表现 | iron-weight-prompt.txt |
 | weight-rack-v1.png | 1536×1024 RGBA | 原配重架的空低托盘，与实际配重分开绘制 | weight-rack-prompt.txt、weight-rack-edit-prompt.txt |
 | receiver-v1.png | 1254×1254 RGBA | 水库两岸、检修笼与校准站的贴地接收盘 | receiver-prompt.txt |
+| wall-surface-v1.png | 1254×1254 RGB | 旧院、工厂、校准站的矮墙材质 | wall-surface-prompt.txt |
 | app-icon-v1.png | 1254×1254 RGBA | 应用与窗口的调查册图标 | app-icon-prompt.txt |
 
 `residents-v1.png` 是保留的初稿，未用于游戏。v2 通过同一内置图像工具进行背景清理，保留人物身份、构图与衣着。角色动画是小型 2D 循环，有重复姿势，不宣称逐帧手绘。
@@ -26,6 +27,8 @@
 请求的源尺寸和规则网格没有直接当成结果：实际文件尺寸、透明通道、内容区域与 SHA-256 见 `manifest.json`。`tools/analyze_art.py` 只读像素，寻找各对象轮廓并生成代码切片区域；原图不变。引擎用原生图集区域、显示比例与脚底/头部锚点接入。少量生成细节差异在小尺寸保留，核心移动、手电条件和碰撞独立于图片。
 
 ## 验证
+
+2026-11-04 v0.37 墙面：内置 image_gen 以 environment-v1.png 仅作材质笔触与色板参考，生成不含物件、文字或方向光的单张灰绿风化表面。原 PNG 未改像素，SHA256 `cb5ac7c61f40b2c54b48db99c5c058c039fd38aa9365c21e809e2f1d1e5bf17a`，RGB/完全不透明，实际 1254×1254；请求尺寸未当成实际结果。Godot 原生 mipmap 与 128 世界像素周期重复、分块/侧面/阴影分别绘制；3×3 重复和三类实际墙面审阅通过。最终源提示词与 metadata 在 wall-surface-prompt.txt / wall-surface.json，图集原文件保持。通过独立发行 art_preview 在工程目录外运行验证资源随包；视觉取景样本与实际调查证据分别记录，不额外宣称第三方授权或完整美术验收。
 
 透明通道与非空区域检查通过；实际游戏截图审阅了据点、工厂、水库、校准站与人物；原尺寸及二倍角色联系图检查了剪影、基线和姿势。建筑贴图使用原碰撞占地，树冠延续可穿行装饰设定；没有把装饰图当作新物理障碍。
 

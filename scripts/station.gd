@@ -201,10 +201,9 @@ func _draw_ground(canvas: CanvasItem) -> void:
 	Art.trail(canvas, PackedVector2Array([Vector2(550, 1200), Vector2(550, 1100), Vector2(740, 1000), Vector2(900, 1000), Vector2(1450, 1000), Vector2(1800, 1000)]), 64.0, Color("8b8e75"), 342)
 	Art.trail(canvas, PackedVector2Array([Vector2(1800, 1000), Vector2(1800, 800), Vector2(2040, 680)]), 62.0, Color("8b8e75"), 342)
 	Art.trail(canvas, PackedVector2Array([Vector2(1800, 800), Vector2(1680, 720)]), 50.0, Color("8b8e75"), 342)
+	Art.walls(canvas, WALLS.slice(0, 2))
 
 func _draw() -> void:
-	for rect: Rect2 in WALLS.slice(0, 2):
-		draw_rect(rect, Color("82938c"))
 	Art.sliding_gate(self, GATE, gate_open, Color("b9b18b"))
 	for light: bool in [true, false]:
 		var point := Vector2(1100, 800) if light else Vector2(1100, 1200)

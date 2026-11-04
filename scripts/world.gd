@@ -81,8 +81,7 @@ func _draw() -> void:
 		draw_line(point, point + Vector2(0, -24), Color("b4aa83"), 5)
 		draw_rect(Rect2(point + Vector2(-22, -35), Vector2(44, 20)), Color("b5ab85"))
 		draw_line(point + Vector2(-14, -25), point + Vector2(14, -25), Color("455447"), 3)
-	for rect in WALLS:
-		draw_rect(rect, Color("718078"))
+	Art.walls(self, WALLS)
 	for id: String in ACTIVITIES:
 		var point: Vector2 = ACTIVITIES[id]
 		if id == "monitor":

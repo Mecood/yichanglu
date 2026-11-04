@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Sheet := preload("res://scripts/art_regions.gd")
+const WALL_SURFACE := preload("res://assets/art/wall-surface-v1.png")
 static var ground_textures: Dictionary = {}
 static var reduced_motion: bool = false
 static var shared_fonts: Dictionary = {}
@@ -98,6 +99,29 @@ static func surface(canvas: CanvasItem, rect: Rect2, base: Color, seed_value: in
 	canvas.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	canvas.draw_rect(rect, base)
 	canvas.draw_texture_rect(_surface_texture(base, seed_value), rect, true)
+
+static func walls(canvas: CanvasItem, rectangles: Array[Rect2]) -> void:
+	canvas.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	for rect: Rect2 in rectangles:
+		canvas.draw_rect(Rect2(rect.position + Vector2(3, 5), rect.size), Color(0.04, 0.08, 0.06, 0.3))
+		canvas.draw_rect(Rect2(rect.position + Vector2(0, 3), rect.size), Color("35483e"))
+	for rect: Rect2 in rectangles:
+		var points := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)])
+		var uv := PackedVector2Array()
+		for point: Vector2 in points:
+			uv.append(point / 128.0)
+		canvas.draw_polygon(points, PackedColorArray([Color.WHITE]), uv, WALL_SURFACE)
+		if rect.size.x > rect.size.y:
+			canvas.draw_line(rect.position + Vector2(0, 1), Vector2(rect.end.x, rect.position.y + 1), Color(0.67, 0.71, 0.61, 0.7), 1.5)
+			canvas.draw_line(Vector2(rect.position.x, rect.end.y - 1), rect.end - Vector2(0, 1), Color("435348"), 2.0)
+			for x in range(int(rect.position.x) + 32, int(rect.end.x), 64):
+				canvas.draw_line(Vector2(x, rect.position.y + 2), Vector2(x, rect.end.y - 2), Color(0.17, 0.23, 0.19, 0.55), 1.3)
+		else:
+			canvas.draw_line(rect.position + Vector2(1, 0), Vector2(rect.position.x + 1, rect.end.y), Color(0.67, 0.71, 0.61, 0.7), 1.5)
+			canvas.draw_line(Vector2(rect.end.x - 1, rect.position.y), rect.end - Vector2(1, 0), Color("435348"), 2.0)
+			for y in range(int(rect.position.y) + 32, int(rect.end.y), 64):
+				canvas.draw_line(Vector2(rect.position.x + 2, y), Vector2(rect.end.x - 2, y), Color(0.17, 0.23, 0.19, 0.55), 1.3)
 
 static func terrain_patch(canvas: CanvasItem, points: PackedVector2Array, base: Color, seed_value: int) -> void:
 	canvas.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED

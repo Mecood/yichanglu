@@ -17,19 +17,22 @@ func _run() -> void:
 	game.meter_parts_collected = true
 	game.player_has_spatial_meter = true
 	game._refresh_inventory()
-	for region: String in ["district", "reservoir", "station"]:
+	for sample: String in ["district", "factory", "reservoir", "station"]:
+		var region: String = "district" if sample == "factory" else sample
 		if region == "reservoir":
 			game.district.archive_found = true
 			game._travel_region(region)
 		elif region == "station":
 			game.reservoir.archive_found = true
 			game._travel_region(region)
-		_place({"district": Vector2(2120, 600), "reservoir": Vector2(4750, 960), "station": Vector2(6900, 1050)}[region])
+		_place({"district": Vector2(2120, 600), "factory": Vector2(610, 395), "reservoir": Vector2(4750, 960), "station": Vector2(6900, 1050)}[sample])
 		player.get_node("Camera2D").reset_smoothing()
 		player.get_node("Camera2D").force_update_scroll()
 		await _frames(4)
 		var area: Node2D = {"district": game.world, "reservoir": game.reservoir, "station": game.station}[region]
-		var terrain: Node2D = area if region == "district" else area.get_node("Terrain")
+		if sample == "factory":
+			area = game.district
+		var terrain: Node2D = area if sample == "district" else area.get_node("Terrain")
 		var redraws: Array[int] = [0]
 		var dynamic_redraws: Array[int] = [0]
 		terrain.draw.connect(func() -> void: redraws[0] += 1)
@@ -37,10 +40,10 @@ func _run() -> void:
 		terrain.queue_redraw()
 		await _frames(4)
 		RenderingServer.force_draw(false)
-		_check(redraws[0] > 0, "取样地形确实绘制过：" + region)
+		_check(redraws[0] > 0, "取样地形确实绘制过：" + sample)
 		for tool: String in ["marker", "meter"]:
 			game._select_tool(tool)
-			var point: Vector2 = player.position + Vector2(60, 0) if tool == "marker" else {"district": Vector2(2120, 510), "reservoir": Vector2(4750, 1000), "station": Vector2(6900, 1000)}[region]
+			var point: Vector2 = player.position + Vector2(60, 0) if tool == "marker" else {"district": Vector2(2120, 510), "factory": Vector2(520, 400), "reservoir": Vector2(4750, 1000), "station": Vector2(6900, 1000)}[sample]
 			var motion := InputEventMouseMotion.new()
 			motion.position = root.get_canvas_transform() * point
 			motion.global_position = motion.position
@@ -48,13 +51,13 @@ func _run() -> void:
 			var before: int = redraws[0]
 			var dynamic_before: int = dynamic_redraws[0]
 			await _frames(120)
-			_check(redraws[0] == before and (region == "district" or dynamic_redraws[0] > dynamic_before), "动态设备更新期间不重建静态地形：%s %s" % [region, tool])
+			_check(redraws[0] == before and (sample == "district" or dynamic_redraws[0] > dynamic_before), "动态设备更新期间不重建静态地形：%s %s" % [sample, tool])
 			var preview: Node2D = game.get_node("World/ToolPreview")
-			_check(preview.active and preview.valid, "取样期间真实执行有效目标预览：%s %s" % [region, tool])
+			_check(preview.active and preview.valid, "取样期间真实执行有效目标预览：%s %s" % [sample, tool])
 			var cpu_ms := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 			var draw_calls := Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
-			print("Performance %s %s: %d FPS, process %.3f ms, %d draw calls, %.2f MiB static memory" % [region, tool, Engine.get_frames_per_second(), cpu_ms, draw_calls, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
-			_check(is_finite(cpu_ms) and cpu_ms < 100.0 and Engine.get_frames_per_second() >= 40, "本机图形取样没有明显卡顿：%s %s" % [region, tool])
+			print("Performance %s %s: %d FPS, process %.3f ms, %d draw calls, %.2f MiB static memory" % [sample, tool, Engine.get_frames_per_second(), cpu_ms, draw_calls, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+			_check(is_finite(cpu_ms) and cpu_ms < 100.0 and Engine.get_frames_per_second() >= 40, "本机图形取样没有明显卡顿：%s %s" % [sample, tool])
 	game.road.cue.stop()
 	game.reservoir.cue.stop()
 	game.queue_free()
