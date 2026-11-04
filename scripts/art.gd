@@ -76,11 +76,15 @@ static func hero(canvas: CanvasItem, facing: Vector2, walk_phase: float, moving:
 	var destination := Rect2(Vector2(-Sheet.INVESTIGATOR_PIVOTS[index] * scale, 12.0 - region.size.y * scale), region.size * scale)
 	canvas.draw_texture_rect_region(Sheet.INVESTIGATOR, destination, region)
 
-static func resident(canvas: CanvasItem, index: int, point: Vector2) -> void:
-	var region: Rect2 = Sheet.RESIDENTS_REGIONS[index]
-	var scale: float = 55.0 / region.size.y
-	var breath: float = 0.0 if reduced_motion else sin(Time.get_ticks_msec() * 0.0018 + index) * 0.4
-	var destination := Rect2(point + Vector2(-Sheet.RESIDENTS_PIVOTS[index] * scale, 12.0 - region.size.y * scale - breath), Vector2(region.size.x * scale, region.size.y * scale + breath))
+static func resident(canvas: CanvasItem, index: int, point: Vector2, facing: int, phase: float) -> void:
+	var frame: int = index * 4 + facing
+	var region: Rect2 = Sheet.RESIDENTS_REGIONS[frame]
+	var height: float = 0.0
+	for direction in 4:
+		height = maxf(height, Sheet.RESIDENTS_REGIONS[index * 4 + direction].size.y)
+	var scale: float = 55.0 / height
+	var breath: float = 0.0 if reduced_motion else sin(phase + index) * 0.4
+	var destination := Rect2(point + Vector2(-Sheet.RESIDENTS_PIVOTS[frame] * scale, 12.0 - region.size.y * scale - breath), Vector2(region.size.x * scale, region.size.y * scale + breath))
 	canvas.draw_ellipse(point + Vector2(0, 12), 15.0, 6.0, Color(0.05, 0.09, 0.08, 0.24))
 	canvas.draw_texture_rect_region(Sheet.RESIDENTS, destination, region)
 

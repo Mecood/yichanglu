@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SHEETS = [
     ("environment", "environment-v1.png", 4, 4, 48),
     ("investigator", "investigator-v1.png", 4, 4, 96),
-    ("residents", "residents-v2.png", 3, 1, 160),
+    ("residents", "residents-directions-v1.png", 4, 3, 96),
     ("factory_hoist", "factory-hoist-v1.png", 1, 1, 48),
     ("iron_weight", "iron-weight-v1.png", 1, 1, 48),
     ("weight_rack", "weight-rack-v1.png", 1, 1, 48),
@@ -18,7 +18,7 @@ SHEETS = [
 ]
 
 
-def inspect_sheet(filename, columns, rows, threshold):
+def inspect_sheet(filename, columns, rows, threshold, foot_anchor=False):
     path = ROOT / "assets" / "art" / filename
     image = Image.open(path)
     assert image.mode == "RGBA", f"Missing alpha: {filename}"
@@ -54,9 +54,11 @@ def inspect_sheet(filename, columns, rows, threshold):
         bottom = min(height, max(y for _, y in pixels) + 4)
         head = [x for x, y in pixels if y < top + (bottom - top) * 0.24]
         pivot_x = (sum(head) / len(head) if head else center_x) - left
-        slots[slot] = (len(pixels), [left, top, right - left, bottom - top], round(pivot_x, 3))
+        feet = [x for x, y in pixels if y >= bottom - (bottom - top) * 0.14]
+        foot_x = (sum(feet) / len(feet) if feet else center_x) - left
+        slots[slot] = (len(pixels), [left, top, right - left, bottom - top], round(pivot_x, 3), round(foot_x, 3))
     assert set(slots) == set(range(columns * rows)), (filename, sorted(slots))
-    return {
+    result = {
         "path": "assets/art/" + filename,
         "size": [width, height],
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -66,14 +68,17 @@ def inspect_sheet(filename, columns, rows, threshold):
         "source": "OpenAI built-in image_gen, original project generation",
         "status": "alpha-and-layout-checked; in-engine review pending",
     }
+    if foot_anchor:
+        result["foot_pivot_x"] = [slots[index][3] for index in range(columns * rows)]
+    return result
 
 
-manifest = {name: inspect_sheet(filename, columns, rows, threshold) for name, filename, columns, rows, threshold in SHEETS}
+manifest = {name: inspect_sheet(filename, columns, rows, threshold, foot_anchor=name == "residents") for name, filename, columns, rows, threshold in SHEETS}
 previous_path = ROOT / "assets/art/manifest.json"
 previous = json.loads(previous_path.read_text()) if previous_path.exists() else {}
 for name, entry in manifest.items():
     old = previous.get(name, {})
-    if all(entry[key] == old.get(key) for key in ("sha256", "size", "regions", "head_pivot_x")):
+    if all(entry.get(key) == old.get(key) for key in ("sha256", "size", "regions", "head_pivot_x", "foot_pivot_x")):
         for key in ("status", "review", "runtime_rect", "collision_role"):
             if key in old:
                 entry[key] = old[key]
@@ -83,7 +88,7 @@ for name, entry in manifest.items():
     lines.append(f'const {name.upper()} := preload("res://{entry["path"]}")')
     rects = ", ".join("Rect2(%d, %d, %d, %d)" % tuple(rect) for rect in entry["regions"])
     lines.append(f"const {name.upper()}_REGIONS := [{rects}]")
-    lines.append(f"const {name.upper()}_PIVOTS := {entry['head_pivot_x']}")
+    lines.append(f"const {name.upper()}_PIVOTS := {entry.get('foot_pivot_x', entry['head_pivot_x'])}")
 (ROOT / "scripts/art_regions.gd").write_text("\n".join(lines) + "\n")
 for name, entry in manifest.items():
     print(name, entry["size"], len(entry["regions"]), "regions", "alpha", entry["alpha"])

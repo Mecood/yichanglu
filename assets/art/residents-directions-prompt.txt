@@ -1,0 +1,20 @@
+Create a NEW production 2D game NPC sprite atlas, using the attached image ONLY as a character-identity and painting reference. Do not edit or reproduce the original layout.
+
+VISUAL INTENT: three workers in a quiet rain-soaked investigation village can turn naturally toward a nearby investigator. Preserve the existing muted hand-painted mystery-game look, adult proportions, dark fine contours, worn cloth, soft upper-left overcast lighting. These sprites will be displayed only 55 world pixels high, so prioritize clean recognizable silhouettes and broad costume colors over tiny texture noise.
+
+TECHNICAL OUTPUT: one square RGBA transparent sprite sheet, approximately 2048 x 2048, arranged in EXACTLY FOUR equal-width columns and THREE equal-height rows. One complete standing figure in each cell: EXACTLY TWELVE isolated figures total. Every figure centered in its own cell, with generous completely transparent gutters and all hats, hair, hands, held objects and boots fully inside the cell. Consistent projected body height, proportions and ground baseline across each row. No floor, cast shadow, glow, vignette, brown halo, backdrop, checkerboard, cell borders, numbers, labels, writing, logos or watermarks. Actual transparent alpha everywhere outside figures. Neutral relaxed STANDING poses, both feet planted, not a walk cycle.
+
+CAMERA LOCK: identical high oblique orthographic 2D RPG camera, about 50 degrees downward, as in the reference. Rotate the PERSON around their vertical axis; never move or rotate the camera. We should see the top of heads and shoulders in every direction, including profiles.
+
+DIRECTION COLUMNS, left to right, same in every row:
+1. SOUTH: front toward the bottom of the screen, face visible.
+2. WEST: person facing left, left-facing side/profile, still seen from above.
+3. EAST: person facing right, right-facing side/profile, still seen from above.
+4. NORTH: person facing the top of the screen, BACK OF HEAD AND BACK OF CLOTHES, no face visible.
+
+IDENTITY ROWS, top to bottom:
+ROW 1: Lin Lan, the young adult woman at LEFT in the reference: dark hair tied in a high loose bun, rust-ochre utility waistcoat over a dark pine-green rolled-sleeve shirt, charcoal work trousers, sturdy brown lace-up work boots, tool belt with a small carabiner and gloves. Same hair, face, clothes and equipment in all four views. No new backpack.
+ROW 2: Zhou Mi, the middle-aged man in the CENTER of the reference: worn blue-grey cap, short dark facial stubble, blue work jacket over light beige shirt, dark work trousers, brown boots, brown shoulder straps and a slim clipboard held at his OWN LEFT side. Keep the clipboard in his own left hand through every rotation, including the back view; do not simply mirror it.
+ROW 3: Shen Yan, the older man at RIGHT in the reference: tousled grey hair, spectacles, muted olive field coat over a charcoal sweater vest and off-white shirt, brown trousers and worn brown boots, rolled pale survey plans at his OWN LEFT side. The back views preserve coat collar, grey hair and straps. Keep the rolled plans on his own left side throughout rotations.
+
+All twelve figures are original project characters. Preserve the same identities across the four rotations, not twelve different people. No extra characters or floating props. Crisp, coherent painted game assets, not a concept-art scene or portrait board.

@@ -65,6 +65,23 @@ func _run() -> void:
 			var draw_calls := Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 			print("Performance %s %s: %d FPS, process %.3f ms, %d draw calls, %.2f MiB static memory" % [sample, tool, Engine.get_frames_per_second(), cpu_ms, draw_calls, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
 			_check(is_finite(cpu_ms) and cpu_ms < 100.0 and Engine.get_frames_per_second() >= 40, "本机图形取样没有明显卡顿：%s %s" % [sample, tool])
+	for region: String in ["district", "reservoir", "station"]:
+		game._travel_region(region)
+		var body: StaticBody2D = {"district": game.district.resident_body, "reservoir": game.reservoir.resident_body, "station": game.station.resident_body}[region]
+		_place(body.global_position + Vector2(-50, 0))
+		player.get_node("Camera2D").reset_smoothing()
+		player.get_node("Camera2D").force_update_scroll()
+		game._select_tool("marker")
+		var motion := InputEventMouseMotion.new()
+		motion.position = root.get_canvas_transform() * (player.position + Vector2(-60, 0))
+		motion.global_position = motion.position
+		root.push_input(motion, true)
+		await _frames(120)
+		var preview: Node2D = game.get_node("World/ToolPreview")
+		_check(body.facing_index == 1 and body.can_interact(player.position, 70.0) and preview.active and preview.valid, "近距离取样实际执行人物朝向查询和有效工具预览：" + region)
+		var cpu_ms := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		print("Performance %s resident: %d FPS, process %.3f ms, %d draw calls, %.2f MiB static memory" % [region, Engine.get_frames_per_second(), cpu_ms, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+		_check(is_finite(cpu_ms) and cpu_ms < 100.0 and Engine.get_frames_per_second() >= 40, "本机近距离人物取样没有明显卡顿：" + region)
 	game.road.cue.stop()
 	game.reservoir.cue.stop()
 	game.queue_free()

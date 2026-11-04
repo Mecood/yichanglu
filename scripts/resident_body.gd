@@ -5,9 +5,12 @@ const RADIUS: float = 12.0
 var display_name: String = ""
 var portrait_index: int = 0
 var cooperation_available: bool = false
+var facing_index := 0
+var idle_phase := 0.0
 @onready var player: CharacterBody2D = get_parent().get_parent().get_node("Player")
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	collision_layer = 1
 	collision_mask = 0
 	var collision := CollisionShape2D.new()
@@ -17,12 +20,24 @@ func _ready() -> void:
 	add_child(collision)
 	add_to_group("resident_bodies")
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if can_interact(player.global_position, 96.0):
+		var offset := player.global_position - global_position
+		var horizontal := 1 if offset.x < 0.0 else 2
+		var vertical := 3 if offset.y < 0.0 else 0
+		if facing_index not in [horizontal, vertical]:
+			facing_index = horizontal if absf(offset.x) > absf(offset.y) else vertical
+		elif absf(offset.x) > absf(offset.y) * 1.15:
+			facing_index = horizontal
+		elif absf(offset.y) > absf(offset.x) * 1.15:
+			facing_index = vertical
+	if not Art.reduced_motion:
+		idle_phase = fmod(idle_phase + delta * 1.8, TAU)
 	z_index = 3 if global_position.y > player.global_position.y else 1
 	queue_redraw()
 
 func _draw() -> void:
-	Art.resident(self, portrait_index, Vector2.ZERO)
+	Art.resident(self, portrait_index, Vector2.ZERO, facing_index, idle_phase)
 	var font := Art.font()
 	var caption := display_name + (" · 同行" if cooperation_available else "")
 	var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x

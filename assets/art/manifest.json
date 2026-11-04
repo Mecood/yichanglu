@@ -262,44 +262,123 @@
     "review": "Native game scale and two-times character contact sheet reviewed; alpha and regions checked; original PNG unchanged."
   },
   "residents": {
-    "path": "assets/art/residents-v2.png",
+    "path": "assets/art/residents-directions-v1.png",
     "size": [
-      2048,
-      768
+      1254,
+      1254
     ],
-    "sha256": "cfe0efd275bdbcbc029f31a1af42369efeb4aca5b2413b6e2273e68c4c29bb64",
+    "sha256": "18d9bbbce2aff51cb888e82fe937e45aadb06e66b7df15a26bbc738c128ff62a",
     "alpha": [
       0,
-      254
+      255
     ],
     "regions": [
       [
-        231,
-        41,
-        352,
-        679
+        65,
+        16,
+        184,
+        381
       ],
       [
-        819,
-        62,
-        410,
-        658
+        398,
+        16,
+        135,
+        378
       ],
       [
-        1457,
-        67,
-        396,
-        655
+        720,
+        16,
+        129,
+        380
+      ],
+      [
+        1006,
+        17,
+        183,
+        373
+      ],
+      [
+        49,
+        434,
+        223,
+        378
+      ],
+      [
+        390,
+        434,
+        160,
+        378
+      ],
+      [
+        704,
+        434,
+        157,
+        378
+      ],
+      [
+        986,
+        434,
+        219,
+        374
+      ],
+      [
+        47,
+        854,
+        221,
+        384
+      ],
+      [
+        402,
+        855,
+        161,
+        383
+      ],
+      [
+        689,
+        855,
+        164,
+        385
+      ],
+      [
+        993,
+        854,
+        213,
+        382
       ]
     ],
     "head_pivot_x": [
-      179.8,
-      199.62,
-      194.712
+      95.346,
+      70.062,
+      61.058,
+      88.791,
+      109.785,
+      73.25,
+      84.844,
+      109.876,
+      112.418,
+      62.786,
+      98.588,
+      102.126
     ],
     "source": "OpenAI built-in image_gen, original project generation",
-    "status": "accepted-in-engine-2026-10-30",
-    "review": "Native game scale and two-times character contact sheet reviewed; alpha and regions checked; original PNG unchanged."
+    "status": "alpha-layout-and-native-engine-review-passed",
+    "foot_pivot_x": [
+      92.77,
+      70.593,
+      60.068,
+      90.962,
+      108.155,
+      88.406,
+      70.228,
+      109.36,
+      110.536,
+      65.385,
+      84.97,
+      100.467
+    ],
+    "review": "v0.41: 12 poses reviewed at native 55 and enlarged 110 world pixels; in-game front/back frames and engine-input facing, collision, occlusion, paused/reduced-motion checks passed.",
+    "runtime_rect": "maximum 55 world pixels high per identity; shared four-direction scale; foot pivots and baseline y=12",
+    "collision_role": "existing StaticBody2D circle radius 12; appearance does not move body or change interaction distance"
   },
   "factory_hoist": {
     "path": "assets/art/factory-hoist-v1.png",

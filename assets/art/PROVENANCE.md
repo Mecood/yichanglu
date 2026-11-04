@@ -12,7 +12,7 @@
 |---|---|---|---|
 | environment-v1.png | 1254×1254 RGBA | 16 个建筑、植物、道具与设施 | environment-prompt.txt |
 | investigator-v1.png | 1254×1254 RGBA | 主角四方向、每方向四姿势的行走循环 | investigator-prompt.txt |
-| residents-v2.png | 2048×768 RGBA | 林岚、周弥、沈砚 | residents-prompt.txt、residents-edit-prompt.txt |
+| residents-directions-v1.png | 1254×1254 RGBA | 林岚、周弥、沈砚各四方向站姿 | residents-directions-prompt.txt |
 | factory-hoist-v1.png | 1024×1536 RGBA | 工厂检修绞盘固定架；钢索与吊箱由引擎单独绘制 | factory-hoist-prompt.txt |
 | iron-weight-v1.png | 1254×1254 RGBA | 同一铁配重在原架/A/B 台及随身携带时的表现 | iron-weight-prompt.txt |
 | weight-rack-v1.png | 1536×1024 RGBA | 原配重架的空低托盘，与实际配重分开绘制 | weight-rack-prompt.txt、weight-rack-edit-prompt.txt |
@@ -20,7 +20,11 @@
 | wall-surface-v1.png | 1254×1254 RGB | 旧院、工厂、校准站的矮墙材质 | wall-surface-prompt.txt |
 | app-icon-v1.png | 1254×1254 RGBA | 应用与窗口的调查册图标 | app-icon-prompt.txt |
 
-`residents-v1.png` 是保留的初稿，未用于游戏。v2 通过同一内置图像工具进行背景清理，保留人物身份、构图与衣着。角色动画是小型 2D 循环，有重复姿势，不宣称逐帧手绘。
+`residents-v1.png` 是保留的初稿；v2 是通过同一内置图像工具清理背景的三人正面图，使用至 v0.40。两张旧图保留在源码，不再随新发行包导出。角色动画是小型 2D 循环，有重复姿势，不宣称逐帧手绘。
+
+2026-11-05 v0.41：内置 image_gen 以 residents-v2.png 作身份、衣着和笔触参考，生成三行四列的十二个站姿，列顺序为南、西、东、北。工具输出原样复制，未编辑像素；实际 1254×1254 RGBA、alpha 0–255，SHA256 `18d9bbbce2aff51cb888e82fe937e45aadb06e66b7df15a26bbc738c128ff62a`。提示词请求约 2048 方图，未将请求当成实际尺寸。原始输出为 `01a1883d-be5c-7f33-b3c8-d61146f8a2f7/exec-a7c78a1c-2640-4d72-8ef5-9e35b88d72d6.png`；精确最终提示词见 residents-directions-prompt.txt。
+
+图集分析器只读像素，按脚部中心生成十二个锚点；每位人物四方向共用缩放、最高 55 世界像素，脚底基线不随呼吸移动。启用引擎 mipmap，原生 55/放大 110 的十二姿势联系图及三地区正背面画面已审阅。待机是引擎轻微伸缩，不宣称新增逐帧站立动画。视线可达时朝向附近玩家，碰撞、交谈门槛和保存格式保持；正式人物/地图美术仍未整体验收。
 
 工厂绞盘使用同一内置工具，以环境图集作为风格参考生成独立透明道具。源 PNG 未改动，透明像素约 76.9%，alpha 范围 0–254；显示为 100×150 世界像素。机架不包含移动钢索或吊箱，避免静态贴图掩盖实际受力变化。固定架为表现层，实体检修坑与实际交互距离仍由代码决定。
 
