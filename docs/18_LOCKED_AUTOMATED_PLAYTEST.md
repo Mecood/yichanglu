@@ -44,6 +44,9 @@ python3 tests/run_checks.py
 当前发行回放支持 map、journal、aftermath、transit（道路转场与暂停/字号恢复）、documents（现场纸本阅读）、report_evidence（先读接收端到终章、旧正文重读与两端对照）、typography（发行模板中文断行、正常/大字与两种窗口的实际字符位置）、prompts（新开局两地区设备提示/实际操作/重载）、weight_visual（配重取放/四方向移动/重载/重开及画面）、gate_visual（三地区四处闸门开闭/防夹/永久固定及画面）。普通交付应用保持原启动入口；自动主循环和测试脚本仅进入临时构建的 replay 包。未带 `--replay` 时，`tools/export_qa.py` 仍生成普通可手动试玩的 QA 包。
 
 ## 证据与保护
+
+独立进程续玩另用 `python3 tools/export_qa.py --replay read_snapshot` 构建，再运行 `python3 tests/run_release_resume.py --graphical`。运行器先通过七个既有真实流程取得 11 组存档，只复制原文件，不合并状态；每份副本在工程目录外启动两次发行程序，实际点击继续、移动、切换手电和选择工具，通过窗口关闭信号保存，再由下一进程继续。研究方案另实际发送脉冲后立即退出，确认没有补写尚未抵达的结果。报告和 22 张画面在 `exports/cold_start/`；原流程存档、偏好及六份玩家/手动 QA 文件均检查前后指纹。发行版不依赖外部 `--script`；引擎窗口关闭信号仍不等于原生窗口管理测试。
+
 - `exports/replay/<suite>/replay-graphical.log`：输入流程、断言结果和截图路径。
 - `exports/replay/<suite>/report-graphical.json`：版本、套件、检查数和本次画面清单。
 - `exports/replay/<suite>/captures/`：当前回放的引擎画面。

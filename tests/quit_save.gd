@@ -17,5 +17,5 @@ func _run() -> void:
 	var result: Dictionary = game.store.load_progress()
 	_check(result.status == "valid", "关闭窗口前写入有效存档")
 	_check(Vector2(result.data.player.x, result.data.player.y).distance_to(expected) < 1.0, "正常退出保存最后步行位置")
-	print("Quit-save: %d checks, %d failures" % [checks, failures])
+	print("Quit-save: %d checks, %d failures; fixture: %s" % [checks, failures, fixture_path])
 	quit(1 if failures > 0 else 0)

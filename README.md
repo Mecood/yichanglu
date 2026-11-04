@@ -142,6 +142,9 @@ python3 tests/package_startup.py
 # 独立发行模板验证检修笼、测距升级和三地区范围反馈
 python3 tools/export_qa.py --replay service_event
 python3 tests/run_release_checks.py service_event --graphical
+# 实际游玩存档的独立发行进程退出、重启和继续
+python3 tools/export_qa.py --replay read_snapshot
+python3 tests/run_release_resume.py --graphical
 # 图形模式地区流程与截图
 python3 tests/run_checks.py district reservoir service_event factory_event --graphical
 python3 tests/run_checks.py district_scene trees --graphical
