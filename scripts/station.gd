@@ -1,6 +1,7 @@
 extends Node2D
 
 const Art := preload("res://scripts/art.gd")
+const EnvironmentBuilding := preload("res://scripts/environment_building.gd")
 const ResidentBody := preload("res://scripts/resident_body.gd")
 
 signal changed(message: String)
@@ -38,6 +39,12 @@ func _ready() -> void:
 	for rect in WALLS + [Rect2(-40, -40, 2680, 40), Rect2(-40, 1800, 2680, 40), Rect2(-40, 0, 40, 1800), Rect2(2600, 0, 40, 1800)]:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
+	for wing in 2:
+		var building := EnvironmentBuilding.new()
+		building.footprint = Rect2(WALLS[2].position + Vector2(wing * WALLS[2].size.x * 0.5, 0), Vector2(WALLS[2].size.x * 0.5, WALLS[2].size.y))
+		building.art_index = 2
+		building.player = player
+		add_child(building)
 	resident_body.display_name = "沈砚"
 	resident_body.portrait_index = 2
 	add_child(resident_body)
@@ -183,9 +190,8 @@ func _draw() -> void:
 	Art.ground(self, Color("3d4c44"), 891)
 	Art.surface(self, Rect2(460, 330, 1790, 1150), Color("636e63"), 341)
 	draw_polyline(PackedVector2Array(DETOUR), Color("8b8e75"), 70, true)
-	for rect in WALLS:
+	for rect: Rect2 in WALLS.slice(0, 2):
 		draw_rect(rect, Color("82938c"))
-	Art.prop(self, 2, WALLS[2])
 	Art.sliding_gate(self, GATE, gate_open, Color("b9b18b"))
 	for light: bool in [true, false]:
 		var point := Vector2(1100, 800) if light else Vector2(1100, 1200)

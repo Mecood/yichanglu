@@ -1,6 +1,7 @@
 extends Node2D
 
 const Art := preload("res://scripts/art.gd")
+const EnvironmentBuilding := preload("res://scripts/environment_building.gd")
 const ResidentBody := preload("res://scripts/resident_body.gd")
 const ServiceCage := preload("res://scripts/service_cage.gd")
 
@@ -39,6 +40,11 @@ func _ready() -> void:
 	for rect in OBSTACLES + [Rect2(-40, -40, 2680, 40), Rect2(-40, 1800, 2680, 40), Rect2(-40, 0, 40, 1800), Rect2(2600, 0, 40, 1800)]:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
+	var building := EnvironmentBuilding.new()
+	building.footprint = OBSTACLES[2]
+	building.art_index = 1
+	building.player = player
+	add_child(building)
 	add_child(service)
 	service.changed.connect(changed.emit)
 	service.observed.connect(observed.emit)
@@ -296,8 +302,7 @@ func _draw() -> void:
 	_text(Vector2(1690, 1060), "东岸钟", 22)
 	_text(Vector2(1640, 790), "机械闸钩：" + ("锁定" if bridge_latched else "释放"), 20)
 	_text(Vector2(1770, 1210), "消音闸：" + ("合上" if silenced else "打开"), 20)
-	Art.prop(self, 1, OBSTACLES[2])
-	_text(Vector2(1970, 320), "泵房 / 沈砚的记录", 22)
+	_text(Vector2(1970, 210), "泵房 / 沈砚的记录", 22)
 	_text(Vector2(1990, 680), "原始记录" + ("（已收录）" if archive_found else ""), 20)
 	_text(Vector2(1050, 170), "北岸检修长堤 · 随时可走", 22)
 

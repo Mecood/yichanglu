@@ -504,7 +504,7 @@ func _open_activity(id: String) -> void:
 		return
 	if id == "parts":
 		if meter_parts_collected:
-			_show_message("零件箱已经取空，可回据点工作台组装。")
+			_show_message("零件箱已经取空，测距器已组装。按 2 选择，靠近目标后左键测量。" if player_has_spatial_meter else "零件箱已经取空，可回据点工作台组装。")
 			return
 		meter_parts_collected = true
 		world.parts_taken = true
@@ -576,7 +576,8 @@ func _refresh_activity() -> void:
 		var receiver_status := "已加装" if spatial_meter_upgraded else ("接收头在水库检修笼" if not reservoir.service.cache_taken else ("先组装测距器" if not player_has_spatial_meter else "接收头已备齐"))
 		_menu_button(activity_content, "加装远距接收头（" + receiver_status + "）", _activity_action.bind("upgrade_meter"), player_has_spatial_meter and reservoir.service.cache_taken and not spatial_meter_upgraded)
 		_menu_button(activity_content, "安装现场监测台" + ("（已安装）" if monitor_installed else "（需工厂载荷记录器）"), _activity_action.bind("install_monitor"), district.hoist.module_taken and not monitor_installed)
-		_menu_button(activity_content, "领取处理组件（先取得前任记录）", _activity_action.bind("component"), old_record_found and handling_component_location == "unissued")
+		var component_status: String = {"unissued": "可领取" if old_record_found else "先取得前任记录", "inventory": "已携带", "installed": "已安装在监测点"}[handling_component_location]
+		_menu_button(activity_content, "领取处理组件（" + component_status + "）", _activity_action.bind("component"), old_record_found and handling_component_location == "unissued")
 	elif activity_id == "monitor":
 		description.text = "现场监测台 / 当前维护信号\n\n" + _monitor_reading() + "\n\n只显示已到访现场的信号，不识别未亲历的道路出口。阅读时现场暂停。"
 		_menu_button(activity_content, "将当前快照收进调查记录", _record_monitor_snapshot)
@@ -614,6 +615,8 @@ func _nearby_activity() -> String:
 	return local if not local.is_empty() else world.nearby_activity(player.position)
 
 func _activity_name(id: String) -> String:
+	if id == "parts" and meter_parts_collected:
+		return "检查零件空箱"
 	if id == "document":
 		return document_title
 	if id == "aftermath":

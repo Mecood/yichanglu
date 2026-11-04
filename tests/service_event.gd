@@ -83,6 +83,8 @@ func _upgrade_journey() -> void:
 	await _frames(3)
 	_check(game.player_has_spatial_meter and not _activity_button("加装").disabled, "制作仪器后可使用先前收集的接收头")
 	_key(KEY_ESCAPE)
+	await _interact_at(Vector2(1260, 1020))
+	_check("已组装" in game.hint.text and game._activity_name("parts") == "检查零件空箱", "已组装后回访零件箱，动作和反馈不再要求重做")
 	await _walk_to_meter_position()
 	_key(KEY_2)
 	_mouse(MOUSE_BUTTON_LEFT, Vector2(2120, 510))

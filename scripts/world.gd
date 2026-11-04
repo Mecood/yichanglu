@@ -1,6 +1,7 @@
 extends Node2D
 
 const Art := preload("res://scripts/art.gd")
+const EnvironmentBuilding := preload("res://scripts/environment_building.gd")
 const EnvironmentTree := preload("res://scripts/environment_tree.gd")
 const TREE_POSITIONS: Array[Vector2] = [Vector2(120, 745), Vector2(150, 865), Vector2(110, 1240), Vector2(350, 1460), Vector2(460, 1540), Vector2(610, 1490), Vector2(1550, 280), Vector2(1660, 360), Vector2(1600, 490)]
 
@@ -29,6 +30,12 @@ func _ready() -> void:
 	# 围墙将旧建筑与普通道路隔离，只有异常道路能抵达内部安全落点。
 	for rect in WALLS:
 		_add_collision(rect)
+	for index in BUILDINGS.size():
+		var building := EnvironmentBuilding.new()
+		building.footprint = BUILDINGS[index]
+		building.art_index = index
+		building.player = $Player
+		add_child(building)
 	for point: Vector2 in TREE_POSITIONS:
 		var tree := EnvironmentTree.new()
 		tree.position = point
@@ -61,10 +68,6 @@ func _draw() -> void:
 	Art.trail(self, PackedVector2Array(ROAD), 64.0, Color("696950"), 122)
 	for rect in ROCKS:
 		Art.prop(self, 6, rect.grow(8))
-	for index in BUILDINGS.size():
-		var rect := BUILDINGS[index]
-		draw_ellipse(rect.get_center() + Vector2(8, rect.size.y * 0.34), rect.size.x * 0.48, rect.size.y * 0.20, Color(0, 0, 0, 0.22))
-		Art.prop(self, index, rect)
 	# 水塔和记录桌是旧建筑独有地标，帮助辨认出口。
 	Art.prop(self, 7, Rect2(2240, 1350, 80, 145))
 	Art.prop(self, 14, Rect2(2015, 1544, 70, 40))
@@ -96,10 +99,10 @@ func _draw() -> void:
 			draw_string(font, point + Vector2(-72, 43), "D-04 旧接收箱", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("c9c6ae"))
 		else:
 			Art.prop(self, 14, Rect2(point - Vector2(35, 48), Vector2(70, 40)))
-	_label(Vector2(1180, 795), "04  设备棚", Color("dfd6b2"))
-	_label(Vector2(300, 728), "01  调查据点", Color("dfd6b2"))
+	_label(Vector2(1180, 780), "04  设备棚", Color("dfd6b2"))
+	_label(Vector2(300, 1025), "01  调查据点", Color("dfd6b2"))
 	_label(Vector2(320, 1260), "地区出发牌 · E", Color("dfd6b2"))
-	_label(Vector2(1760, 240), "02  道路监测点", Color("cad8ca"))
+	_label(Vector2(1760, 218), "02  道路监测点", Color("cad8ca"))
 	_label(Vector2(1850, 1260), "03  隐藏旧建筑", Color("a2b4ab"))
 	_label(Vector2(1130, 1010), "山路 →", Color("c2bea3"))
 
@@ -107,12 +110,16 @@ func _label(point: Vector2, text: String, color: Color) -> void:
 	draw_string(font, point, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, color)
 
 func nearby_activity(point: Vector2) -> String:
+	var nearest := ""
+	var distance := INF
 	for id: String in ACTIVITIES:
 		if id == "monitor" and not monitor_installed:
 			continue
-		if point.distance_to(ACTIVITIES[id]) <= 80.0:
-			return id
-	return ""
+		var candidate: float = point.distance_to(ACTIVITIES[id])
+		if candidate <= 80.0 and candidate < distance:
+			nearest = id
+			distance = candidate
+	return nearest
 
 func walkable_position(point: Vector2) -> bool:
 	if resident_blocks_position(point) or tree_blocks_position(point):
