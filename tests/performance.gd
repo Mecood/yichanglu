@@ -13,20 +13,35 @@ func _run() -> void:
 	current_scene = game
 	player = game.player
 	await _frames(10)
+	# 明确的运行取样，奖励取得由 campaign 验证。
+	game.meter_parts_collected = true
+	game.player_has_spatial_meter = true
+	game._refresh_inventory()
 	for region: String in ["district", "reservoir", "station"]:
 		if region == "reservoir":
 			game.district.archive_found = true
 			game._travel_region(region)
-			_place(Vector2(4750, 960))
 		elif region == "station":
 			game.reservoir.archive_found = true
 			game._travel_region(region)
-			_place(Vector2(7800, 1000))
-		await _frames(120)
-		var cpu_ms := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
-		var draw_calls := Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
-		print("Performance %s: %d FPS, process %.3f ms, %d draw calls, %.2f MiB static memory" % [region, Engine.get_frames_per_second(), cpu_ms, draw_calls, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
-		_check(is_finite(cpu_ms) and cpu_ms < 100.0 and Engine.get_frames_per_second() >= 40, "本机图形取样没有明显卡顿：" + region)
+		_place({"district": Vector2(2120, 600), "reservoir": Vector2(4750, 960), "station": Vector2(6900, 1050)}[region])
+		player.get_node("Camera2D").reset_smoothing()
+		player.get_node("Camera2D").force_update_scroll()
+		await _frames(4)
+		for tool: String in ["marker", "meter"]:
+			game._select_tool(tool)
+			var point: Vector2 = player.position + Vector2(60, 0) if tool == "marker" else {"district": Vector2(2120, 510), "reservoir": Vector2(4750, 1000), "station": Vector2(6900, 1000)}[region]
+			var motion := InputEventMouseMotion.new()
+			motion.position = root.get_canvas_transform() * point
+			motion.global_position = motion.position
+			root.push_input(motion, true)
+			await _frames(120)
+			var preview: Node2D = game.get_node("World/ToolPreview")
+			_check(preview.active and preview.valid, "取样期间真实执行有效目标预览：%s %s" % [region, tool])
+			var cpu_ms := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+			var draw_calls := Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+			print("Performance %s %s: %d FPS, process %.3f ms, %d draw calls, %.2f MiB static memory" % [region, tool, Engine.get_frames_per_second(), cpu_ms, draw_calls, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+			_check(is_finite(cpu_ms) and cpu_ms < 100.0 and Engine.get_frames_per_second() >= 40, "本机图形取样没有明显卡顿：%s %s" % [region, tool])
 	game.road.cue.stop()
 	game.reservoir.cue.stop()
 	game.queue_free()

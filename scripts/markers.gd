@@ -26,6 +26,8 @@ func _physics_process(_delta: float) -> void:
 	queue_redraw()
 
 func placement_error(point: Vector2) -> String:
+	if points.size() >= CAPACITY:
+		return "三个标记都已放出。靠近旧标记，按 E 回收。"
 	if player.position.distance_to(point) > REACH:
 		return "太远了，请走近一些再放置标记。"
 	if player.position.distance_to(point) < 20.0:
@@ -51,9 +53,6 @@ func placement_error(point: Vector2) -> String:
 
 func try_place(point: Vector2) -> bool:
 	if get_tree().paused or player.movement_locked or not preview_enabled:
-		return false
-	if points.size() >= CAPACITY:
-		feedback.emit("三个标记都已放出。靠近旧标记，按 E 回收。")
 		return false
 	var error := placement_error(point)
 	if not error.is_empty():
@@ -100,7 +99,3 @@ func _draw() -> void:
 		draw_arc(point, 14.0, 0, TAU, 24, Color("e4c883"), 2.0, true)
 		draw_line(point, point + Vector2(0, -24), Color("e4c883"), 3.0, true)
 		draw_string(font, point + Vector2(6, -20), str(marker_id), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("fff1c6"))
-	if preview_enabled and is_instance_valid(player) and not player.movement_locked:
-		var target := get_global_mouse_position()
-		if player.position.distance_to(target) <= REACH:
-			draw_arc(target, 10.0, 0, TAU, 24, Color(0.9, 0.85, 0.65, 0.65), 1.5, true)

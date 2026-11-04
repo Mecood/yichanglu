@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/world.gd" id="2"]
@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/station.gd" id="8"]
 [ext_resource type="Script" path="res://scripts/soundscape.gd" id="9"]
 [ext_resource type="Script" path="res://scripts/aftermath.gd" id="10"]
+[ext_resource type="Script" path="res://scripts/tool_preview.gd" id="11"]
 
 [node name="Main" type="Node2D"]
 process_mode = 3
@@ -45,5 +46,10 @@ script = ExtResource("9")
 
 [node name="Aftermath" type="Node2D" parent="World"]
 script = ExtResource("10")
+
+[node name="ToolPreview" type="Node2D" parent="World"]
+process_mode = 3
+z_index = 4
+script = ExtResource("11")
 
 [node name="UI" type="CanvasLayer" parent="."]

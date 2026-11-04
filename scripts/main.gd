@@ -839,34 +839,30 @@ func _use_emitter() -> void:
 	else:
 		_show_message("这里没有接收校准脉冲的设施。发射器可用于水库和校准站。")
 
-func _measure(target: Vector2) -> void:
+func _meter_range() -> float:
+	return 230.0 if spatial_meter_upgraded else 95.0
+
+func _meter_reading(target: Vector2) -> Dictionary:
 	if not player_has_spatial_meter:
-		return
-	var reach: float = 230.0 if spatial_meter_upgraded else 95.0
+		return {"error": "尚无测距器。可在设备棚找到零件，到据点组装。"}
+	var reach: float = _meter_range()
 	if player.position.distance_to(target) > reach:
-		_show_message("超出测距范围（%d 世界像素），请走近目标再点击测量。" % int(reach))
-		return
+		return {"error": "超出测距范围（%d 世界像素），请走近目标再点击测量。" % int(reach)}
 	if region == "station" or region == "district":
 		var site_reading: Dictionary = station.measurement(target, reach) if region == "station" else district.measurement(target, reach)
 		if not site_reading.is_empty():
-			_district_observed("site_measurement_" + region + "_" + site_reading.id, "测距器读数：" + site_reading.reading + "。")
-			_show_message("测距器：" + site_reading.reading)
-			return
+			site_reading.id = "site_measurement_" + region + "_" + site_reading.id
+			return site_reading
 		if region == "station":
-			_show_message("请走近校准源、接收台或屏障闸，再点击测量。")
-			return
+			return {"error": "请走近校准源、接收台或屏障闸，再点击测量。"}
 	if region == "reservoir":
 		var water_reading: String = reservoir.measurement(target, reach)
 		if water_reading.is_empty():
-			_show_message("请走近钟、收音台或桥闸，再点击测量。")
-		else:
-			_district_observed("reservoir_measurement", "水库测距读数：" + water_reading + "。")
-			_show_message("测距器：" + water_reading)
-		return
+			return {"error": "请走近钟、收音台或桥闸，再点击测量。"}
+		return {"id": "reservoir_measurement", "reading": water_reading}
 	var mouth: Vector2 = road.MOUTHS["M"]
 	if player.position.distance_to(mouth) > reach or target.distance_to(mouth) > 85.0:
-		_show_message("请走近监测点接缝，并点击接缝测量。" if target.distance_to(mouth) <= 85.0 else "这里没有测量目标。可点击道路接缝或车间承重台。")
-		return
+		return {"error": "请走近监测点接缝，并点击接缝测量。" if target.distance_to(mouth) <= 85.0 else "这里没有测量目标。可点击道路接缝或车间承重台。"}
 	var reading := ""
 	match road.entrance_mode:
 		"sealed": reading = "通路关闭"
@@ -876,9 +872,24 @@ func _measure(target: Vector2) -> void:
 			var target_exit := "B" if player.flashlight_on else "O"
 			if investigation.facts.has("visited_" + target_exit):
 				reading += " · 与" + str(road.EXIT_NAMES[target_exit]) + "出口特征一致"
-	investigation.add_fact("measurement_%s_%s" % [road.entrance_mode, player.flashlight_on], "测距器读数：" + reading + "。")
-	_show_message("测距器：" + reading)
-	_save_progress()
+	return {"id": "measurement_%s_%s" % [road.entrance_mode, player.flashlight_on], "reading": reading}
+
+func _measure(target: Vector2) -> void:
+	if not player_has_spatial_meter:
+		return
+	var result := _meter_reading(target)
+	if result.has("error"):
+		_show_message(result.error)
+		return
+	var text: String = ("水库测距读数：" if result.id == "reservoir_measurement" else "测距器读数：") + result.reading + "。"
+	var road_reading: bool = result.id.begins_with("measurement_")
+	if road_reading:
+		investigation.add_fact(result.id, text)
+	else:
+		_district_observed(result.id, text)
+	_show_message("测距器：" + result.reading)
+	if road_reading:
+		_save_progress()
 
 func _refresh_inventory() -> void:
 	world.monitor_installed = monitor_installed
@@ -919,7 +930,7 @@ func _select_tool(id: String) -> void:
 	markers.preview_enabled = id == "marker"
 	markers.pending_placement = false
 	_refresh_tools()
-	_show_message({"marker": "已选标记：左键放置，靠近后 E 回收。", "meter": "已选远距测距器：可在 230 世界像素内点击设施测量。" if spatial_meter_upgraded else "已选测距器：可在 95 世界像素内点击接缝、承重台或收音设施测量。", "emitter": "已选校准发射器：左键发射，可用于水库与校准站。"}[id])
+	_show_message({"marker": "已选标记：范围圈内放置；圆圈可用，叉号不可用。靠近旧标记 E 回收。", "meter": "已选%s测距器：范围 %d；圆圈可测，叉号不可测。左键取得读数。" % ["远距" if spatial_meter_upgraded else "", int(_meter_range())], "emitter": "已选校准发射器：左键发射，可用于水库与校准站。"}[id])
 
 func _toggle_journal() -> void:
 	if journal_panel.visible:
