@@ -149,6 +149,7 @@ func _choose(outcome: String) -> void:
 	_click_button(_activity_button("确认方案"))
 	await _frames(3)
 	_check(game.station.disposition == outcome and game.store.error.is_empty(), "确认方案并自动保存：" + outcome)
+	_check(game.station.OUTCOME_NAMES[outcome] in game._exploration_hint(), "实际确认后空地指引同步当前方案：" + outcome)
 	_key(KEY_ESCAPE)
 
 func _station_campaign() -> void:
@@ -170,6 +171,7 @@ func _station_campaign() -> void:
 	_key(KEY_ESCAPE)
 	await _interact_at(Vector2(8040, 680))
 	_check(game.station.records_read and not game.station.met_shen, "本次先读原始纸，不把阅读当作已见到沈砚")
+	_check("已收录校准纸" in game._exploration_hint() and "寻找" in game._exploration_hint(), "实际纸本先行的空地指引承认阅读、仍保留寻找人物")
 	_check("已核对两端纸本" in game.aftermath.report_evidence(), "旧接收箱与发送簿由同一调查亲历核对")
 	_key(KEY_M)
 	await _frames(3)
@@ -189,6 +191,7 @@ func _station_campaign() -> void:
 	await _interact_at(Vector2(7680, 720))
 	var reply: String = game.activity_content.get_child(1).text
 	_check(game.station.met_shen and "先看桌上的校准纸" not in reply and "先与桌上的发送簿对照" not in reply, "后见沈砚承认纸本已经读过，不倒退提示步骤")
+	_check("记录终端" in game._exploration_hint() and "寻找" not in game._exploration_hint(), "实际见人后空地指引转向终端，不发布重复步骤")
 	_check("已核对两端纸本" in reply, "交谈呈现已经亲历的两端对照")
 	await _capture("campaign-paper-first-shen-preview")
 	_key(KEY_ESCAPE)
@@ -249,6 +252,7 @@ func _outcomes_campaign() -> void:
 	_check(game.district.hoist.module_taken and game.district.hoist.raised and game.district.weight_location == "source", "实际取得的记录器、顶部扣与唯一配重位置保持")
 	_check(game.reservoir.service.cache_taken and game.reservoir.service.latched and game.reservoir.bridge_latched and game.reservoir.silenced, "检修笼零件、撑杆、固定桥和消音同时保持")
 	_check(game.station.disposition == "sealed" and game.old_record_found and game.handling_component_location == "inventory", "最终结论、道路记录和返还组件保持")
+	_check("封存集中校准器" in game._exploration_hint() and "本站停止" not in game._exploration_hint(), "实际终章后继续的山口指引保持方案，正确指明设备地区")
 	_check("已核对两端纸本" in game.aftermath.report_evidence(), "两端纸本对照在同一存档重载后保持")
 	await _interact_at(game.world.ACTIVITIES.briefing)
 	var briefing: String = game.activity_content.get_child(2).text

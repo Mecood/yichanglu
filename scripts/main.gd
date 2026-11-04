@@ -144,7 +144,37 @@ func _process(delta: float) -> void:
 	elif not mouth.is_empty():
 		hint.text = "入口已封闭。可在控制箱拆除围挡；普通山路仍可通行。" if mouth == "M" and road.entrance_mode == "sealed" else "沿箭头向前跨过接缝；留意随身设备与路面线形。"
 	else:
-		hint.text = {"district": "东侧山路通往监测点；西北停工车间可调查，据点南侧出发牌可前往其他地区。", "reservoir": "敲钟后观察对岸响应；也可从北岸长堤绕行。码头的出发牌可返回据点。", "station": "可实验校准源，或沿北侧检修栈道绕行见沈砚。出发台可返回据点。"}[region]
+		hint.text = _exploration_hint()
+
+func _exploration_hint() -> String:
+	if station.disposition != "unresolved":
+		var follow_up: String = {
+			"published": "可与三地居民协作出行，也可回校准站终端重新配置。",
+			"research": "按 3 选择便携发射器，在水库或校准站实验；终端可重新配置。",
+			"sealed": "校准站停止新发送，北侧绕行与返程保留；终端可重新配置。"
+		}[station.disposition]
+		if region == "reservoir" and reservoir.silenced:
+			follow_up = "水库消音闸已合上；东岸可恢复声路，码头可返程。"
+		return "当前方案：" + str(station.OUTCOME_NAMES[station.disposition]) + "。" + follow_up
+	if region == "district":
+		if reservoir.archive_found:
+			return "已有山顶校准站路线。据点南侧出发牌可前往，也可继续山口调查。"
+		if _knows_reservoir():
+			return "已有回声水库路线。据点南侧出发牌可前往，也可继续实验道路和车间。"
+		return "东侧山路通往监测点；西北停工车间可调查，据点南侧出发牌可前往其他地区。"
+	if region == "reservoir":
+		if reservoir.archive_found:
+			return "已取得校准站路线。码头返回据点后可从出发牌前往，也可继续水库实验。"
+		if reservoir.silenced:
+			return "消音闸已合上，新钟声不会送出。东岸可恢复声路，北岸长堤仍可绕行。"
+		if reservoir.bridge_latched:
+			return "桥闸已固定，可直接通行；东岸可释放闸钩恢复回声实验。码头可返程。"
+		return "敲钟后观察对岸响应；也可从北岸长堤绕行。码头的出发牌可返回据点。"
+	if station.met_shen:
+		return "已找到沈砚并收录校准纸，可到记录终端比较方案，也可继续实验或返程。" if station.records_read else "已找到沈砚。站房前仍可查看原始校准纸，再到记录终端比较方案。"
+	if station.records_read:
+		return "已收录校准纸。可沿北侧栈道寻找留守人员，或继续实验；出发台可返程。"
+	return "可实验校准源，或沿北侧检修栈道调查站房。出发台可返回据点。"
 
 func _input(event: InputEvent) -> void:
 	# Tab 在 GUI 焦点切换之前处理，记录面板始终能用同一按键关闭。
