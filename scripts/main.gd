@@ -371,9 +371,9 @@ func _build_journal(ui: Control) -> void:
 	var filters := HBoxContainer.new()
 	content.add_child(filters)
 	journal_filters.clear()
-	for section: String in ["all", "facts", "passages"]:
+	for section: String in ["all", "facts", "experiments", "passages"]:
 		var button := Button.new()
-		button.text = {"all": "全部记录", "facts": "现场事实", "passages": "道路通行"}[section]
+		button.text = {"all": "全部记录", "facts": "现场事实", "experiments": "实验对照", "passages": "道路通行"}[section]
 		button.toggle_mode = true
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.custom_minimum_size.y = 44

@@ -48,7 +48,7 @@ func _physics_process(delta: float) -> void:
 
 func receive_echo() -> void:
 	remaining = 6.0
-	observed.emit("echo_service", "回声沿发送时分线器的接线抵达检修笼，笼门短暂打开；桥闸的响应没有被刷新。")
+	observed.emit("echo_service", "回声沿发送时分线器的接线抵达检修笼，接收端获得回声窗口；桥闸的响应没有被刷新。")
 
 func nearby_activity(global_point: Vector2) -> String:
 	var local := to_local(global_point)

@@ -72,12 +72,13 @@ func _physics_process(delta: float) -> void:
 		pulses[index].remaining -= delta
 		if pulses[index].remaining <= 0.0:
 			var light: bool = pulses[index].light
+			var portable: bool = pulses[index].portable
 			if light:
 				response_on = 8.0
 			else:
 				response_off = 8.0
 			pulses.remove_at(index)
-			observed.emit("calibration_" + str(light), "校准脉冲发出时手电" + ("开启，延迟抵达上接收台。" if light else "关闭，延迟抵达下接收台。"))
+			observed.emit("experiment_station_%s_%s" % ["portable" if portable else "fixed", light], ("便携发射器" if portable else "固定校准器") + "｜发送时手电" + ("开启；已延迟抵达上接收台。" if light else "关闭；已延迟抵达下接收台。"))
 	var desired: bool = disposition != "sealed" and response_on > 0.0 and response_off > 0.0
 	desired = desired or (gate_open and GATE.grow(16).has_point(to_local(player.global_position)))
 	if gate_open != desired:
@@ -103,7 +104,7 @@ func emit_pulse(portable: bool = false) -> void:
 		return
 	cooldown = 0.6
 	var origin: Vector2 = to_local(player.global_position) - Vector2(0, 20) if portable else POINTS.station_source - Vector2(0, 60)
-	pulses.append({"light": player.flashlight_on, "origin": origin, "remaining": 0.8})
+	pulses.append({"light": player.flashlight_on, "origin": origin, "portable": portable, "remaining": 0.8})
 	changed.emit("已发出脉冲，条件记录在发出的一刻。观察两个接收台。")
 
 func interact(id: String) -> void:

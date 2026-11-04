@@ -2,15 +2,18 @@ extends "res://tests/playthrough.gd"
 
 func _run() -> void:
 	var log_data: RefCounted = load("res://scripts/investigation_log.gd").new()
-	for section: String in ["all", "facts", "passages"]:
+	for section: String in ["all", "facts", "experiments", "passages"]:
 		_check("隐藏旧建筑" not in log_data.render(section), "空记录的各分类均不透露未知出口：" + section)
 	log_data.add_fact("paper", "只用于排版检查的长现场记录。".repeat(8))
 	log_data.record_passage("M", true, "B")
 	_check("隐藏旧建筑" not in log_data.render("passages"), "一次开灯实验不能补出未亲历的关灯去向")
 	_check("长现场记录" in log_data.render("facts") and "通行实验" not in log_data.render("facts"), "事实分类保留正文，分离通行历史")
 	_check("长现场记录" not in log_data.render("passages") and "跨线时手电开启" in log_data.render("passages"), "道路分类只显示实际通行与已有对照")
+	log_data.add_fact("experiment_station_fixed_true", "固定校准器，发送时手电开启，抵达上台。")
+	log_data.add_fact("experiment_station_portable_true", "便携发射器，发送时手电开启，抵达上台。")
+	_check("固定校准器" in log_data.render("experiments") and "便携发射器" in log_data.render("experiments") and "长现场记录" not in log_data.render("experiments") and "通行实验" not in log_data.render("experiments"), "实验分类保留不同发送方式，排除纸本与道路历史")
 	var before: Dictionary = log_data.to_data()
-	for section: String in ["all", "facts", "passages"]:
+	for section: String in ["all", "facts", "experiments", "passages"]:
 		log_data.render(section)
 	_check(log_data.to_data() == before, "切换分类不更改事实、通行或统计数据")
 	var restored: RefCounted = load("res://scripts/investigation_log.gd").new()
@@ -19,12 +22,15 @@ func _run() -> void:
 	var legacy: RefCounted = load("res://scripts/investigation_log.gd").new()
 	legacy.add_fact("mode_stabilized", "监测点入口当前已稳定，线形保持固定。")
 	legacy.add_fact("mode_sealed", "监测点入口当前已封闭，围挡阻止通行。")
+	legacy.add_fact("echo_west", "旧版便携发射器实验，西岸收音台延迟响应。")
+	legacy.add_fact("calibration_true", "旧版开灯校准脉冲抵达上台。")
 	legacy.passages.assign(["1. 调查据点 → 道路监测点；跨线时手电开启。（入口已稳定）", "2. 隐藏旧建筑 → 道路监测点；跨线时手电关闭。（入口已封闭）"])
 	var legacy_before: Dictionary = legacy.to_data()
 	var legacy_text: String = legacy.render()
 	_check("返回口；监测点已稳定" in legacy_text and "返回口；监测点已封闭" in legacy_text, "旧档返回记录区分返回口与监测点改造")
 	_check("入口当前已" not in legacy_text and "曾观察到监测点入口已稳定" in legacy_text and "曾观察到监测点入口已封闭" in legacy_text, "旧档两种改造事实按历史观察展示，不同时宣称当前状态")
 	_check(legacy.to_data() == legacy_before, "旧记录显示修正不重写保存数据")
+	_check("旧版便携" in legacy.render("experiments") and "旧版开灯" in legacy.render("experiments") and legacy.to_data() == legacy_before, "旧实验原文可在实验分类查看，不补写未知发送方式或重写旧数据")
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
 	game.force_new_game = true
@@ -36,6 +42,11 @@ func _run() -> void:
 	_key(KEY_TAB)
 	await _frames(3)
 	_check(paused and game.journal_filters.all.button_pressed, "Tab 打开全部记录并暂停")
+	_check(game.journal_filters.has("experiments"), "调查记录提供实验对照分类")
+	if game.journal_filters.has("experiments"):
+		_click_button(game.journal_filters.experiments)
+		await _frames(3)
+		_check("固定校准器" in game.journal_text.text and "便携发射器" in game.journal_text.text and "长现场记录" not in game.journal_text.text, "实际按钮切换实验对照，不显示剧情纸本")
 	_click_button(game.journal_filters.facts)
 	await _frames(3)
 	_check(game.journal_filters.facts.button_pressed and not game.journal_filters.all.button_pressed and "通行实验" not in game.journal_text.text, "鼠标切换事实分类且只选中一个分类")
@@ -71,6 +82,11 @@ func _run() -> void:
 	await _frames(3)
 	_check(game.journal_text.get_v_scroll_bar().value == 0, "切换分类回到正文顶部")
 	await _capture("journal-passages-small-preview")
+	if game.journal_filters.has("experiments"):
+		_click_button(game.journal_filters.experiments)
+		await _frames(3)
+		_check(game.journal_text.get_v_scroll_bar().value == 0 and root.get_visible_rect().encloses(game.journal_close.get_global_rect()), "小窗口大字实验分类从顶部阅读，返回可见")
+		await _capture("journal-experiments-small-preview")
 	_key(KEY_ESCAPE)
 	await _frames(3)
 	_check(not paused and not game.journal_panel.visible and game.markers.points.is_empty(), "Esc 返回且分类点击不穿透放置工具")

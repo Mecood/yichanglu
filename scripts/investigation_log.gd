@@ -30,16 +30,19 @@ func record_passage(source: String, light: bool, destination: String, mode: Stri
 func render(section: String = "all") -> String:
 	var lines := PackedStringArray()
 	if section != "passages":
-		lines.append("观察事实\n")
-		if facts.is_empty():
-			lines.append("暂无现场发现。记录只收录你实际见到、读到或做过的事。")
-		else:
-			for id: String in facts:
-				var fact: String = facts[id]
-				if id in ["mode_stabilized", "mode_sealed"]:
-					fact = fact.replace("监测点入口当前已", "曾观察到监测点入口已")
-				lines.append(fact + "\n")
-	if section != "facts":
+		lines.append("现场实验对照\n同一组条件保留最近结果；旧记录保留原文。\n" if section == "experiments" else "观察事实\n")
+		var found := false
+		for id: String in facts:
+			if section == "experiments" and not _is_experiment(id):
+				continue
+			found = true
+			var fact: String = facts[id]
+			if id in ["mode_stabilized", "mode_sealed"]:
+				fact = fact.replace("监测点入口当前已", "曾观察到监测点入口已")
+			lines.append(fact + "\n")
+		if not found:
+			lines.append("暂无现场实验记录。改变一个条件并观察结果后，可在这里对照。" if section == "experiments" else "暂无现场发现。记录只收录你实际见到、读到或做过的事。")
+	if section not in ["facts", "experiments"]:
 		lines.append("\n通行实验（最近 %d 次，累计 %d 次）\n" % [passages.size(), total_passages])
 		if passages.is_empty():
 			lines.append("尚无通行记录；每次实际到达后自动记下条件和结果。")
@@ -59,6 +62,12 @@ func render(section: String = "all") -> String:
 			lines.append("已亲自走过：%s的返回口通向道路监测点。" % EXIT_NAMES[source])
 	lines.append("\n未验证假设\n观察事实未必等于解释。可返回现场改变一个条件，再比较结果。")
 	return "\n".join(lines)
+
+static func _is_experiment(id: String) -> bool:
+	for prefix: String in ["experiment_", "echo_", "calibration_", "factory_foot_", "factory_weight_", "measurement_", "site_measurement_", "reservoir_measurement"]:
+		if id.begins_with(prefix):
+			return true
+	return false
 
 func to_data() -> Dictionary:
 	return {"facts": facts.duplicate(), "passages": passages.duplicate(), "condition_counts": {"on": condition_counts[true], "off": condition_counts[false]}, "returns_seen": returns_seen.keys(), "total_passages": total_passages}

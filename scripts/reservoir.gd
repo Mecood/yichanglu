@@ -90,11 +90,9 @@ func _physics_process(delta: float) -> void:
 			else:
 				last_receiver = receiver
 				echo_remaining = 6.0
-				var bank: String = "东" if last_receiver == "east" else "西"
-				var observation: String = "便携发射器发出脉冲后，%s岸的收音台延迟响应，桥闸开启。" % bank
-				if not pulses[index].portable:
-					observation = "实际敲响%s岸钟后，%s岸的收音台延迟响应，桥闸开启。" % ["西" if last_receiver == "east" else "东", bank]
-				observed.emit("echo_" + last_receiver, observation)
+			var pulse: Dictionary = pulses[index]
+			var destination: String = {"service": "检修笼", "east": "东岸收音台", "west": "西岸收音台"}[receiver]
+			observed.emit("experiment_water_%s_%s_%s" % ["portable" if pulse.portable else "bell", pulse.source, receiver], _sender_name(pulse.source, pulse.portable) + "｜发送时声路开启，接线目标：" + destination + "；已延迟抵达，接收端获得回声窗口。")
 			pulses.remove_at(index)
 			cue.pitch_scale = 0.8 if receiver == "east" else 1.0
 			cue.volume_db = -7.0
@@ -105,6 +103,10 @@ func _physics_process(delta: float) -> void:
 		gate_open = desired or safety_hold
 		gate_shape.set_deferred("disabled", gate_open)
 	queue_redraw()
+
+func _sender_name(id: String, portable: bool) -> String:
+	var bank := "西" if id == "reservoir_west" else "东"
+	return "便携发射器（" + bank + "侧）" if portable else bank + "岸钟"
 
 func nearby_activity(point: Vector2) -> String:
 	var service_activity: String = service.nearby_activity(point)
@@ -159,13 +161,13 @@ func send_echo(id: String, portable: bool = false) -> void:
 		cue.volume_db = -18.0
 		cue.play()
 		changed.emit("消音闸已合上。" + ("便携发射器没有送出新的远端脉冲。" if portable else "钟只发出本地闷响，没有新的回声离开钟口。"))
-		observed.emit("echo_muted", "合上消音闸后" + ("使用便携发射器" if portable else "再次敲钟") + "，没有新的远端响应。")
+		observed.emit("experiment_water_%s_%s_muted" % ["portable" if portable else "bell", id], _sender_name(id, portable) + "｜发送时消音闸合上，未发出新的远端回声。")
 		return
 	if pulses.size() >= 4:
 		return
 	var target: String = "service" if service.receiver_target == "service" else ("east" if id == "reservoir_west" else "west")
 	var origin: Vector2 = to_local(player.global_position) - Vector2(0, 20) if portable else POINTS[id]
-	pulses.append({"receiver": target, "origin": origin, "portable": portable, "remaining": 1.2})
+	pulses.append({"receiver": target, "source": id, "origin": origin, "portable": portable, "remaining": 1.2})
 	changed.emit(("便携脉冲已发出。" if portable else "钟声离开了钟口。") + ("当前接线通往检修笼，留意笼旁收音台。" if target == "service" else "留意对岸收音台的波纹与桥闸指示。"))
 
 func meet() -> void:
