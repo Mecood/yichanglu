@@ -36,6 +36,11 @@ var resident_body := ResidentBody.new()
 func _ready() -> void:
 	position = ORIGIN
 	font = Art.font()
+	var terrain := Node2D.new()
+	terrain.name = "Terrain"
+	terrain.show_behind_parent = true
+	terrain.draw.connect(_draw_ground.bind(terrain))
+	add_child(terrain)
 	for rect in WALLS + [Rect2(-40, -40, 2680, 40), Rect2(-40, 1800, 2680, 40), Rect2(-40, 0, 40, 1800), Rect2(2600, 0, 40, 1800)]:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
@@ -187,10 +192,17 @@ func measurement(target: Vector2, reach: float = 95.0) -> Dictionary:
 		return {"id": "source", "reading": "新脉冲已停止" if disposition == "sealed" else "待发条件：手电" + ("开启" if player.flashlight_on else "关闭")}
 	return {}
 
+func _draw_ground(canvas: CanvasItem) -> void:
+	Art.ground(canvas, Color("3d4c44"), 891)
+	Art.terrain_patch(canvas, PackedVector2Array([Vector2(410, 1030), Vector2(520, 980), Vector2(690, 1030), Vector2(730, 1200), Vector2(650, 1300), Vector2(440, 1290), Vector2(400, 1180)]), Color("636e63"), 341)
+	Art.terrain_patch(canvas, PackedVector2Array([Vector2(690, 850), Vector2(760, 720), Vector2(1150, 710), Vector2(1190, 780), Vector2(1190, 1330), Vector2(1110, 1410), Vector2(760, 1380), Vector2(690, 1260)]), Color("636e63"), 341)
+	Art.terrain_patch(canvas, PackedVector2Array([Vector2(1390, 500), Vector2(1530, 350), Vector2(2080, 350), Vector2(2190, 490), Vector2(2200, 950), Vector2(2120, 1180), Vector2(1510, 1200), Vector2(1360, 1040)]), Color("636e63"), 341)
+	Art.trail(canvas, PackedVector2Array(DETOUR), 70.0, Color("8b8e75"), 342)
+	Art.trail(canvas, PackedVector2Array([Vector2(550, 1200), Vector2(550, 1100), Vector2(740, 1000), Vector2(900, 1000), Vector2(1450, 1000), Vector2(1800, 1000)]), 64.0, Color("8b8e75"), 342)
+	Art.trail(canvas, PackedVector2Array([Vector2(1800, 1000), Vector2(1800, 800), Vector2(2040, 680)]), 62.0, Color("8b8e75"), 342)
+	Art.trail(canvas, PackedVector2Array([Vector2(1800, 800), Vector2(1680, 720)]), 50.0, Color("8b8e75"), 342)
+
 func _draw() -> void:
-	Art.ground(self, Color("3d4c44"), 891)
-	Art.surface(self, Rect2(460, 330, 1790, 1150), Color("636e63"), 341)
-	draw_polyline(PackedVector2Array(DETOUR), Color("8b8e75"), 70, true)
 	for rect: Rect2 in WALLS.slice(0, 2):
 		draw_rect(rect, Color("82938c"))
 	Art.sliding_gate(self, GATE, gate_open, Color("b9b18b"))

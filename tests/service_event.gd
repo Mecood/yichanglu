@@ -27,6 +27,10 @@ func _run() -> void:
 func _service_journey() -> void:
 	for point in [Vector2(3840, 1100), Vector2(3840, 210), Vector2(4800, 210), Vector2(4800, 960), Vector2(5050, 940)]:
 		_check(await _walk_to(point), "经开放长堤走到检修笼 %s" % point)
+		if point == Vector2(3840, 210):
+			await _capture("service-northwest-bypass-preview")
+		elif point == Vector2(4800, 210):
+			await _capture("service-pump-approach-preview")
 	Input.action_press("move_right")
 	await _frames(60)
 	Input.action_release("move_right")

@@ -37,6 +37,11 @@ var service := ServiceCage.new()
 func _ready() -> void:
 	position = ORIGIN
 	font = Art.font()
+	var terrain := Node2D.new()
+	terrain.name = "Terrain"
+	terrain.show_behind_parent = true
+	terrain.draw.connect(_draw_ground.bind(terrain))
+	add_child(terrain)
 	for rect in OBSTACLES + [Rect2(-40, -40, 2680, 40), Rect2(-40, 1800, 2680, 40), Rect2(-40, 0, 40, 1800), Rect2(2600, 0, 40, 1800)]:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
@@ -256,13 +261,27 @@ func _bell_sound() -> AudioStreamWAV:
 	sound.data = samples
 	return sound
 
+func _draw_ground(canvas: CanvasItem) -> void:
+	Art.ground(canvas, Color("40564c"), 223)
+	Art.terrain_patch(canvas, PackedVector2Array([Vector2(290, 1030), Vector2(390, 970), Vector2(590, 1000), Vector2(650, 1120), Vector2(600, 1260), Vector2(380, 1300), Vector2(290, 1210)]), Color("59604e"), 121)
+	Art.terrain_patch(canvas, PackedVector2Array([Vector2(740, 880), Vector2(880, 880), Vector2(910, 950), Vector2(880, 1040), Vector2(760, 1050), Vector2(710, 980)]), Color("4a574c"), 131)
+	Art.terrain_patch(canvas, PackedVector2Array([Vector2(1860, 330), Vector2(1950, 260), Vector2(2200, 260), Vector2(2290, 360), Vector2(2310, 640), Vector2(2200, 740), Vector2(1940, 730), Vector2(1850, 620)]), Color("4a574c"), 131)
+	Art.terrain_patch(canvas, PackedVector2Array([Vector2(1690, 1040), Vector2(1820, 960), Vector2(2060, 1050), Vector2(2370, 1080), Vector2(2440, 1220), Vector2(2270, 1330), Vector2(2030, 1440), Vector2(1790, 1450), Vector2(1700, 1280)]), Color("4a574c"), 131)
+	Art.trail(canvas, PackedVector2Array(DETOUR), 82.0, Color("696950"), 122)
+	Art.trail(canvas, PackedVector2Array([Vector2(450, 1200), Vector2(450, 1100), Vector2(650, 1100), Vector2(760, 1000), Vector2(840, 960)]), 70.0, Color("696950"), 122)
+	Art.trail(canvas, PackedVector2Array([Vector2(1800, 640), Vector2(2100, 640), Vector2(2100, 600)]), 64.0, Color("696950"), 122)
+	Art.trail(canvas, PackedVector2Array([Vector2(1800, 1000), Vector2(1750, 1000), Vector2(1700, 830)]), 58.0, Color("696950"), 122)
+	Art.trail(canvas, PackedVector2Array([Vector2(1750, 1000), Vector2(1840, 1150), Vector2(1880, 1360)]), 64.0, Color("696950"), 122)
+	Art.trail(canvas, PackedVector2Array([Vector2(1880, 1360), Vector2(2010, 1360), Vector2(2050, 1200), Vector2(2050, 940), Vector2(2200, 940)]), 64.0, Color("696950"), 122)
+	Art.trail(canvas, PackedVector2Array([Vector2(1840, 1150), Vector2(2050, 1150), Vector2(2340, 1120)]), 52.0, Color("696950"), 122)
+	Art.surface(canvas, Rect2(880, 260, 780, 1180), Color("566f68"), 732)
+	Art.surface(canvas, Rect2(920, 300, 700, 1100), Color("2c5155"), 731)
+	canvas.draw_rect(Rect2(920, 300, 700, 1100), Color("84948b"), false, 3.0)
+	for y in range(350, 1400, 105):
+		canvas.draw_line(Vector2(884, y), Vector2(916, y), Color("40584e"), 2.0)
+		canvas.draw_line(Vector2(1624, y), Vector2(1656, y), Color("40584e"), 2.0)
+
 func _draw() -> void:
-	Art.ground(self, Color("40564c"), 223)
-	var detour := PackedVector2Array(DETOUR)
-	for layer in 4:
-		draw_polyline(detour, Color(0.56, 0.58, 0.45, 0.10 + layer * 0.06), 100.0 - layer * 10.0, true)
-	draw_rect(Rect2(880, 260, 780, 1180), Color("566f68"))
-	Art.surface(self, Rect2(920, 300, 700, 1100), Color("2c5155"), 731)
 	for y in range(340, 1400, 85):
 		for x in range(950, 1600, 100):
 			var wave := PackedVector2Array()
@@ -270,7 +289,7 @@ func _draw() -> void:
 			for sample in 6:
 				wave.append(Vector2(x + sample * 9, y + sin(sample * 0.6 + x + time) * 2.5))
 			draw_polyline(wave, Color(0.39, 0.57, 0.56, 0.24), 1.4, true)
-	draw_rect(Rect2(900, 850, 740, 140), Color("958e72"))
+	Art.surface(self, Rect2(900, 850, 740, 140), Color("958e72"), 734)
 	for x in range(910, 1640, 25):
 		draw_line(Vector2(x, 855), Vector2(x, 985), Color("76775f"), 3)
 	draw_line(Vector2(900, 845), Vector2(1640, 845), Color("b7b293"), 5)

@@ -126,11 +126,13 @@ func _water_campaign() -> void:
 	await _interact_at(Vector2(460, 1200))
 	_click_button(_activity_button("前往回声"))
 	await _frames(4)
+	await _capture("campaign-water-arrival-preview")
 	await _interact_at(Vector2(3840, 960))
 	await _frames(80)
 	_check(await _walk_to(Vector2(4750, 960)), "检修支线后仍按原桥接线过桥")
 	await _interact_at(Vector2(4700, 830))
 	await _interact_at(Vector2(5100, 620))
+	await _capture("campaign-pump-forecourt-preview")
 	await _interact_at(Vector2(4840, 1150))
 	_check(game.reservoir.bridge_latched and game.reservoir.silenced and game.reservoir.archive_found, "取得水库档案，再独立固定桥与消音")
 	_check(await _walk_to(Vector2(5050, 1120)), "从西侧接近换岗后的周弥")
@@ -156,6 +158,7 @@ func _station_campaign() -> void:
 	await _interact_at(Vector2(460, 1200))
 	_click_button(_activity_button("前往山顶"))
 	await _frames(4)
+	await _capture("campaign-station-arrival-preview")
 	await _interact_at(Vector2(6900, 1000))
 	await _set_light(true)
 	_key(KEY_E)
@@ -164,6 +167,7 @@ func _station_campaign() -> void:
 	_key(KEY_E)
 	await _frames(55)
 	_check(game.station.gate_open, "全部升级在身时仍须满足实际双条件开闸")
+	await _capture("campaign-station-experiment-preview")
 	_check(await _walk_to(Vector2(7400, 1000)), "从校准窗口走入内间")
 	await _interact_at(Vector2(7800, 1000))
 	_check(not game.station.met_shen and not game.station.records_read and _activity_button("公开记录").disabled, "初到终端不代替交谈或阅读")
@@ -173,6 +177,7 @@ func _station_campaign() -> void:
 	_check(game.station.records_read and not game.station.met_shen, "本次先读原始纸，不把阅读当作已见到沈砚")
 	_check("已收录校准纸" in game._exploration_hint() and "寻找" in game._exploration_hint(), "实际纸本先行的空地指引承认阅读、仍保留寻找人物")
 	_check("已核对两端纸本" in game.aftermath.report_evidence(), "旧接收箱与发送簿由同一调查亲历核对")
+	await _capture("campaign-station-forecourt-preview")
 	_key(KEY_M)
 	await _frames(3)
 	_check(game.map_panel.visible and not game.field_map.landmarks().has("沈砚"), "先读纸本仍不让地图替代当面确认人物")
@@ -222,6 +227,8 @@ func _station_campaign() -> void:
 	_check(game.region == "station", "检修笼换岗后的周弥协作便车有效")
 	for point in [Vector2(6650, 250), Vector2(7400, 250), Vector2(7400, 1000)]:
 		_check(await _walk_to(point), "通过北侧栈道回终端 %s" % point)
+		if point == Vector2(7400, 250):
+			await _capture("campaign-station-north-route-preview")
 
 func _outcomes_campaign() -> void:
 	await _interact_at(Vector2(7800, 1000))

@@ -28,6 +28,16 @@ func _run() -> void:
 		player.get_node("Camera2D").reset_smoothing()
 		player.get_node("Camera2D").force_update_scroll()
 		await _frames(4)
+		var area: Node2D = {"district": game.world, "reservoir": game.reservoir, "station": game.station}[region]
+		var terrain: Node2D = area if region == "district" else area.get_node("Terrain")
+		var redraws: Array[int] = [0]
+		var dynamic_redraws: Array[int] = [0]
+		terrain.draw.connect(func() -> void: redraws[0] += 1)
+		area.draw.connect(func() -> void: dynamic_redraws[0] += 1)
+		terrain.queue_redraw()
+		await _frames(4)
+		RenderingServer.force_draw(false)
+		_check(redraws[0] > 0, "取样地形确实绘制过：" + region)
 		for tool: String in ["marker", "meter"]:
 			game._select_tool(tool)
 			var point: Vector2 = player.position + Vector2(60, 0) if tool == "marker" else {"district": Vector2(2120, 510), "reservoir": Vector2(4750, 1000), "station": Vector2(6900, 1000)}[region]
@@ -35,7 +45,10 @@ func _run() -> void:
 			motion.position = root.get_canvas_transform() * point
 			motion.global_position = motion.position
 			root.push_input(motion, true)
+			var before: int = redraws[0]
+			var dynamic_before: int = dynamic_redraws[0]
 			await _frames(120)
+			_check(redraws[0] == before and (region == "district" or dynamic_redraws[0] > dynamic_before), "动态设备更新期间不重建静态地形：%s %s" % [region, tool])
 			var preview: Node2D = game.get_node("World/ToolPreview")
 			_check(preview.active and preview.valid, "取样期间真实执行有效目标预览：%s %s" % [region, tool])
 			var cpu_ms := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
