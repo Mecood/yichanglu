@@ -148,9 +148,13 @@ func _draw() -> void:
 		var mouth: Vector2 = MOUTHS[exit_id]
 		var active_light: bool = player.flashlight_on if is_instance_valid(player) else true
 		var color := Color("e2c583") if exit_id == "M" and active_light else Color("87c7ce")
-		draw_rect(Rect2(mouth - Vector2(78, 92), Vector2(156, 92)), Color("1c302c"))
-		draw_line(mouth + Vector2(-78, 12), mouth + Vector2(-78, -92), Color("82988b"), 5)
-		draw_line(mouth + Vector2(78, 12), mouth + Vector2(78, -92), Color("82988b"), 5)
+		Art.terrain_patch(self, PackedVector2Array([mouth + Vector2(-72, -96), mouth + Vector2(70, -96), mouth + Vector2(74, -28), mouth + Vector2(72, 56), mouth + Vector2(-70, 56), mouth + Vector2(-74, -15)]), Color("647064"), 137)
+		for y: float in [-72.0, -38.0, 28.0]:
+			draw_line(mouth + Vector2(-67, y), mouth + Vector2(67, y - 2), Color(0.13, 0.20, 0.17, 0.3), 1.5, true)
+		for x: float in [-70.0, 70.0]:
+			for y: float in [-68.0, -24.0, 24.0]:
+				draw_rect(Rect2(mouth + Vector2(x - 5, y - 4), Vector2(10, 14)), Color("35483e"))
+				draw_rect(Rect2(mouth + Vector2(x - 4, y - 5), Vector2(8, 11)), Color("a0a48b"))
 		if exit_id == "M" and entrance_mode == "sealed":
 			draw_rect(Rect2(mouth - BARRIER_SIZE * 0.5, BARRIER_SIZE), Color("b09a77"))
 			for x in range(-70, 65, 25):

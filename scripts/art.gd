@@ -100,11 +100,14 @@ static func surface(canvas: CanvasItem, rect: Rect2, base: Color, seed_value: in
 	canvas.draw_texture_rect(_surface_texture(base, seed_value), rect, true)
 
 static func terrain_patch(canvas: CanvasItem, points: PackedVector2Array, base: Color, seed_value: int) -> void:
-	var uv := PackedVector2Array()
-	for point: Vector2 in points:
-		uv.append(point / 512.0)
 	canvas.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	canvas.draw_polygon(points, PackedColorArray([Color.WHITE]), uv, _surface_texture(base, seed_value))
+	for step in 4:
+		var alpha: float = [0.12, 0.22, 0.48, 1.0][step]
+		for polygon: PackedVector2Array in ([points] if step == 0 else Geometry2D.offset_polygon(points, -step * 3.0)):
+			var uv := PackedVector2Array()
+			for point: Vector2 in polygon:
+				uv.append(point / 512.0)
+			canvas.draw_polygon(polygon, PackedColorArray([Color(1.0, 1.0, 1.0, alpha)]), uv, _surface_texture(base, seed_value))
 
 static func trail(canvas: CanvasItem, points: PackedVector2Array, width: float, base: Color, seed_value: int) -> void:
 	var curve := Curve2D.new()

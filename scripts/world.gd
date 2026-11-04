@@ -63,9 +63,15 @@ func _draw() -> void:
 	Art.trail(self, PackedVector2Array([Vector2(700, 1050), Vector2(700, 725), Vector2(650, 670), Vector2(340, 670), Vector2(340, 610)]), 62.0, Color("696950"), 122)
 	Art.trail(self, PackedVector2Array([Vector2(1060, 1050), Vector2(1160, 1050), Vector2(1260, 985)]), 58.0, Color("696950"), 122)
 	Art.trail(self, PackedVector2Array([Vector2(475, 1035), Vector2(475, 1135), Vector2(460, 1225)]), 62.0, Color("696950"), 122)
-	Art.surface(self, Rect2(1710, 270, 650, 470), Color("4a574c"), 131)
+	Art.terrain_patch(self, PackedVector2Array([Vector2(1110, 850), Vector2(1180, 790), Vector2(1350, 800), Vector2(1420, 880), Vector2(1410, 1030), Vector2(1320, 1100), Vector2(1160, 1090), Vector2(1100, 1010)]), Color("59604e"), 121)
+	Art.terrain_patch(self, PackedVector2Array([Vector2(1670, 340), Vector2(1740, 250), Vector2(1940, 250), Vector2(2040, 320), Vector2(2250, 340), Vector2(2350, 440), Vector2(2340, 660), Vector2(2230, 720), Vector2(1940, 700), Vector2(1800, 590), Vector2(1680, 470)]), Color("4a574c"), 131)
+	Art.terrain_patch(self, PackedVector2Array([Vector2(1785, 1320), Vector2(1860, 1240), Vector2(2230, 1250), Vector2(2350, 1330), Vector2(2360, 1590), Vector2(2290, 1650), Vector2(1860, 1640), Vector2(1785, 1580)]), Color("4a574c"), 131)
 	Art.trail(self, PackedVector2Array(ROAD), 90.0, Color("59604e"), 121)
 	Art.trail(self, PackedVector2Array(ROAD), 64.0, Color("696950"), 122)
+	Art.trail(self, PackedVector2Array([Vector2(2120, 620), Vector2(2120, 440)]), 70.0, Color("696950"), 122)
+	Art.trail(self, PackedVector2Array([Vector2(2120, 620), Vector2(2260, 620), Vector2(2260, 590)]), 48.0, Color("696950"), 122)
+	Art.trail(self, PackedVector2Array([Vector2(1850, 1400), Vector2(1850, 1590), Vector2(2050, 1590), Vector2(2300, 1590)]), 64.0, Color("696950"), 122)
+	Art.trail(self, PackedVector2Array([Vector2(2110, 1540), Vector2(2110, 1590)]), 50.0, Color("696950"), 122)
 	for rect in ROCKS:
 		Art.prop(self, 6, rect.grow(8))
 	# 水塔和记录桌是旧建筑独有地标，帮助辨认出口。
