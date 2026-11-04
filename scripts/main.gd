@@ -37,6 +37,7 @@ var field_map: Control
 var map_return_to_pause: bool = false
 @onready var road: Node2D = $World/RoadAnomaly
 @onready var player: CharacterBody2D = $World/Player
+@onready var interaction_focus: Node2D = $World/InteractionFocus
 var hint: Label
 var flashlight_label: Label
 var pause_panel: ColorRect
@@ -120,6 +121,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_frame_player()
+	var interaction := _interaction_target()
+	interaction_focus.set_target(interaction)
 	if get_tree().paused:
 		return
 	if road.travelling:
@@ -129,19 +132,11 @@ func _process(delta: float) -> void:
 	message_remaining = maxf(0.0, message_remaining - delta)
 	if message_remaining > 0.0:
 		return
-	var marker_id: int = markers.nearest_marker()
-	if marker_id >= 0:
-		hint.text = "E  回收标记 %d" % marker_id
+	if not interaction.is_empty():
+		hint.text = "E  " + interaction.label
 		return
-	var activity: String = _nearby_activity()
-	if not activity.is_empty():
-		hint.text = "E  " + _activity_name(activity)
-		return
-	var sign_index: int = world.nearby_sign(player.position)
 	var mouth: String = road.nearby_mouth(player.position)
-	if sign_index >= 0:
-		hint.text = "E  查看记录" if sign_index == 2 else "E  查看路牌 / 试验纸"
-	elif not mouth.is_empty():
+	if not mouth.is_empty():
 		hint.text = "入口已封闭。可在控制箱拆除围挡；普通山路仍可通行。" if mouth == "M" and road.entrance_mode == "sealed" else "沿箭头向前跨过接缝；留意随身设备与路面线形。"
 	else:
 		hint.text = _exploration_hint()
@@ -214,15 +209,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			_set_paused(not get_tree().paused)
 		get_viewport().set_input_as_handled()
 	elif not get_tree().paused and not road.travelling and not road.waiting_for_release and event.is_action_pressed("interact") and not event.is_echo():
-		if markers.recover_nearby():
+		var target := _interaction_target()
+		if target.is_empty():
+			return
+		if target.kind == "marker":
+			markers.recover_nearby()
 			get_viewport().set_input_as_handled()
 			return
-		var activity: String = _nearby_activity()
-		if not activity.is_empty():
-			_open_activity(activity)
+		if target.kind == "activity":
+			_open_activity(target.id)
 			get_viewport().set_input_as_handled()
 			return
-		var sign_index: int = world.nearby_sign(player.position)
+		var sign_index: int = target.id
 		if sign_index >= 0:
 			hint.text = world.SIGN_TEXT[sign_index]
 			if sign_index == 2:
@@ -633,6 +631,38 @@ func _refresh_activity() -> void:
 	_sync_focus()
 	close.grab_focus()
 
+func _interaction_target() -> Dictionary:
+	if get_tree().paused or player.movement_locked or road.travelling or road.waiting_for_release:
+		return {}
+	var marker_id: int = markers.nearest_marker()
+	if marker_id >= 0:
+		return {"kind": "marker", "id": marker_id, "label": "回收标记 %d" % marker_id, "bounds": Rect2(markers.points[marker_id] - Vector2(14, 25), Vector2(28, 39))}
+	var activity := _nearby_activity()
+	if not activity.is_empty():
+		return {"kind": "activity", "id": activity, "label": _activity_name(activity), "bounds": _activity_bounds(activity)}
+	var sign_index: int = world.nearby_sign(player.position)
+	if sign_index >= 0:
+		var prop: StaticBody2D = world.props["sign_%d" % sign_index]
+		return {"kind": "sign", "id": sign_index, "label": "查看记录" if sign_index == 2 else "查看路牌 / 试验纸", "bounds": Rect2(prop.to_global(prop.bounds.position), prop.bounds.size)}
+	return {}
+
+func _activity_bounds(id: String) -> Rect2:
+	for area: Node2D in [world, district, reservoir, reservoir.service, station]:
+		if area.props.has(id):
+			var prop: StaticBody2D = area.props[id]
+			return Rect2(prop.to_global(prop.bounds.position), prop.bounds.size)
+	if id == "factory_winch":
+		var prop: StaticBody2D = district.hoist.winch
+		return Rect2(prop.to_global(prop.bounds.position), prop.bounds.size)
+	if id == "factory_recorder":
+		return Rect2(district.hoist.cargo_position() - Vector2(24, 18), Vector2(48, 36))
+	if id in ["resident", "keeper", "shen"]:
+		var body: StaticBody2D = {"resident": district.resident_body, "keeper": reservoir.resident_body, "shen": station.resident_body}[id]
+		return Rect2(body.global_position - Vector2(22, 44), Vector2(44, 57))
+	if id == "aftermath":
+		return Rect2(aftermath.BOARDS[region] - Vector2(44, 71), Vector2(94, 52))
+	return Rect2(district.POINTS[id] - Vector2(35, 35), Vector2(70, 70))
+
 func _nearby_activity() -> String:
 	var handoff: String = aftermath.nearby_activity(player.position)
 	if not handoff.is_empty():
@@ -1040,12 +1070,14 @@ func _refresh_preference_labels() -> void:
 		preference_labels[key].text = {"master": "总音量", "sfx": "效果音", "ambience": "环境声"}[key] + "   %d%%" % roundi(preferences.values[key] * 100.0)
 
 func _rebuild_interface() -> void:
+	var feedback: String = hint.text
 	$UI/GameInterface.free()
 	tool_buttons.clear()
 	preference_labels.clear()
 	volume_sliders.clear()
 	preference_toggles.clear()
 	_build_ui()
+	hint.text = feedback
 	if road.travelling:
 		_refresh_passage_display()
 	_update_flashlight(player.flashlight_on)

@@ -95,12 +95,15 @@ func from_data(data: Dictionary) -> void:
 static func valid_data(data: Variant) -> bool:
 	return data is Dictionary and data.get("enabled") is bool and data.get("raised") is bool and data.get("module_taken") is bool and (not data.module_taken or data.raised)
 
+func cargo_position() -> Vector2:
+	return Vector2(984, lerpf(500, 365, smoothstep(0.0, 1.0, progress)))
+
 func _draw() -> void:
 	draw_rect(PIT.grow(5), Color("9a9879"))
 	draw_rect(PIT, Color("243a36"))
 	for y in range(447, 540, 18):
 		draw_line(Vector2(945, y), Vector2(995, y + 10), Color("364c43"), 2.0)
-	var cargo := Vector2(984, lerpf(500, 365, smoothstep(0.0, 1.0, progress)))
+	var cargo := cargo_position()
 	draw_texture_rect(FRAME, Rect2(895, 285, 100, 150), false)
 	draw_line(Vector2(984, 330), cargo - Vector2(0, 18), Color("b8ac82") if loaded and enabled else Color("6e7d6c"), 2.0)
 	Art.prop(self, 9, Rect2(cargo - Vector2(24, 18), Vector2(48, 36)), Color("9aa59c") if module_taken else Color.WHITE)
