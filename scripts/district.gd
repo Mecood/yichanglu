@@ -98,15 +98,23 @@ func resident_position() -> Vector2:
 	return Vector2(820, 700)
 
 func nearby_activity(point: Vector2) -> String:
+	var nearest := ""
+	var distance := INF
 	if resident_body.can_interact(point):
-		return "resident"
+		nearest = "resident"
+		distance = point.distance_to(resident_body.global_position)
 	var hoist_activity: String = hoist.nearby_activity(point)
 	if not hoist_activity.is_empty():
-		return hoist_activity
+		var candidate: float = point.distance_to(hoist.POINTS[hoist_activity])
+		if candidate < distance:
+			nearest = hoist_activity
+			distance = candidate
 	for id: String in POINTS:
-		if point.distance_to(POINTS[id]) <= 65.0:
-			return id
-	return ""
+		var candidate: float = point.distance_to(POINTS[id])
+		if candidate <= 65.0 and candidate < distance:
+			nearest = id
+			distance = candidate
+	return nearest
 
 func activity_name(id: String) -> String:
 	if id == "factory_lamp":

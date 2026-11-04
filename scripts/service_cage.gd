@@ -52,13 +52,17 @@ func receive_echo() -> void:
 
 func nearby_activity(global_point: Vector2) -> String:
 	var local := to_local(global_point)
+	var nearest := ""
+	var distance := INF
 	for id: String in POINTS:
-		if local.distance_to(POINTS[id]) > 70.0:
+		var candidate: float = local.distance_to(POINTS[id])
+		if candidate > 70.0 or candidate >= distance:
 			continue
 		var ray := PhysicsRayQueryParameters2D.create(global_point, to_global(POINTS[id]), 1)
 		if get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
-			return id
-	return ""
+			nearest = id
+			distance = candidate
+	return nearest
 
 func activity_name(id: String) -> String:
 	match id:
