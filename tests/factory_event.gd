@@ -16,9 +16,10 @@ func _run() -> void:
 	await _frames(4)
 	initial = game._snapshot()
 	await _manual_load_journey()
-	await _monitor_journey()
-	await _weight_journey()
-	await _boundaries()
+	if failures == 0:
+		await _monitor_journey()
+		await _weight_journey()
+		await _boundaries()
 	game.road.cue.stop()
 	game.reservoir.cue.stop()
 	game.queue_free()
@@ -38,7 +39,13 @@ func _manual_load_journey() -> void:
 	await _frames(30)
 	Input.action_release("move_right")
 	_check(player.position.x < 928 and player.position.x > 920, "检修坑实体边界阻止玩家踩入")
-	await _interact_at(Vector2(900, 550))
+	_check(await _walk_to(Vector2(795, 580)), "从检修坑旁走到未来检修岗位南侧")
+	for point: Vector2 in [Vector2(820, 525), Vector2(820, 565), Vector2(780, 525)]:
+		_mouse(MOUSE_BUTTON_LEFT, point)
+		await _frames(3)
+	_check(game.markers.points.size() == 3 and game.markers.points.get(1) == Vector2(820, 525), "实际放置三个标记，其中一个位于尚无人占用的检修岗位")
+	_check(await _walk_to(Vector2(900, 510)), "从标记回收范围外走到绞盘控制柄")
+	_key(KEY_E)
 	await _frames(90)
 	_check(game.district.hoist.enabled and game.district.hoist.progress == 0.0, "启动请求没有负载也不会凭空吊起箱子")
 	_check(await _walk_to(Vector2(850, 400)), "自己站 B 台供给负载")
@@ -62,6 +69,22 @@ func _manual_load_journey() -> void:
 	_check(game.district.hoist.raised and game.district.hoist.progress == 1.0 and game.district.lamp_on, "持续三秒负载触发顶部机械扣，手电不改变车间条件")
 	_check(not game.district.archive_found and not game.district.met_lan and not game.player_has_spatial_meter, "不要求读档案、人物对话或仪器")
 	_check(game.district.resident_body.position == Vector2(820, 525), "林岚实际进入东间检查，身体同步")
+	_check(game.markers.points.get(1) != Vector2(820, 525) and not game.world.resident_blocks_position(game.markers.points.get(1, Vector2.ZERO)), "换岗保护先前放下的标记，不让人物站在标记上")
+	_check(game.markers.points.size() == 3 and game.markers.points.get(2) == Vector2(820, 565) and game.markers.points.get(3) == Vector2(780, 525), "只迁开被覆盖的标记，保留三个编号和其他位置")
+	var saved: Dictionary = game.store.load_progress()
+	var saved_point := Vector2.ZERO
+	for marker: Dictionary in saved.data.markers:
+		if int(marker.id) == 1:
+			saved_point = Vector2(marker.x, marker.y)
+	_check(saved.status == "valid" and saved_point == game.markers.points[1] and saved_point != Vector2(820, 525), "换岗事件的自动保存已包含安全标记位置")
+	await _capture("resident-relocated-markers-preview")
+	for route: Array in [[Vector2(900, 525)], [Vector2(900, 580), Vector2(820, 580)], [Vector2(748, 580), Vector2(748, 525)]]:
+		for target: Vector2 in route:
+			_check(await _walk_to(target), "实际侧绕人物走到迁位后标记旁：%s" % target)
+		_key(KEY_E)
+		await _frames(3)
+	_check(game.markers.points.is_empty(), "迁位后的三个标记均可实际按 E 收回")
+	_check(await _walk_to(Vector2(748, 395)), "从北侧绕过检修岗位再前往吊箱")
 	await _interact_at(Vector2(970, 410))
 	_check(game.district.hoist.module_taken and not game.district.receiver_loaded, "取走记录器后无需继续压台")
 	_key(KEY_E)

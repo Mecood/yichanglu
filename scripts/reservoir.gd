@@ -86,7 +86,7 @@ func keeper_position() -> Vector2:
 	return Vector2(2340, 1120) if service.latched else POINTS.keeper
 
 func _sync_keeper() -> void:
-	resident_body.position = keeper_position()
+	resident_body.relocate(keeper_position())
 
 func _add_collision(rect: Rect2) -> CollisionShape2D:
 	var body := StaticBody2D.new()

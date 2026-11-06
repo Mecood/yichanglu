@@ -2,6 +2,7 @@ extends StaticBody2D
 
 const Art := preload("res://scripts/art.gd")
 const RADIUS: float = 12.0
+signal relocated
 var display_name: String = ""
 var portrait_index: int = 0
 var cooperation_available: bool = false
@@ -19,6 +20,13 @@ func _ready() -> void:
 	collision.shape = circle
 	add_child(collision)
 	add_to_group("resident_bodies")
+
+func relocate(point: Vector2) -> void:
+	if position == point:
+		return
+	position = point
+	# 先保护新占地，再由上层事件记录观察并自动保存。
+	relocated.emit()
 
 func _process(delta: float) -> void:
 	if can_interact(player.global_position, 96.0):

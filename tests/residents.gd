@@ -75,6 +75,7 @@ func _run() -> void:
 	await _frames(3)
 	_check(game.markers.points.is_empty(), "不能把地面标记放在人物身体里")
 	await _state_and_save_cases()
+	await _relocation_boundaries()
 	await _orientation_samples()
 	await _atlas_preview()
 	game.road.cue.stop()
@@ -102,9 +103,14 @@ func _state_and_save_cases() -> void:
 	var data: Dictionary = game._snapshot()
 	data.player.x = 745
 	data.player.y = 1000
+	data.markers = [{"id": 1, "x": 745, "y": 1000}, {"id": 2, "x": 745, "y": 1040}, {"id": 3, "x": 785, "y": 1000}]
 	_check(game.store.write_progress(data), "旧版允许的人物重叠位置写入独立兼容样本")
 	await _resume_fixture()
 	_check(player.position == Vector2(745, 1040) and not game.world.resident_blocks_position(player.position), "旧档重叠只挪到人旁安全空地")
+	_check(game.markers.points.size() == 3 and game.markers.points[1] != Vector2(745, 1000) and not game.world.resident_blocks_position(game.markers.points[1]), "旧档中的人物重叠标记也安全迁开，三个编号保留")
+	_check(game.markers.points[2] == Vector2(745, 1040) and game.markers.points[3] == Vector2(785, 1000) and game.markers.points[1].distance_to(game.markers.points[2]) >= 24.0 and game.markers.points[1].distance_to(game.markers.points[3]) >= 24.0, "旧档标记迁位避开其他标记，不重复迁动安全位置")
+	await _capture("resident-legacy-marker-repair-preview")
+	game.markers.points.clear()
 	_check(game.old_record_found and game.district.shared_evidence and game.road.entrance_mode == "sealed" and game.investigation.total_passages == 1, "位置修复保留所有调查成果")
 	_check(get_nodes_in_group("resident_bodies").size() == 3, "重载后仍只有三位居民")
 	data = game._snapshot()
@@ -128,6 +134,60 @@ func _state_and_save_cases() -> void:
 		await _frames(3)
 		_check(game.activity_id == ("shen" if region == "station" else "keeper") and game.activity_panel.visible, "停止在人旁后可真实交谈：" + region)
 		_key(KEY_ESCAPE)
+		var post := body.global_position
+		var legacy: Dictionary = game._snapshot()
+		legacy.markers = [{"id": 1, "x": post.x, "y": post.y}]
+		_check(game.store.write_progress(legacy), "写入独立旧标记重叠样本：" + region)
+		await _resume_fixture()
+		_check(game.markers.points.has(1) and game.markers.points[1] != post and game.world.walkable_position(game.markers.points[1]), "新地区旧标记也避开人物，保留编号：" + region)
+		game.markers.points.clear()
+
+func _relocation_boundaries() -> void:
+	# 明确的岗位/旧占地边界样本；绞盘实际放置与收回另由 factory_event 覆盖。
+	var original: Dictionary = game._snapshot()
+	_key(KEY_ESCAPE)
+	await _frames(2)
+	game.region = "district"
+	game._set_camera_region()
+	for mode: String in ["stabilized", "sealed", "natural"]:
+		var post: Vector2 = {"stabilized": Vector2(2180, 1605), "sealed": Vector2(745, 1000), "natural": Vector2(820, 700)}[mode]
+		_seed_post(post)
+		game.handling_component_location = "inventory" if mode == "natural" else "installed"
+		game.road.set_mode(mode)
+		_check_post("林岚 " + mode)
+		var markers: Dictionary = game.markers.points.duplicate()
+		var position_before := player.position
+		game.district._sync_resident()
+		_check(game.markers.points == markers and player.position == position_before, "相同岗位不重复迁动人物或标记：" + mode)
+	game.region = "reservoir"
+	game._set_camera_region()
+	for latched: bool in [true, false]:
+		_seed_post(Vector2(5340, 1120) if latched else Vector2(5010, 1150))
+		if latched:
+			game.markers.points = {1: Vector2(5327, 1111), 2: Vector2(5353, 1111), 3: Vector2(5340, 1135)}
+		game.reservoir.interact("reservoir_service_latch")
+		_check(game.reservoir.service.latched == latched, "实际撑杆操作同步周弥岗位")
+		_check_post("周弥 " + str(latched))
+	game._apply_state(original)
+	_key(KEY_ESCAPE)
+	await _frames(3)
+	_check(not paused and game.store.valid_data(game._snapshot()), "岗位边界样本结束后恢复原有效调查，退出暂停")
+
+func _seed_post(point: Vector2) -> void:
+	_check(not game.world.resident_blocks_position(point), "即将到达的岗位当前无人占用")
+	_place(point)
+	game.markers.points = {1: point, 2: point + Vector2(0, 40), 3: point + Vector2(40, 0)}
+
+func _check_post(label: String) -> void:
+	_check(paused and game.world.walkable_position(player.position), "暂停中换岗即刻保护玩家位置：" + label)
+	var clear: bool = game.markers.points.size() == 3 and game.markers.points.has(1) and game.markers.points.has(2) and game.markers.points.has(3)
+	for id: int in game.markers.points:
+		clear = clear and game.world.walkable_position(game.markers.points[id])
+		for other: int in game.markers.points:
+			if id != other:
+				clear = clear and game.markers.points[id].distance_to(game.markers.points[other]) >= 24.0
+	_check(clear, "三个标记均为可达空地且互不重叠：" + label)
+	_check(game._save_progress() and game.store.load_progress().status == "valid", "换岗保护后可正常保存并继续：" + label)
 
 func _place(point: Vector2) -> void:
 	super._place(point)

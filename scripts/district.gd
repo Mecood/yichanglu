@@ -64,7 +64,7 @@ func _ready() -> void:
 	process_physics_priority = 2
 
 func _sync_resident(_mode: String = "") -> void:
-	resident_body.position = resident_position()
+	resident_body.relocate(resident_position())
 	queue_redraw()
 
 func _add_collision(rect: Rect2) -> CollisionShape2D:

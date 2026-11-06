@@ -105,7 +105,9 @@ func _ready() -> void:
 	reservoir.observed.connect(_district_observed)
 	station.changed.connect(_district_changed)
 	station.observed.connect(_district_observed)
-	aftermath.props_activated.connect(_separate_prop_contents)
+	aftermath.props_activated.connect(_separate_blocked_contents)
+	for resident: StaticBody2D in get_tree().get_nodes_in_group("resident_bodies"):
+		resident.relocated.connect(_separate_blocked_contents)
 	get_tree().auto_accept_quit = false
 	get_tree().root.close_requested.connect(_quit_game)
 	_refresh_inventory()
@@ -929,7 +931,7 @@ func _refresh_inventory() -> void:
 	world.monitor_installed = monitor_installed
 	world.sync_props()
 	if monitor_added:
-		_separate_prop_contents()
+		_separate_blocked_contents()
 	world.queue_redraw()
 	player.carrying_weight = district.weight_location == "carried"
 	player.queue_redraw()
@@ -946,13 +948,13 @@ func _refresh_inventory() -> void:
 		inventory_label.text += "\n结论：" + str(station.OUTCOME_NAMES[station.disposition])
 	_refresh_tools()
 
-func _separate_prop_contents() -> void:
-	if world.prop_blocks_position(player.position):
+func _separate_blocked_contents() -> void:
+	if world.prop_blocks_position(player.position) or world.resident_blocks_position(player.position):
 		player.position = world.separate_from_blocker(player.position)
 		safe_position = player.position
 		road.previous_position = player.position
 	for id: int in markers.points:
-		if world.prop_blocks_position(markers.points[id]):
+		if world.prop_blocks_position(markers.points[id]) or world.resident_blocks_position(markers.points[id]):
 			var occupied: Array[Vector2] = []
 			for other: int in markers.points:
 				if other != id:
@@ -1136,7 +1138,7 @@ func _apply_state(data: Dictionary) -> void:
 	markers.points.clear()
 	for marker: Dictionary in data.markers:
 		var point := Vector2(marker.x, marker.y)
-		if world.tree_blocks_position(point) or world.prop_blocks_position(point):
+		if world.tree_blocks_position(point) or world.prop_blocks_position(point) or world.resident_blocks_position(point):
 			var occupied: Array[Vector2] = []
 			for other: Dictionary in data.markers:
 				if int(other.id) != int(marker.id):
