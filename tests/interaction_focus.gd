@@ -140,7 +140,7 @@ func _journey_focus(focus: Node2D) -> void:
 	_check(game.message_remaining > 0.0 and not feedback.is_empty(), "字号切换前有近期现场反馈")
 	game._set_preference(true, "large_text")
 	await _frames(4)
-	_check(game.hint.text == feedback, "字号重建保留仍在显示的反馈，不短暂变为空白")
+	_check(game.hint.text == feedback, "字号调整保留仍在显示的反馈，不短暂变为空白")
 	_key(KEY_ESCAPE)
 	await _frames(3)
 	_key(KEY_ESCAPE)

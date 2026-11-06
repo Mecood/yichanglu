@@ -31,7 +31,7 @@ func _run() -> void:
 	_check(game.preferences.values.reduced_motion and preload("res://scripts/art.gd").reduced_motion, "减少动效实际传递到角色渲染")
 	_click_button(game.preference_toggles.large_text)
 	await _frames(5)
-	_check(game.preferences.values.large_text and game.settings_panel.visible and paused, "大字号重建界面后仍留在设置")
+	_check(game.preferences.values.large_text and game.settings_panel.visible and paused, "大字号即时调整后仍留在设置")
 	_check(game.preference_labels.master.get_theme_font_size("font_size") > 18, "阅读字号实际放大")
 	await _capture("settings-large-preview")
 	root.size = Vector2i(960, 600)

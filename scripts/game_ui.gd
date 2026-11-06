@@ -72,6 +72,7 @@ static func panel_content(ui: Control) -> VBoxContainer:
 
 static func _hud_label(game: Node, text: String, size: int) -> Label:
 	var label: Label = game._label(text, size)
+	label.remove_meta("reading_font_size")
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", LIGHT_INK)
 	return label
@@ -124,6 +125,7 @@ static func build(game: Node) -> void:
 	footer.offset_top = -78
 	footer.offset_bottom = -20
 	game.hint = game._label("", 18)
+	game.hint.remove_meta("reading_font_size")
 	game.hint.add_theme_font_size_override("font_size", 18)
 	game.hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	game.hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

@@ -279,6 +279,7 @@ func _sync_focus() -> void:
 func _label(text: String, font_size: int) -> Label:
 	var label := Label.new()
 	label.text = text
+	label.set_meta("reading_font_size", font_size)
 	label.add_theme_font_size_override("font_size", roundi(font_size * (1.25 if preferences != null and preferences.values.large_text else 1.0)))
 	if font_size >= 26:
 		label.add_theme_font_override("font", GameUI.Art.font(true))
@@ -1061,33 +1062,26 @@ func _set_preference(value: Variant, key: String) -> void:
 	preferences.apply()
 	_refresh_preference_labels()
 	if key == "large_text":
-		preferences.save()
-		call_deferred("_rebuild_interface")
+		_refresh_reading_size()
 	elif key == "fullscreen":
 		preference_toggles.fullscreen.set_pressed_no_signal(value)
-		preferences.save()
+	else:
+		return
+	var saved: bool = preferences.save()
+	if settings_panel.visible:
+		preference_status.text = preferences.error
+		preference_skip.visible = not saved
 
 func _refresh_preference_labels() -> void:
 	for key: String in preference_labels:
 		preference_labels[key].text = {"master": "总音量", "sfx": "效果音", "ambience": "环境声"}[key] + "   %d%%" % roundi(preferences.values[key] * 100.0)
 
-func _rebuild_interface() -> void:
-	var feedback: String = hint.text
-	$UI/GameInterface.free()
-	tool_buttons.clear()
-	preference_labels.clear()
-	volume_sliders.clear()
-	preference_toggles.clear()
-	_build_ui()
-	hint.text = feedback
-	if road.travelling:
-		_refresh_passage_display()
-	_update_flashlight(player.flashlight_on)
-	_update_markers(3 - markers.points.size())
-	_refresh_inventory()
-	location_label.text = "所在：" + world.location_name(player.position)
-	pause_panel.show()
-	_open_settings()
+func _refresh_reading_size() -> void:
+	var scale: float = 1.25 if preferences.values.large_text else 1.0
+	$UI/GameInterface.theme.default_font_size = roundi(18 * scale)
+	for label: Label in $UI/GameInterface.find_children("*", "Label", true, false):
+		if label.has_meta("reading_font_size"):
+			label.add_theme_font_size_override("font_size", roundi(label.get_meta("reading_font_size") * scale))
 
 func _finish_local_investigation() -> void:
 	if old_record_found and not ending_returned:
