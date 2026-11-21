@@ -19,12 +19,12 @@
     },
     "018": {
       "title": "山口切片验收返工：扫频锚点+铜片可读性+断言补强",
-      "status": "dispatched",
+      "status": "verified",
       "agent_id": "9b038595-2a6e-462c-b92e-701c621618d9",
       "provider": "xingchi",
       "model": "gpt-6.1-sol",
       "created": "2026-11-21",
-      "note": "spec 落盘 tasks/018-scan-shard-fixes/spec.md；发现并修复扫频 radius 锚点真实缺陷（RoadAnomaly/District 在原点导致 scan_reveal 永不触发）"
+      "note": "spec 落盘 tasks/018-scan-shard-fixes/spec.md；发现并修复扫频 radius 锚点真实缺陷（RoadAnomaly/District 在原点导致 scan_reveal 永不触发）。总控独立复核：全量默认 43 套件 0 失败；已打 0.60.0 候选包"
     }
   }
 }

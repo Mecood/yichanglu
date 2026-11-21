@@ -1,7 +1,17 @@
-# 开发状态 — 0.54.2已验收可试玩
+# 开发状态 — 0.60.0 山口切片候选可试玩（0.54.2 旧包保留）
 
-更新日期：2026-11-19（Asia/Shanghai）
+更新日期：2026-11-21（Asia/Shanghai）
 环境：Godot 4.7.2，macOS / Apple M4。
+
+## 0.60.0 重构第一阶段山口切片候选（2026-11-21，新任总控交接后首轮收口）
+
+按 `docs/26_REDESIGN_MASTER_PLAN.md` 第一阶段范围打包：清点间觉醒序章 → 监测点明暗相位与信标锁相 → 停工车间推箱明暗联动 → 旧院冷影与裂隙压制 → 首件奇物定影铜片 → 林岚三阶段 → 手册三页签。
+
+- 手动试玩：[0.60.0 ZIP](../exports/opening-v0.60.0-candidate/manual/YiyuInvestigation-Opening-macOS.zip)，SHA256 `23ef6ccb8aea4db00c1757a30d496cd17be7ba885b78a00b233a6d0086e6e691`。解压后打开“异域调查录 · 主线开篇候选.app”；应用名、bundle 与存档身份沿用 `org.yichanglu.investigation.opening.candidate`，0.54.2 及更早包原样保留。
+- task-016 合入 + task-018 验收返工后，独立复核全量默认 43 套件一次全绿 0 失败（含 stage_one_slice 164、campaign 224、lead_guidance 570、courtyard_access 302）；018 修复见 `tasks/018-scan-shard-fixes/`。
+- 本轮新发现并修复的真实缺陷：扫频按节点原点判定半径导致探测仪永远照不出道路脉络与车间暗线（改为 `occult_anchor_points` 锚点）；铜片拾取提示被信标回收遮挡（一次性奇物让路）；铜片在暗地面过小难辨（28px + 冷青呼吸光晕，尊重减少动效）。
+- 验证边界：启动冒烟通过（headless 90 帧 exit 0、无脚本错误）；ZIP 完整性与 adhoc 签名核对通过。**未做**逐帧画面审阅、签名 ZIP/PCK 字节级核对、独立冷继续、真人试玩、原生 OS 输入、听感、跨设备与 Apple 公证——与 0.54.2 的完整发行验收不等价，定位为"可试玩候选"。
+- task-017 独立验收曾判"不通过"（断言覆盖缺口+铜片可读性），返工项已全部闭环；林岚 A→B→C、灵视脉络/冷影/暗线显形、按 2 扫频、反噬波、铜片提示优先均已由 stage_one_slice 直接断言。
 
 0.54.2普通文书阅读补丁已获总控发行技术与视觉验收，可供试玩。v2浅象牙羊皮卷、固定标题、18px正文净距、6px滚条、卷外44px返回与阅读期间HUD隐藏通过；调查册和组织文件保持。
 

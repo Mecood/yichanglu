@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="异域调查录 · 主线开篇候选"
-config/version="0.54.2"
+config/version="0.60.0"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 run/max_fps=60
