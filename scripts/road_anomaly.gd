@@ -79,6 +79,11 @@ func scan_reveal(seconds: float) -> void:
 	scan_left = maxf(scan_left, seconds)
 	queue_redraw()
 
+func occult_anchor_points() -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	points.assign(MOUTHS.values())
+	return points
+
 # 任一锚定信标落在监测点接缝旁时，以放置时刻的手电明暗锁相；移开全部信标后解锁。
 func refresh_phase_lock(marker_node: Node2D) -> void:
 	var anchored := false

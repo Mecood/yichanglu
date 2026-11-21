@@ -186,6 +186,17 @@ func scan(origin: Vector2) -> bool:
 	var radius: float = float(settings.get("radius", 360.0))
 	scans.append({"origin": origin, "age": 0.0, "radius": radius})
 	for node: Node in get_tree().get_nodes_in_group("occult_reveal"):
-		if node.has_method("scan_reveal") and (node as Node2D).global_position.distance_to(origin) <= radius:
+		if not node.has_method("scan_reveal"):
+			continue
+		var in_range := false
+		if node.has_method("occult_anchor_points"):
+			var anchors: Array[Vector2] = node.occult_anchor_points()
+			for point: Vector2 in anchors:
+				if point.distance_to(origin) <= radius:
+					in_range = true
+					break
+		else:
+			in_range = (node as Node2D).global_position.distance_to(origin) <= radius
+		if in_range:
 			node.scan_reveal(float(settings.get("reveal_seconds", 2.5)))
 	return true

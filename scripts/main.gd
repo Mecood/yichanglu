@@ -2009,6 +2009,9 @@ func _interaction_target() -> Dictionary:
 		if target.is_empty():
 			return {}
 		return {"kind": "prologue", "id": target.id, "label": target.label, "bounds": target.bounds, "badge_point": target.badge_point, "large_text": preferences.values.large_text}
+	var shard: String = world.nearby_activity(player.position)
+	if shard == "copper_shard":
+		return {"kind": "activity", "id": shard, "label": _activity_name(shard), "bounds": _activity_bounds(shard)}
 	var marker_id: int = markers.nearest_marker()
 	if marker_id >= 0:
 		return {"kind": "marker", "id": marker_id, "label": "回收标记 %d" % marker_id, "bounds": Rect2(markers.points[marker_id] - Vector2(14, 25), Vector2(28, 39))}

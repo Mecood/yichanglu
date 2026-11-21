@@ -91,6 +91,7 @@ var post_shade: Node2D
 var fog_sprites: Array[Sprite2D] = []
 var seam_motes: Array[Sprite2D] = []
 var fog_phase: float = 0.0
+var shard_phase: float = 0.0
 var porch_glow: GradientTexture2D
 
 func _ready() -> void:
@@ -272,6 +273,9 @@ func _process(delta: float) -> void:
 	if Art.reduced_motion:
 		return
 	fog_phase = fmod(fog_phase + delta * 0.10, TAU)
+	if props.copper_shard.present:
+		shard_phase = fmod(shard_phase + delta, TAU)
+		props.copper_shard.queue_redraw()
 	for index in fog_sprites.size():
 		var fog := fog_sprites[index]
 		(fog.material as ShaderMaterial).set_shader_parameter("phase", fog_phase)
@@ -345,7 +349,10 @@ func _draw_prop(canvas: CanvasItem, id: String) -> void:
 			canvas.draw_circle(Vector2(0, -5), 5.5, Color("8d7a52"))
 			canvas.draw_arc(Vector2(0, -5), 4.0, 0.0, TAU, 10, Color("3d423b"), 1.0, true)
 		"copper_shard":
-			canvas.draw_texture_rect(SHARD_ICON, Rect2(-11, -13, 22, 22), false)
+			var breath := (sin(shard_phase) + 1.0) * 0.5
+			canvas.draw_circle(Vector2(0, -5), 25.0, Color(0.498, 0.839, 0.816, 0.10 + breath * 0.08))
+			canvas.draw_circle(Vector2(0, -5), 18.0, Color(0.498, 0.839, 0.816, 0.07 + breath * 0.06))
+			canvas.draw_texture_rect(SHARD_ICON, Rect2(-14, -16, 28, 28), false)
 		_:
 			Art.prop(canvas, 14, Rect2(-35, -48, 70, 40))
 

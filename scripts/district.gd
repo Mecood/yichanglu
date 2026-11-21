@@ -147,6 +147,9 @@ func scan_reveal(seconds: float) -> void:
 	scan_left = maxf(scan_left, seconds)
 	queue_redraw()
 
+func occult_anchor_points() -> Array[Vector2]:
+	return [POINTS.factory_A, POINTS.factory_B, POINTS.factory_lamp, hoist.winch.global_position]
+
 # 承台的局部明暗：信标落进 85px 锚圈时，把该台在放置时刻的明暗锁死；信标移走即解锁。
 func dark_of(scale: String) -> bool:
 	if light_locks.has(scale):
