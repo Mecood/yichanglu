@@ -1,0 +1,30 @@
+{
+  "next": 19,
+  "tasks": {
+    "016": {
+      "title": "迭代 1C+1D-2 第一阶段切片合入",
+      "status": "reported",
+      "agent_id": "da061071-e619-4eaa-b368-d0f012295cee",
+      "session_id": "momentous-shift",
+      "created": "2026-11-21",
+      "note": "规则生效前已派发，spec 未落盘；补记为首个任务。状态机：pending → dispatched → reported → verified → archived"
+    },
+    "017": {
+      "title": "验收 task-016 山口切片（只读验证）",
+      "status": "reported",
+      "agent_id": "9d49e0c7-723e-48c2-9f07-66c8b958f62c",
+      "provider": "xingchi",
+      "created": "2026-11-21",
+      "note": "Devin 额度耗尽后的备用线路：星驰 API 中转，codex 系 provider。结论：不通过——430 项全绿但覆盖缺口（灵视脉络/冷影/暗线/反噬波/林岚三阶段/按2扫频/铜片提示），另发现铜片可读性差、扫频到不了脉络的真实缺陷。报告未落盘，结果在 agent 时间线；返工项并入 task-018"
+    },
+    "018": {
+      "title": "山口切片验收返工：扫频锚点+铜片可读性+断言补强",
+      "status": "dispatched",
+      "agent_id": "9b038595-2a6e-462c-b92e-701c621618d9",
+      "provider": "xingchi",
+      "model": "gpt-6.1-sol",
+      "created": "2026-11-21",
+      "note": "spec 落盘 tasks/018-scan-shard-fixes/spec.md；发现并修复扫频 radius 锚点真实缺陷（RoadAnomaly/District 在原点导致 scan_reveal 永不触发）"
+    }
+  }
+}

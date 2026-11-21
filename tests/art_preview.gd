@@ -13,6 +13,7 @@ func _check_pose(name: String) -> void:
 func _run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game

@@ -1,6 +1,8 @@
 extends Node2D
 
 const Art := preload("res://scripts/art.gd")
+const EnvironmentProp := preload("res://scripts/environment_prop.gd")
+const PATH := preload("res://assets/art/slice-path-25d-v1.png")
 
 signal passage_started
 signal passage_progress(opacity: float)
@@ -8,12 +10,17 @@ signal arrived(exit_id: String)
 signal blocked
 signal mode_changed(mode: String)
 
+const GroundCover := preload("res://scripts/ground_cover.gd")
+const SURVEY_MARKS := preload("res://assets/art/yard-v2/survey-ground-marks.png")
+const SURVEY_STAKE := preload("res://assets/art/yard-v2/survey-stake.png")
+const SIDE_RIBBON := preload("res://assets/art/yard-v2/side-ribbon.png")
+const SURVEY_STAKE_RECT := Rect2(-4.75, -41, 20, 43)
 const MOUTHS := {"B": Vector2(700, 1100), "M": Vector2(2120, 510), "O": Vector2(1850, 1450)}
 const EXIT_NAMES := {"B": "调查据点", "M": "道路监测点", "O": "隐藏旧建筑"}
 const LANDING_OFFSET := Vector2(0, 100)
 const BARRIER_SIZE := Vector2(156, 26)
 
-@export_range(1.0, 10.0) var travel_seconds: float = 5.0
+@export_range(0.2, 10.0) var travel_seconds: float = 0.65
 @onready var player: CharacterBody2D = $"../Player"
 var travelling: bool = false
 var waiting_for_release: bool = false
@@ -27,6 +34,11 @@ var previous_position: Vector2
 var relocated: bool = false
 var entrance_mode: String = "natural"
 var mode_at_entry: String = "natural"
+# phase_lock：锚定信标锁住接缝相位（-1 无锁 / 0 锁暗 / 1 锁亮），替代通行时的手电状态。
+var phase_lock: int = -1
+var reveal: float = 0.0
+var scan_left: float = 0.0
+var vein_phase: float = 0.0
 var barrier_shape := CollisionShape2D.new()
 var font: Font
 var cue := AudioStreamPlayer.new()
@@ -50,8 +62,48 @@ func _ready() -> void:
 	barrier_shape.disabled = true
 	barrier.add_child(barrier_shape)
 	add_child(barrier)
+	for exit_id: String in MOUTHS:
+		var mouth: Vector2 = MOUTHS[exit_id]
+		for side: float in [-1.0, 1.0]:
+			# Every crossing keeps its two post collisions but reads as a surveyed seam: stakes, side ribbons and chalk marks.
+			add_child(EnvironmentProp.new(mouth + Vector2(side * 83, 0), SURVEY_STAKE_RECT, Rect2(-4, -4, 8, 8), player, _draw_stake))
+			if exit_id == "B":
+				add_child(GroundCover.new(mouth + Vector2(side * 83, 50), SURVEY_STAKE, Vector2(9.5, 82), player))
+	add_to_group("occult_reveal")
+
+func set_reveal(intensity: float) -> void:
+	reveal = clampf(intensity, 0.0, 1.0)
+	queue_redraw()
+
+func scan_reveal(seconds: float) -> void:
+	scan_left = maxf(scan_left, seconds)
+	queue_redraw()
+
+# 任一锚定信标落在监测点接缝旁时，以放置时刻的手电明暗锁相；移开全部信标后解锁。
+func refresh_phase_lock(marker_node: Node2D) -> void:
+	var anchored := false
+	for marker_id: int in marker_node.points:
+		if (marker_node.points[marker_id] as Vector2).distance_to(MOUTHS["M"]) <= 95.0:
+			anchored = true
+	if anchored:
+		if phase_lock < 0:
+			phase_lock = int(player.flashlight_on)
+	else:
+		phase_lock = -1
+	queue_redraw()
+
+func _draw_stake(canvas: CanvasItem) -> void:
+	canvas.draw_texture_rect(SURVEY_STAKE, SURVEY_STAKE_RECT, false)
+
+func _draw_post(canvas: CanvasItem) -> void:
+	Art.slice_prop(canvas, 6, Rect2(-10, -48, 20, 48))
 
 func _physics_process(delta: float) -> void:
+	scan_left = maxf(0.0, scan_left - delta)
+	if not Art.reduced_motion:
+		vein_phase += delta * 1.7
+	if reveal > 0.3 or scan_left > 0.0:
+		queue_redraw()
 	if travelling:
 		_advance_passage(delta)
 		return
@@ -81,6 +133,8 @@ func _begin_passage(source: String) -> void:
 	mode_at_entry = entrance_mode
 	source_exit = source
 	light_at_entry = player.flashlight_on
+	if source == "M" and phase_lock >= 0:
+		light_at_entry = phase_lock == 1
 	destination = ("B" if light_at_entry else "O") if source == "M" else "M"
 	if source == "M" and entrance_mode == "stabilized":
 		destination = "O"
@@ -146,15 +200,10 @@ func walkable_position(point: Vector2) -> bool:
 func _draw() -> void:
 	for exit_id: String in MOUTHS:
 		var mouth: Vector2 = MOUTHS[exit_id]
-		var active_light: bool = player.flashlight_on if is_instance_valid(player) else true
-		var color := Color("e2c583") if exit_id == "M" and active_light else Color("87c7ce")
-		Art.terrain_patch(self, PackedVector2Array([mouth + Vector2(-72, -96), mouth + Vector2(70, -96), mouth + Vector2(74, -28), mouth + Vector2(72, 56), mouth + Vector2(-70, 56), mouth + Vector2(-74, -15)]), Color("647064"), 137)
-		for y: float in [-72.0, -38.0, 28.0]:
-			draw_line(mouth + Vector2(-67, y), mouth + Vector2(67, y - 2), Color(0.13, 0.20, 0.17, 0.3), 1.5, true)
-		for x: float in [-70.0, 70.0]:
-			for y: float in [-68.0, -24.0, 24.0]:
-				draw_rect(Rect2(mouth + Vector2(x - 5, y - 4), Vector2(10, 14)), Color("35483e"))
-				draw_rect(Rect2(mouth + Vector2(x - 4, y - 5), Vector2(8, 11)), Color("a0a48b"))
+		draw_texture_rect(SURVEY_MARKS, Rect2(mouth - Vector2(74, 96), Vector2(148, 152)), false)
+		for side: float in [-1.0, 1.0]:
+			draw_texture_rect(SIDE_RIBBON, Rect2(mouth + Vector2(side * 83 - 5, -30), Vector2(10, 50)), false)
+		# M keeps its distinct sealed barrier and stabilized markers on top of the survey marks.
 		if exit_id == "M" and entrance_mode == "sealed":
 			draw_rect(Rect2(mouth - BARRIER_SIZE * 0.5, BARRIER_SIZE), Color("b09a77"))
 			for x in range(-70, 65, 25):
@@ -163,19 +212,34 @@ func _draw() -> void:
 			draw_line(mouth + Vector2(-65, 0), mouth + Vector2(65, 0), Color("91d8cb"), 7)
 			draw_rect(Rect2(mouth + Vector2(-94, -15), Vector2(16, 35)), Color("91d8cb"))
 			draw_rect(Rect2(mouth + Vector2(78, -15), Vector2(16, 35)), Color("91d8cb"))
-		elif exit_id == "M" and not active_light:
-			for x in range(-65, 65, 24):
-				draw_line(mouth + Vector2(x, 0), mouth + Vector2(x + 12, 0), color, 4)
-		else:
-			draw_line(mouth + Vector2(-65, -4), mouth + Vector2(65, -4), color, 3)
-			draw_line(mouth + Vector2(-65, 4), mouth + Vector2(65, 4), color, 3)
-		draw_line(mouth + Vector2(0, 65), mouth + Vector2(0, 30), color, 2)
-		draw_line(mouth + Vector2(0, 30), mouth + Vector2(-7, 39), color, 2)
-		draw_line(mouth + Vector2(0, 30), mouth + Vector2(7, 39), color, 2)
-		var title := "道路 ↑" if exit_id == "M" else "返回口 ↑"
-		if exit_id == "M" and entrance_mode != "natural":
-			title = "稳定入口 ↑" if entrance_mode == "stabilized" else "已封闭"
-		draw_string(font, mouth + Vector2(-40, -110), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, color)
+		# The crossing's name no longer floats over the road; the approach prompt at the seam says where it leads.
+	var shown := maxf(reveal, 0.55 if scan_left > 0.0 else 0.0)
+	if shown > 0.3:
+		_draw_phase_veins(shown)
+
+# 灵视/扫频显形下，监测点接缝浮出一条微动的相位脉络，指向当前实际去向。
+func _draw_phase_veins(shown: float) -> void:
+	var mouth: Vector2 = MOUTHS["M"]
+	var lit: bool = (phase_lock == 1) if phase_lock >= 0 else player.flashlight_on
+	var dir: Vector2 = (MOUTHS["B" if lit else "O"] - mouth).normalized()
+	var normal := Vector2(-dir.y, dir.x)
+	var vein := PackedVector2Array()
+	for index: int in 8:
+		var t := float(index) / 7.0
+		vein.append(mouth + dir * (16.0 + t * 140.0) + normal * sin(vein_phase + float(index) * 1.31) * (2.0 + t * 6.0))
+	var color := Color("e4c883") if lit else Color("91d8cb")
+	draw_polyline(vein, Color(color, 0.55 * shown), 2.0, true)
+	var echo := PackedVector2Array()
+	for index: int in 6:
+		var t := float(index) / 5.0
+		echo.append(mouth + dir * (8.0 + t * 74.0) + normal * sin(vein_phase * 1.3 + float(index) * 2.0) * 2.0)
+	draw_polyline(echo, Color(color, 0.28 * shown), 1.0, true)
+
+func to_data() -> Dictionary:
+	return {"phase_lock": phase_lock}
+
+func from_data(data: Variant) -> void:
+	phase_lock = int(data.get("phase_lock", -1)) if data is Dictionary else -1
 
 func set_mode(mode: String) -> void:
 	entrance_mode = mode

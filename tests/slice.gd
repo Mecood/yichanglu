@@ -1,10 +1,26 @@
 extends "res://tests/playthrough.gd"
 
 func _activity_button(prefix: String) -> Button:
+	if game.dialogue.visible:
+		for child in game.dialogue.topics.get_children():
+			if child is Button and child.text.begins_with(prefix):
+				return child
 	for child in game.activity_content.get_children():
 		if child is Button and child.text.begins_with(prefix):
 			return child
+	if game.activity_content.has_meta("overlay"):
+		var overlay := game.activity_content.get_meta("overlay") as Control
+		var footer: HBoxContainer = overlay.get_meta("document_footer") as HBoxContainer if overlay.has_meta("document_footer") else null
+		var fixed_close := footer.get_meta("document_close") as Button if footer != null else null
+		if is_instance_valid(fixed_close) and fixed_close.text.begins_with(prefix):
+			return fixed_close
 	return null
+
+func _dialogue_text() -> String:
+	var text := ""
+	for page: Dictionary in game.dialogue.pages:
+		text += page.text
+	return text
 
 func _interact_at(point: Vector2, keep_document_open: bool = false) -> void:
 	var approach := point
@@ -27,6 +43,12 @@ func _interact_at(point: Vector2, keep_document_open: bool = false) -> void:
 func _resume_fixture(expected_status: String = "valid") -> void:
 	game.get_node("World/RoadAnomaly").cue.stop()
 	game.queue_free()
+	# Let the old UI tree finish deferred layout/redraw callbacks before a new
+	# scene is attached.  One frame is insufficient after repeated dialog/paper
+	# rebuilds in the graphical station journey.
+	await process_frame
+	await process_frame
+	OS.delay_msec(100)
 	await process_frame
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
@@ -47,6 +69,7 @@ func _run() -> void:
 	)
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -63,21 +86,21 @@ func _run() -> void:
 
 func _slice_journey() -> bool:
 	_check(await _walk_to(Vector2(1060, 1050)), "可先走设备棚方向")
-	await _interact_at(Vector2(1260, 1020))
+	await _interact_at(game.world.ACTIVITIES.parts)
 	_check(game.meter_parts_collected and not game.player_has_spatial_meter, "E 取得一套零件")
 	_key(KEY_E)
 	await _frames(2)
 	_check(game.meter_parts_collected, "零件不能重复拾取")
-	await _interact_at(Vector2(370, 1000))
+	await _interact_at(game.world.ACTIVITIES.workbench)
 	_check(game.activity_panel.visible, "工作台打开制作界面")
-	_check(_activity_button("领取").disabled, "未取记录不能领取组件")
+	_check(_activity_button("领取") == null, "尚未亲历道路时不提前展示处理组件")
 	_click_button(_activity_button("组装"))
 	await _frames(3)
 	_check(game.player_has_spatial_meter and _activity_button("组装").disabled, "真实按钮完成制作并禁止重复")
 	game._activity_action("craft")
 	_check(game.player_has_spatial_meter and game.handling_component_location == "unissued", "重复制作不改变组件状态")
 	_key(KEY_ESCAPE)
-	await _interact_at(Vector2(1260, 1020))
+	await _interact_at(game.world.ACTIVITIES.parts)
 	_check("已组装" in game.hint.text and "可回据点工作台组装" not in game.hint.text, "制作后检查空零件箱不再要求重复组装")
 	_check(game._activity_name("parts") == "检查零件空箱", "零件取得后现场提示明确检查空箱")
 	_check(await _walk_to(Vector2(1060, 1050)), "制作后返回山路")
@@ -104,7 +127,7 @@ func _slice_journey() -> bool:
 	await _set_light(true)
 	_check(await _walk_to(Vector2(2120, 500), true), "开灯利用返程捷径")
 	_check(await _arrive_at("B") and game.ending_returned, "带回记录形成局部结尾")
-	await _interact_at(Vector2(370, 1000))
+	await _interact_at(game.world.ACTIVITIES.workbench)
 	_check("可领取" in _activity_button("领取").text, "已经取得记录时组件说明可领取")
 	_click_button(_activity_button("领取"))
 	await _frames(3)
@@ -146,6 +169,7 @@ func _slice_journey() -> bool:
 	_save_resume_case("sealed")
 	await _resume_fixture()
 	_check(game.road.entrance_mode == "sealed" and game.handling_component_location == "installed", "封闭状态恢复")
+	_check(game.road.barrier_shape.get_node("ShadowCaster").visible, "封闭围挡实际参与手电遮挡")
 	await _capture("sealed-preview")
 	_check(await _walk_to(Vector2(2120, 590)), "可接近封闭入口")
 	Input.action_press("move_up")
@@ -159,7 +183,7 @@ func _slice_journey() -> bool:
 	_check("通路关闭" in game.hint.text, "仪器反馈跟随封闭状态")
 	_check(await _walk_to(Vector2(1060, 620)), "封闭后普通山路仍可离开")
 	_check(await _walk_to(Vector2(1060, 1050)), "普通路返回据点方向")
-	await _interact_at(Vector2(370, 1000))
+	await _interact_at(game.world.ACTIVITIES.workbench)
 	_key(KEY_ESCAPE)
 	_check(game.old_record_found and game.player_has_spatial_meter, "封闭不删除既得记录与工具")
 	# natural 状态也逐项验证读档。
@@ -172,6 +196,7 @@ func _slice_journey() -> bool:
 	_save_resume_case("natural")
 	await _resume_fixture()
 	_check(game.road.entrance_mode == "natural" and game.handling_component_location == "inventory", "原状与返还组件可继续")
+	_check(not game.road.barrier_shape.get_node("ShadowCaster").visible, "拆除围挡后不留下隐形阴影")
 	_check(await _walk_to(Vector2(2120, 500), true), "拆除后可重新跨线")
 	_check(await _arrive_at("B"), "拆除后开灯恢复回据点")
 	_check(await _test_storage_edges(), "存档异常测试正常结束")

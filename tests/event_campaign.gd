@@ -48,7 +48,7 @@ func _run() -> void:
 	await _frames(4)
 	_check(game.monitor_installed and game.spatial_meter_upgraded and game.district.hoist.module_taken and game.reservoir.service.cache_taken, "监测台、两种取得物与远距升级同时保留")
 	_check(game.station.disposition == "published", "组合保留真实公开方案")
-	await _interact_at(Vector2(460, 1200))
+	await _interact_at(game.world.ACTIVITIES.expedition)
 	_click_button(_activity_button("前往回声"))
 	await _frames(4)
 	for point in [Vector2(3840, 960), Vector2(4750, 960), Vector2(5050, 1120)]:

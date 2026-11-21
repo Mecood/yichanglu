@@ -9,6 +9,7 @@ func _run() -> void:
 	)
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -31,9 +32,9 @@ func _run() -> void:
 		_check(await _walk_to(point), "沿院内可走空地接近旧箱：%s" % point)
 	await _capture("report-endpoint-world-small-preview")
 	await _interact_at(game.world.ACTIVITIES.archive_endpoint, true)
-	_check(paused and game.document_fact_id == "archive_endpoint" and game.investigation.facts.archive_endpoint == game.world.ARCHIVE_REPORT, "实际 E 打开留存袋并收录同一正文")
-	_check(not game.old_record_found and not game._knows_reservoir() and game.handling_component_location == "unissued", "留存袋不冒充前任路线或发放组件")
-	_check(not game.station.met_shen and "尚未核对发送簿" in game.aftermath.report_evidence() and "不能证明写信人此刻" in game.investigation.facts.archive_endpoint, "先读旧信不宣布当前找到沈砚或完成两端核对")
+	_check(paused and game.document_fact_id == "archive_endpoint" and game.investigation.facts.archive_endpoint == game.world.ARCHIVE_REPORT, "实际 E 打开残页并收录同一正文")
+	_check(not game.old_record_found and game._knows_reservoir() and game.handling_component_location == "unissued", "沈砚残页指明水库去向但不发放组件")
+	_check(not game.station.met_shen and "尚未核对发送簿" in game.aftermath.report_evidence() and "不能证明写信人此刻" in game.investigation.facts.archive_endpoint, "先读残页留存袋不宣布当前找到沈砚或完成发送端核对")
 	_check(game.field_map.landmarks().has("D-04 接收箱"), "实际发现后地图才标出箱位")
 	_check(root.get_visible_rect().encloses(_activity_button("返回现场").get_global_rect()), "新纸本在最低窗口大字下可返回")
 	await _capture("report-endpoint-paper-small-preview")
@@ -59,10 +60,10 @@ func _run() -> void:
 	_check(await _walk_to(Vector2(2120, 500), true) and await _arrive_at("B"), "按原规则回据点")
 	await _interact_at(game.world.ACTIVITIES.briefing)
 	var briefing: String = game.activity_content.get_child(2).text
-	_check("尚未当面找到沈砚" in briefing and "尚未核对发送簿" in briefing, "只有旧信时实际回访交接单，不把旧信当作已找到本人")
+	_check("尚未当面找到沈砚" in briefing and "尚未核对发送簿" in briefing, "只有残页时实际回访交接单，不把残页当作已找到本人")
 	await _capture("report-briefing-receiver-only-small-preview")
 	_key(KEY_ESCAPE)
-	await _interact_at(Vector2(460, 1200))
+	await _interact_at(game.world.ACTIVITIES.expedition)
 	_click_button(_activity_button("前往回声"))
 	await _frames(4)
 	phase = "泵房路线"
@@ -73,16 +74,16 @@ func _run() -> void:
 	for point: Vector2 in [Vector2(4800, 620), Vector2(4790, 210), Vector2(3760, 210), Vector2(3650, 1100), Vector2(3450, 1100)]:
 		_check(await _walk_to(point), "沿长堤实际返回：%s" % point)
 	await _interact_at(Vector2(3450, 1200))
-	await _interact_at(Vector2(460, 1200))
+	await _interact_at(game.world.ACTIVITIES.expedition)
 	_click_button(_activity_button("前往山顶"))
 	await _frames(4)
 	phase = "发送端核对"
 	for point: Vector2 in [Vector2(6650, 250), Vector2(7400, 250), Vector2(7400, 720)]:
 		_check(await _walk_to(point), "无需解实验也可接近沈砚：%s" % point)
 	await _interact_at(Vector2(7680, 720))
-	_check("带来了接收箱留存袋" in game.activity_content.get_child(1).text and "尚未核对发送簿" in game.aftermath.report_evidence(), "人物承认带来的材料，但不提前认定发送端也已核对")
+	_check("带来了接收箱留存袋" in _dialogue_text() and "尚未核对发送簿" in game.aftermath.report_evidence(), "人物承认带来的留存袋，但不提前认定发送端也已核对")
 	_check("已亲自找到沈砚" in game.aftermath.report_evidence() and "不能证明写信人此刻" not in game.aftermath.report_evidence(), "亲自交谈后，当前对照状态承认已经找到人")
-	_check(root.get_visible_rect().encloses(game.activity_content.get_child(0).get_global_rect()), "小窗口新对话初次打开从标题和正文开始")
+	_check(game.dialogue.page_index == 0 and root.get_visible_rect().encloses(game.dialogue.speaker.get_global_rect()), "小窗口新对话初次打开从说话者和首段开始")
 	await _capture("report-shen-early-small-preview")
 	_key(KEY_ESCAPE)
 	await _interact_at(Vector2(8040, 680), true)
@@ -99,7 +100,7 @@ func _run() -> void:
 	await _resume_fixture()
 	_check(game.station.records_read and "已核对两端纸本" not in game.aftermath.report_evidence(), "旧正文实际继续后，已读旗标仍不替代新增端号知识")
 	await _interact_at(Vector2(7680, 720))
-	_check("已核对两端纸本" not in game.activity_content.get_child(1).text, "旧纸本的已读状态不让新人物反馈虚构端号核对")
+	_check("已核对两端纸本" not in _dialogue_text(), "旧纸本的已读状态不让新人物反馈虚构端号核对")
 	_key(KEY_ESCAPE)
 	await _interact_at(Vector2(8040, 680))
 	_check("已核对两端纸本" in game.aftermath.report_evidence(), "旧正文样本实际重读发送簿后才补齐对照")

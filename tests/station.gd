@@ -7,6 +7,7 @@ func _run() -> void:
 	)
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -36,7 +37,7 @@ func _select_outcome(outcome: String) -> void:
 
 func _station_journey() -> void:
 	await _interact_at(Vector2(3450, 1200))
-	await _interact_at(Vector2(460, 1200))
+	await _interact_at(game.world.ACTIVITIES.expedition)
 	_check(not _activity_button("前往山顶").disabled, "水库资料解锁下一地区，未要求原道路处理")
 	_click_button(_activity_button("前往山顶"))
 	await _frames(4)
@@ -56,7 +57,7 @@ func _station_journey() -> void:
 	await _capture("station-calibration-preview")
 	_check(await _walk_to(Vector2(7400, 1000)), "响应窗口内实际穿过屏障到内间")
 	await _interact_at(Vector2(7680, 720))
-	_check(game.station.met_shen and game.activity_panel.visible, "找到沈砚并收录调查中断原因")
+	_check(game.station.met_shen and game.dialogue.visible, "找到沈砚并收录调查中断原因")
 	await _capture("station-shen-preview")
 	_key(KEY_ESCAPE)
 	await _interact_at(Vector2(7800, 1000))
@@ -161,7 +162,7 @@ func _portable_water_journey() -> void:
 	_check(await _walk_to(Vector2(7400, 250)), "研究后可以沿检修栈道离开")
 	_check(await _walk_to(Vector2(6650, 250)), "研究方案保留常规返程")
 	await _interact_at(Vector2(6550, 1200))
-	await _interact_at(Vector2(460, 1200))
+	await _interact_at(game.world.ACTIVITIES.expedition)
 	_click_button(_activity_button("前往回声"))
 	await _frames(4)
 	_mouse(MOUSE_BUTTON_LEFT, player.position + Vector2(40, 0))
@@ -191,7 +192,7 @@ func _portable_water_journey() -> void:
 	_check(await _walk_to(Vector2(4750, 960)), "工具实验后返回桥口")
 	_check(await _walk_to(Vector2(3840, 960)), "桥的永久状态保持，可以返程")
 	await _interact_at(Vector2(3450, 1200))
-	await _interact_at(Vector2(460, 1200))
+	await _interact_at(game.world.ACTIVITIES.expedition)
 	_click_button(_activity_button("前往山顶"))
 	await _frames(4)
 	_check(await _walk_to(Vector2(6650, 250)), "再次到校准站，可重访方案")

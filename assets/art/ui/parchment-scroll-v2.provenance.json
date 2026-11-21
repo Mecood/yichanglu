@@ -1,0 +1,15 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "date": "2026-11-19",
+  "source": "/Users/leeqy/.codex/generated_images/01a1dcec-f359-7f11-95ac-d6271e96dab6/exec-5292c3fa-e60a-49de-88e9-17d14324f1be.png",
+  "sha256": "1a5ca9acfb77665bfac658bd832b88cc044bccf93aa543cc9478eb8992e07757",
+  "purpose": "Controller-provided restrained parchment reading panel for ordinary letters and documents",
+  "prompt_summary": "Single blank landscape 1.48:1 parchment, transparent exterior, orthographic; pale warm ivory vellum with fine fibers, 85% clean writing area; nearly straight sides with sparse tiny irregularities, narrow shallow curled corner lips; no text, borders, seals, stains, burns, scallops, or saturated gold.",
+  "editing": "Original generated RGBA copied unchanged; no raster edits",
+  "validation": {
+    "size": [1526, 1031],
+    "alpha_extrema": [0, 255],
+    "corner_alpha": [1, 0, 2, 0],
+    "status": "Original inspected; controller candidate04 graphical strict exit0, parchment153/0 documents34/0; 0.54.2 release validation pending"
+  }
+}

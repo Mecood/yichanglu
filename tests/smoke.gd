@@ -57,6 +57,7 @@ func _run() -> void:
 	)
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -102,12 +103,12 @@ func _test_movement() -> bool:
 	return true
 
 func _test_input_and_pause() -> bool:
-	player.position = Vector2(650, 1030)
+	player.position = game.world.SIGNS[0] + Vector2(0, 40)
 	game.get_node("World/RoadAnomaly").previous_position = player.position
 	await _frames(3)
 	_key(KEY_E)
 	await _frames(2)
-	_check("调查据点" in game.hint.text, "E 应显示附近路牌信息")
+	_check("调查据点" in game.hint.text and not paused, "E 应显示附近路牌信息")
 	_key(KEY_F)
 	await _frames(2)
 	_check(not player.flashlight_on and "关闭" in game.flashlight_label.text, "F 应切换手电并同步 HUD")
@@ -167,7 +168,8 @@ func _test_road() -> bool:
 	await _frames(3)
 	_key(KEY_E)
 	await _frames(2)
-	_check(game.old_record_found and "另一地区" in game.hint.text, "O 的前任记录可查看")
+	var record: String = game.investigation.facts.get("document_2", "")
+	_check(game.old_record_found and "检修对照" in record and "回声水库" in record and "按 Tab 重读" in game.hint.text, "O 的沈砚纸本可查看并取得水库材料")
 	await _close_document()
 	_key(KEY_E)
 	await _frames(2)

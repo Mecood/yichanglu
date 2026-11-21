@@ -3,6 +3,7 @@ extends "res://tests/playthrough.gd"
 func _run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -11,11 +12,11 @@ func _run() -> void:
 	_check(not game.transition_overlay.visible, "普通探索不显示通行卡片")
 	_check(await _walk_to(Vector2(700, 1200)), "从实际出生点走到据点返回口")
 	_check(await _walk_to(Vector2(700, 1090), true), "实际跨线开始通行")
-	await _frames(80)
+	await _frames(roundi(game.road.travel_seconds * 60.0 * 0.27))
 	_check(game.transition_overlay.visible and game.transition_content.modulate.a > 0.99, "遮罩完全盖住场景时显示通行卡片")
 	_check("调查据点" in game.transition_condition.text and "开启" in game.transition_condition.text and "返回口" in game.transition_condition.text, "卡片显示实际起点与返回口，不混用监测点状态")
 	_check("道路监测点" not in game.transition_condition.text and "隐藏旧建筑" not in game.transition_condition.text, "通行卡片不预告目的地")
-	_check(game.transition_progress.value > 20 and game.transition_progress.value < 40, "进度条跟随五秒实际通行计时")
+	_check(game.transition_progress.value > 20 and game.transition_progress.value < 40, "进度条跟随实际通行计时")
 	await _capture("transit-natural-preview")
 	_key(KEY_ESCAPE)
 	await _frames(2)
@@ -44,7 +45,7 @@ func _run() -> void:
 	_check(not game.transition_overlay.visible, "到达后遮罩和卡片一起消失")
 	await _set_light(false)
 	_check(await _walk_to(Vector2(2120, 500), true), "实际关灯跨入监测点")
-	await _frames(80)
+	await _frames(roundi(game.road.travel_seconds * 60.0 * 0.27))
 	_key(KEY_F)
 	await _frames(3)
 	_check(player.flashlight_on and "关闭" in game.transition_condition.text, "途中切灯不修改入线快照")
@@ -61,7 +62,7 @@ func _run() -> void:
 	game.road.set_mode("stabilized")
 	await _frames(3)
 	_check(await _walk_to(Vector2(2120, 500), true), "稳定入口实际跨线")
-	await _frames(80)
+	await _frames(roundi(game.road.travel_seconds * 60.0 * 0.27))
 	_check("稳定" in game.transition_condition.text and "开启" in game.transition_condition.text, "稳定入口展示实际改造与入线手电，不显示自然条件")
 	await _capture("transit-stable-small-preview")
 	_check(await _arrive_at("O"), "稳定模式下开灯去向保持不变")
@@ -72,7 +73,7 @@ func _run() -> void:
 	game.road.set_mode("sealed")
 	await _frames(3)
 	_check(await _walk_to(Vector2(1850, 1440), true), "监测点封闭时仍能从旧建筑返回")
-	await _frames(80)
+	await _frames(roundi(game.road.travel_seconds * 60.0 * 0.27))
 	_check(game.road.mode_at_entry == "sealed" and "返回口" in game.transition_condition.text and "自然" not in game.transition_condition.text, "封闭状态下的返回通行不冒称自然入口")
 	await _capture("transit-sealed-return-small-preview")
 	_check(await _arrive_at("M"), "封闭状态保留返回口的真实去向")

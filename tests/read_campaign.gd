@@ -19,7 +19,7 @@ func _run() -> void:
 	_check(game.reservoir.bridge_latched and game.reservoir.silenced and game.reservoir.archive_found and game.reservoir.met_keeper, "地区改变、人物和原始记录保留")
 	_check(game.reservoir.gate_open and game.reservoir.pulses.is_empty() and game.reservoir.echo_remaining == 0.0, "固定桥保留，不创造临时回声")
 	_check(player.get_node("Camera2D").limit_left == 3000 and not player.movement_locked and not paused, "恢复镜头与可操作状态")
-	_check(game.markers.points.size() == 2 and game.markers.points[1] == Vector2(525, 1050) and game.markers.points[2] == Vector2(3490, 1100), "两地标记位置与编号恢复")
+	_check(game.markers.points.size() == 2 and game.markers.points[1].is_equal_approx(Vector2(525, 1050)) and game.markers.points[2].is_equal_approx(Vector2(3490, 1100)), "两地标记位置与编号恢复")
 	_check(game.investigation.facts.has("reservoir_archive") and game.district.archive_found and not game.old_record_found, "工厂先行路线记录一致")
 	var before: Vector2 = player.position
 	Input.action_press("move_right")

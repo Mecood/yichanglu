@@ -34,6 +34,7 @@ func _run() -> void:
 	)
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -43,15 +44,15 @@ func _run() -> void:
 		_check(await _walk_to(point), "实际走到工厂闸口西侧：%s" % point)
 	await _check_gate(game.district, false)
 	await _capture("gate-factory-closed-preview")
-	await _interact_at(Vector2(340, 460))
-	await _interact_at(Vector2(520, 400))
-	await _interact_at(Vector2(610, 540))
+	await _interact_at(game.district.POINTS.factory_weight)
+	await _interact_at(game.district.POINTS.factory_A)
+	await _interact_at(game.district.POINTS.factory_lamp)
 	_check(await _walk_to(Vector2(610, 395)), "负载响应后回到同一观察点")
 	await _check_gate(game.district, true)
 	await _capture("gate-factory-open-preview")
 	_check(await _walk_to(Vector2(850, 395)), "收拢的工厂门片不阻挡实际穿行")
-	await _interact_at(Vector2(910, 245))
-	for point: Vector2 in [Vector2(1100, 250), Vector2(1100, 1200), Vector2(460, 1200)]:
+	await _interact_at(game.district.POINTS.factory_archive + Vector2(0, 35))
+	for point: Vector2 in [Vector2(1100, 250), Vector2(1100, 1200), game.world.ROAD[0] + Vector2(0, 150), game.world.ROAD[0], game.world.ACTIVITIES.expedition + Vector2(0, 35)]:
 		_check(await _walk_to(point), "取得档案后回出发牌：%s" % point)
 	_key(KEY_E)
 	await _frames(3)
@@ -121,7 +122,7 @@ func _run() -> void:
 	for point: Vector2 in [Vector2(4800, 620), Vector2(4800, 960), Vector2(3840, 960), Vector2(3450, 1100)]:
 		_check(await _walk_to(point), "沿固定桥正常返程：%s" % point)
 	await _interact_at(Vector2(3450, 1200))
-	await _interact_at(Vector2(460, 1200))
+	await _interact_at(game.world.ACTIVITIES.expedition)
 	_click_button(_activity_button("前往山顶"))
 	await _frames(4)
 	phase = "山顶屏障闸"

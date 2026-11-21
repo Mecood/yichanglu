@@ -1,9 +1,14 @@
 extends RefCounted
 
+const Prologue := preload("res://scripts/prologue.gd")
+const ChapterOne := preload("res://scripts/chapter_one.gd")
+const FirstVerification := preload("res://scripts/first_verification.gd")
 const District := preload("res://scripts/district.gd")
+const InvestigationLog := preload("res://scripts/investigation_log.gd")
 const Reservoir := preload("res://scripts/reservoir.gd")
 const Station := preload("res://scripts/station.gd")
-const FORMAT_VERSION: int = 3
+# Format 4 adds the party (loadout, skills, overload) and current mysteries; 1-3 still load with defaults.
+const FORMAT_VERSION: int = 4
 const MAX_SAVE_BYTES: int = 262144
 
 var path: String
@@ -35,7 +40,7 @@ func _read(file_path: String) -> Dictionary:
 	if not wrapper is Dictionary or not wrapper.get("payload") is String:
 		return {"status": "corrupt", "data": {}}
 	var version: Variant = wrapper.get("version")
-	if not (version is int or version is float) or version != 1 and version != 2 and version != FORMAT_VERSION:
+	if not (version is int or version is float) or int(version) != version or int(version) not in [1, 2, 3, FORMAT_VERSION]:
 		return {"status": "corrupt", "data": {}}
 	var body: String = wrapper.payload
 	if wrapper.get("checksum") != body.sha256_text():
@@ -47,6 +52,10 @@ func _read(file_path: String) -> Dictionary:
 
 func valid_data(data: Variant) -> bool:
 	if not data is Dictionary:
+		return false
+	if data.has("party") and not preload("res://scripts/party_system.gd").valid_data(data.party):
+		return false
+	if data.has("mysteries") and not preload("res://scripts/mystery_log.gd").valid_data(data.mysteries):
 		return false
 	for key in ["old_record_found", "meter_parts_collected", "player_has_spatial_meter", "ending_returned"]:
 		if not data.get(key) is bool:
@@ -109,8 +118,26 @@ func valid_data(data: Variant) -> bool:
 		if not is_finite(id) or id != float(int(id)) or int(id) not in [1, 2, 3] or int(id) in ids:
 			return false
 		ids.append(int(id))
+	if data.has("opening"):
+		if not Prologue.valid_data(data.opening):
+			return false
+		var point: Variant = data.opening.get("player")
+		if not point is Dictionary:
+			return false
+		for axis: String in ["x", "y"]:
+			if not (point.get(axis) is int or point.get(axis) is float) or not is_finite(float(point[axis])):
+				return false
+		if not Prologue.SAVE_RECT.grow(-12).has_point(Vector2(point.x, point.y)):
+			return false
 	var log_data: Variant = data.get("investigation")
-	if not log_data is Dictionary or not log_data.get("facts") is Dictionary or log_data.facts.size() > 128:
+	if not log_data is Dictionary or not log_data.get("facts") is Dictionary:
+		return false
+	# Permanent handoffs reserve their own slots; ordinary facts keep their capacity.
+	var opened: bool = log_data.facts.has(InvestigationLog.COURTYARD_GATE_FACT)
+	var delivered: int = 0
+	for fact: String in InvestigationLog.MATERIAL_FACTS + InvestigationLog.MAINLINE_FACTS + InvestigationLog.CHAPTER_FACTS.keys():
+		delivered += int(log_data.facts.has(fact))
+	if log_data.facts.size() - int(opened) - delivered > 128 or (opened and not log_data.facts.has("visited_O")):
 		return false
 	for key: Variant in log_data.facts:
 		if not key is String or not log_data.facts[key] is String or log_data.facts[key].length() > 2048:
@@ -130,6 +157,37 @@ func valid_data(data: Variant) -> bool:
 			return false
 	if data.has("district") and data.district.shared_evidence and log_data.total_passages < 1:
 		return false
+	for fact: String in InvestigationLog.MATERIAL_FACTS:
+		if log_data.facts.has(fact):
+			if not (data.old_record_found or data.get("district", {}).get("archive_found", false)):
+				return false
+			if fact == "lan_materials" and not data.get("district", {}).get("met_lan", false):
+				return false
+			if fact == "keeper_materials" and not data.get("reservoir", {}).get("met_keeper", false):
+				return false
+	if log_data.facts.has("shen_handover"):
+		if not log_data.facts.has("keeper_materials") or not data.get("reservoir", {}).get("archive_found", false) or not data.get("station", {}).get("met_shen", false) or not data.get("station", {}).get("records_read", false):
+			return false
+	for fact: String in InvestigationLog.MAINLINE_FACTS:
+		if log_data.facts.has(fact) and log_data.facts[fact].strip_edges().is_empty():
+			return false
+	var prerequisites := {"help_dispatched": "shen_handover", "help_courier": "help_dispatched", "contact_reply": "help_courier", "clearance_register": "contact_reply", "meeting_prepared": "clearance_register", "meeting_notified": "meeting_prepared", "liaison_met": "meeting_notified", "object_provenance": "liaison_met", "perception_verified": "object_provenance"}
+	for fact: String in prerequisites:
+		if log_data.facts.has(fact) and not log_data.facts.has(prerequisites[fact]):
+			return false
+	if not ChapterOne.valid_data(data.get("chapter_one", ChapterOne.DEFAULTS), log_data.facts):
+		return false
+	if not FirstVerification.valid_data(data.get("verification", FirstVerification.DEFAULTS), log_data.facts):
+		return false
+	if data.get("verification", {}).get("active", false) and data.get("region", "district") != "reservoir":
+		return false
+	if data.has("opening") and not data.opening.departed:
+		if data.get("region", "district") != "district" or data.current_exit != "B" or data.old_record_found or data.meter_parts_collected or data.selected_tool != "marker" or not markers.is_empty() or not log_data.facts.is_empty() or log_data.total_passages != 0 or not log_data.returns_seen.is_empty():
+			return false
+		for state: String in ["district", "reservoir", "station"]:
+			var defaults: Dictionary = {"district": District.DEFAULTS, "reservoir": Reservoir.DEFAULTS, "station": Station.DEFAULTS}[state]
+			if data.get(state, defaults) != defaults:
+				return false
 	return log_data.passages.size() <= log_data.total_passages and log_data.condition_counts.on + log_data.condition_counts.off <= log_data.total_passages
 
 func _point_valid(point: Variant) -> bool:

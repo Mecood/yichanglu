@@ -8,12 +8,14 @@ func _expect_hint(fragment: String) -> void:
 func _run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
 	player = game.player
 	await _frames(4)
-	_check(await _walk_to(Vector2(1000, 1080)), "新开局实际走到没有交互物件的山路")
+	_check(await _walk_to(Vector2(1000, 1120)), "新开局实际走到没有交互物件的山路")
+	_check(game.world.nearby_sign(player.position) == -1, "测试点不在路牌交互范围")
 	await _expect_hint("西北停工车间")
 	_check("校准站" not in game.hint.text and "水库" not in game.hint.text, "未取得路线不提前发布其他地区目标")
 	# 以下明确布置进度边界；campaign 另从新调查实际取得这些线索。
@@ -72,7 +74,7 @@ func _run() -> void:
 	await _expect_hint("封存集中校准器")
 	await _capture("exploration-restored-small-preview")
 	game._travel_region("district")
-	_check(await _walk_to(Vector2(1000, 1080)), "方案确定后实际回到山口空地")
+	_check(await _walk_to(Vector2(1000, 1120)), "方案确定后实际回到山口空地")
 	await _expect_hint("封存集中校准器")
 	_check("校准站停止" in game.hint.text and "本站停止" not in game.hint.text, "跨地区提示明确封存的是校准站，不误称当地设备停用")
 	game._travel_region("reservoir")

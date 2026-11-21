@@ -3,6 +3,7 @@ extends "res://tests/slice.gd"
 func _run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -15,7 +16,7 @@ func _run() -> void:
 	_key(KEY_ESCAPE)
 	root.size = Vector2i(960, 600)
 	await _frames(3)
-	for point: Vector2 in [Vector2(1060, 1200), Vector2(1100, 250), Vector2(910, 245)]:
+	for point: Vector2 in [Vector2(1060, 1200), Vector2(1100, 250), game.district.POINTS.factory_archive + Vector2(0, 35)]:
 		_check(await _walk_to(point), "无需前置条件沿检修口抵达档案：%s" % point)
 	_key(KEY_E)
 	await _frames(3)
@@ -66,7 +67,7 @@ func _run() -> void:
 	await _close_document()
 	_key(KEY_TAB)
 	await _frames(3)
-	_check(game.journal_panel.visible and "前任记录" in game.journal_text.text and "停工事故档案" in game.journal_text.text, "现场阅读后日志仍保留已收录正文")
+	_check(game.journal_panel.visible and "沈砚留存纸本" in game.journal_text.text and "最后三夜值班簿" in game.journal_text.text, "现场阅读后日志仍保留已收录正文")
 	_key(KEY_TAB)
 	game.road.cue.stop()
 	game.queue_free()

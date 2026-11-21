@@ -10,6 +10,7 @@ func _run() -> void:
 	)
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -75,7 +76,9 @@ func _handoff_journey() -> void:
 	_check(game._save_progress(), "读完交接单后可以保存")
 	await _resume_fixture()
 	_check(game.aftermath.nearby_activity(Vector2(600, 1320)) == "aftermath", "旧结构存档中的方案直接恢复派生交互，无新增存档旗标")
-	await _interact_at(Vector2(460, 1200))
+	_check(await _walk_to(Vector2(560, 1050)), "从交接板沿西侧通道绕过据点返回线")
+	await _interact_at(game.world.ACTIVITIES.expedition)
+	_check(game.activity_id == "expedition" and not game.road.travelling, "普通走到出发牌，不误入异常返回口")
 	_click_button(_activity_button("前往回声"))
 	await _frames(4)
 	await _interact_at(Vector2(3590, 1320))
@@ -83,7 +86,9 @@ func _handoff_journey() -> void:
 	_check(game.field_map.landmarks().has("码头 · 交接单"), "水库图注合并交接位置，不挤出相邻文字")
 	_key(KEY_ESCAPE)
 	await _interact_at(Vector2(3450, 1200))
-	await _interact_at(Vector2(460, 1200))
+	_check(await _walk_to(Vector2(560, 1050)), "水库返程后仍沿西侧通道走向出发牌")
+	await _interact_at(game.world.ACTIVITIES.expedition)
+	_check(game.activity_id == "expedition" and not game.road.travelling, "再次普通到达出发牌，保留原异常道路规则")
 	_click_button(_activity_button("前往山顶"))
 	await _frames(4)
 	await _interact_at(Vector2(6690, 1320))
@@ -104,7 +109,7 @@ func _late_report_journey() -> void:
 	for point: Vector2 in [Vector2(1850, 1605), Vector2(2300, 1605)]:
 		_check(await _walk_to(point), "晚到时仍可从院内抵达旧箱：%s" % point)
 	await _interact_at(game.world.ACTIVITIES.archive_endpoint, true)
-	_check(game.document_fact_id == "archive_endpoint" and "已核对两端纸本" in game.aftermath.report_evidence(), "先读发送簿、再来旧箱也可形成同一对照")
+	_check(game.document_fact_id == "archive_endpoint" and "沈砚" in game.investigation.facts.archive_endpoint, "晚到旧院仍收录沈砚实验残页原文")
 	_check(not game.old_record_found and game.station.disposition == "sealed", "新增现场不替代前任路线奖励，不改变已选方案")
 	await _capture("report-late-paper-preview")
 	await _close_document()
@@ -113,12 +118,12 @@ func _late_report_journey() -> void:
 	await _set_light(true)
 	_check(await _walk_to(Vector2(2120, 500), true) and await _arrive_at("B"), "实际回到据点查看更新交接")
 	await _interact_at(Vector2(600, 1320))
-	_check(game.activity_id == "aftermath" and "已核对两端纸本" in game.activity_content.get_child(2).text, "真实据点告示显示补取得的两端对照")
+	_check(game.activity_id == "aftermath" and "报告对照" in game.activity_content.get_child(2).text, "真实据点告示显示补取得残页后的对照状态")
 	await _capture("report-late-handoff-preview")
 	_key(KEY_ESCAPE)
 	_check(game._save_progress(), "终章后补取得证据正常保存")
 	await _resume_fixture()
-	_check(game.investigation.facts.has("archive_endpoint") and "已核对两端纸本" in game.aftermath.summary(), "晚到的对照随原方案继续")
+	_check(game.investigation.facts.has("archive_endpoint") and "报告对照" in game.aftermath.summary(), "晚到的残页随原方案继续")
 
 func _derived_boundaries() -> void:
 	var saved: Dictionary = game._snapshot()

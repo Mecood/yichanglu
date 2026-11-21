@@ -2,6 +2,7 @@
 .DS_Store
 exports/
 *.log
+__pycache__/
 
 # Keep project docs/tests even when global Git rules ignore these names.
 !docs/

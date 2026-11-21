@@ -3,6 +3,7 @@ extends "res://tests/slice.gd"
 func _run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -76,8 +77,8 @@ func _factory_restore_cases() -> void:
 		var opened: bool = location != "rack"
 		_check(game.store.write_progress(data), "构造工厂门洞位置与持久负载：" + location)
 		await _resume_fixture()
-		var expected: Vector2 = centre if opened else game.road.MOUTHS.B + game.road.LANDING_OFFSET
-		_check(player.position == expected, "按实际持久负载保留位置或安全回退：" + location)
+		var safe: bool = player.position == centre if opened else (game.world.walkable_position(player.position) and player.position.distance_to(centre) <= 64.0 and not game.district.GATE.grow(14).has_point(player.position))
+		_check(safe, "按实际持久负载保留原位或回退同间安全地面：" + location)
 		_check(game.district.gate_open == opened and game.district.weight_location == location, "工厂门态与保存负载恢复一致：" + location)
 		if opened and player.position == centre:
 			if location == "source":

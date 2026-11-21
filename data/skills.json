@@ -1,0 +1,6 @@
+{
+  "spirit_sight": {"name": "灵视感知", "kind": "active", "summary": "按住右键或空格看见常人看不见的脉络与冷影；越看越耗心神。", "overload_cost": 10.0, "cooldown": 0.0, "unlock_flag": ""},
+  "focus_beam": {"name": "聚光驱散", "kind": "active", "summary": "开灯时按住左键把光收成一束，冷影会在光里慢慢散开。", "overload_cost": 0.0, "cooldown": 0.0, "unlock_flag": ""},
+  "phase_lock": {"name": "相位定影", "kind": "active", "summary": "尚未领会。", "overload_cost": 15.0, "cooldown": 8.0, "unlock_flag": "skill_phase_lock"},
+  "deep_resonance": {"name": "深层共鸣", "kind": "passive", "summary": "尚未领会。", "overload_cost": 0.0, "cooldown": 0.0, "unlock_flag": "skill_deep_resonance"}
+}

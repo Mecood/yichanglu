@@ -1,7 +1,7 @@
 extends RefCounted
 
 const Art := preload("res://scripts/art.gd")
-const DEFAULTS := {"master": 0.9, "sfx": 0.9, "ambience": 0.65, "fullscreen": false, "reduced_motion": false, "large_text": false}
+const DEFAULTS := {"master": 0.9, "sfx": 0.9, "ambience": 0.65, "fullscreen": false, "reduced_motion": false, "large_text": false, "lead_guide": true, "sight_toggle": false}
 var values: Dictionary = DEFAULTS.duplicate()
 var path: String
 var error: String = ""

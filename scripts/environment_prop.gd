@@ -5,6 +5,7 @@ var footprint: Rect2
 var player: CharacterBody2D
 var painter: Callable
 var present := true
+var baked_shadow := false
 
 func _init(point: Vector2, image_bounds: Rect2, base: Rect2, actor: CharacterBody2D, drawing: Callable) -> void:
 	position = point
@@ -16,12 +17,13 @@ func _init(point: Vector2, image_bounds: Rect2, base: Rect2, actor: CharacterBod
 func _ready() -> void:
 	collision_layer = 1 if present else 0
 	collision_mask = 0
-	var collision := CollisionShape2D.new()
-	var shape := RectangleShape2D.new()
-	shape.size = footprint.size
-	collision.shape = shape
-	collision.position = footprint.get_center()
-	add_child(collision)
+	if footprint.size != Vector2.ZERO:
+		var collision := CollisionShape2D.new()
+		var shape := RectangleShape2D.new()
+		shape.size = footprint.size
+		collision.shape = shape
+		collision.position = footprint.get_center()
+		add_child(collision)
 	add_to_group("prop_bodies")
 	_process(0.0)
 
@@ -43,7 +45,8 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	draw_ellipse(Vector2(footprint.get_center().x + 2, footprint.end.y + 3), footprint.size.x * 0.6, 4.0, Color(0.03, 0.07, 0.05, 0.25))
+	if not baked_shadow:
+		preload("res://scripts/art.gd").soft_shadow(self, Rect2(Vector2(footprint.get_center().x - footprint.size.x * 0.65 + 6, footprint.end.y - 2), Vector2(footprint.size.x * 1.3, 14)))
 	painter.call(self)
 
 func blocks_point(point: Vector2) -> bool:
@@ -54,5 +57,8 @@ func can_interact(point: Vector2, reach: float) -> bool:
 	if not present or point.distance_to(global_position) > reach:
 		return false
 	var ray := PhysicsRayQueryParameters2D.create(point, global_position, 1)
-	ray.exclude = [get_rid()]
+	var excluded: Array[RID] = [get_rid()]
+	for crate: Node in get_tree().get_nodes_in_group("push_crates"):
+		excluded.append((crate as PhysicsBody2D).get_rid())
+	ray.exclude = excluded
 	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()

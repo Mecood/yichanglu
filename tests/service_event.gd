@@ -7,6 +7,7 @@ func _run() -> void:
 	)
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -15,6 +16,7 @@ func _run() -> void:
 	await _departure()
 	await _service_journey()
 	await _upgrade_journey()
+	await _water_readings_journey()
 	await _service_boundaries()
 	game.road.cue.stop()
 	game.reservoir.cue.stop()
@@ -79,16 +81,16 @@ func _service_journey() -> void:
 	_check(game.region == "district", "完成支线后正常返回据点")
 
 func _upgrade_journey() -> void:
-	await _interact_at(Vector2(370, 1000))
+	await _interact_at(game.world.ACTIVITIES.workbench)
 	_check(_activity_button("加装").disabled, "只有接收头、没有仪器时不能安装")
 	_key(KEY_ESCAPE)
-	await _interact_at(Vector2(1260, 1020))
-	await _interact_at(Vector2(370, 1000))
+	await _interact_at(game.world.ACTIVITIES.parts)
+	await _interact_at(game.world.ACTIVITIES.workbench)
 	_click_button(_activity_button("组装"))
 	await _frames(3)
 	_check(game.player_has_spatial_meter and not _activity_button("加装").disabled, "制作仪器后可使用先前收集的接收头")
 	_key(KEY_ESCAPE)
-	await _interact_at(Vector2(1260, 1020))
+	await _interact_at(game.world.ACTIVITIES.parts)
 	_check("已组装" in game.hint.text and game._activity_name("parts") == "检查零件空箱", "已组装后回访零件箱，动作和反馈不再要求重做")
 	await _walk_to_meter_position()
 	_key(KEY_2)
@@ -97,7 +99,7 @@ func _upgrade_journey() -> void:
 	_check("走近" in game.hint.text and not game.investigation.facts.has("measurement_natural_true"), "原仪器无法在两百像素外读取接缝")
 	for point in [Vector2(1060, 710), Vector2(1060, 1000)]:
 		_check(await _walk_to(point), "沿普通道路回到据点 %s" % point)
-	await _interact_at(Vector2(370, 1000))
+	await _interact_at(game.world.ACTIVITIES.workbench)
 	_click_button(_activity_button("加装"))
 	await _frames(3)
 	_check(game.spatial_meter_upgraded and _activity_button("加装").disabled, "实际按钮加装一次后禁用")
@@ -119,10 +121,95 @@ func _walk_to_meter_position() -> void:
 	for point in [Vector2(1060, 1000), Vector2(1060, 620), Vector2(2120, 710)]:
 		_check(await _walk_to(point), "沿安全路线抵达接缝南侧 %s" % point)
 
+func _water_readings_journey() -> void:
+	for point: Vector2 in [Vector2(1060, 710), Vector2(1060, 1000), Vector2(460, 1000)]:
+		_check(await _walk_to(point), "带着实际升级的仪器返回出发台：%s" % point)
+	await _interact_at(game.world.ACTIVITIES.expedition)
+	_click_button(_activity_button("前往回声"))
+	await _frames(4)
+	# 明确保留一条目标未知的旧版记录，不能从中补造七个设备读数。
+	var legacy := "水库测距读数：声路已消音。"
+	game.investigation.add_fact("reservoir_measurement", legacy)
+	var water: Node2D = game.reservoir
+	for point: Vector2 in [Vector2(3800, 1100), Vector2(3800, 920), Vector2(3840, 920)]:
+		_check(await _walk_to(point), "从西岸钟的北侧接近，避开钟座：%s" % point)
+	_key(KEY_E)
+	await _frames(3)
+	_key(KEY_2)
+	await _read_water(Vector2(3840, 960))
+	_check("本钟在途回声 1" in game.hint.text, "钟口读数对应本钟实际发出的回声")
+	await _read_water(Vector2(4050, 920))
+	_check("西岸收音台" in game.hint.text and "未响应" in game.hint.text and "在途回声 0" in game.hint.text, "发往东岸的回声不被误报为西岸正在接收")
+	_check(game.investigation.facts.has("reservoir_measurement_bell_west") and game.investigation.facts.has("reservoir_measurement_receiver_west"), "钟口与收音台读数分别保留，不互相覆盖")
+	await _frames(80)
+	_check(await _walk_to(Vector2(4400, 920)), "在实际回声窗口内走到东岸收音台旁")
+	await _read_water(Vector2(4460, 920))
+	_check("东岸收音台：响应" in game.hint.text and water.echo_remaining > 0.0, "接收台亮起时测得实际窗口，而非电路待机")
+	await _capture("water-meter-east-active-preview")
+	_check(await _walk_to(Vector2(4240, 920)), "回到已打开的桥闸门洞")
+	await _frames(210)
+	_check(water.gate_open and water.safety_hold and water.echo_remaining == 0.0, "窗口结束时实际保持门洞防夹")
+	await _read_water(Vector2(4240, 920))
+	_check("防夹保持" in game.hint.text, "测距说明防夹保持，不把仍开着的门说成待机")
+	await _capture("water-meter-safety-hold-preview")
+	for point: Vector2 in [Vector2(4790, 920), Vector2(4790, 1020)]:
+		_check(await _walk_to(point), "离开门洞后从侧面接近东岸钟：%s" % point)
+	_key(KEY_E)
+	await _frames(3)
+	for point: Vector2 in [Vector2(4840, 1020), Vector2(4840, 1110)]:
+		_check(await _walk_to(point), "在回声抵达前走近消音闸：%s" % point)
+	_key(KEY_E)
+	await _frames(3)
+	_check(water.silenced and not water.pulses.is_empty(), "真实合闸时旧回声尚在传播，不取消已经发出的信号")
+	await _read_water(Vector2(4750, 1000))
+	_check("声路已消音" in game.hint.text and "本钟在途回声 1" in game.hint.text, "消音只改变新发送，钟口仍能测得旧回声在途")
+	for point: Vector2 in [Vector2(4700, 1110), Vector2(4700, 920), Vector2(4140, 920)]:
+		_check(await _walk_to(point), "沿实体桥面追踪已发出的回声：%s" % point)
+	await _read_water(Vector2(4050, 920))
+	_check(water.silenced and water.echo_remaining > 0.0 and "西岸收音台：响应" in game.hint.text, "声路消音后仍如实测得先前发出的回声抵达")
+	await _capture("water-meter-west-muted-preview")
+	_check(await _walk_to(Vector2(5140, 940)), "穿过实际已开启的桥闸与固定检修笼入口")
+	await _read_water(Vector2(5260, 940))
+	_check(water.service.latched and water.service.remaining == 0.0 and "检修笼收音台：未响应" in game.hint.text, "撑杆固定笼门不能冒充收音台正在响应")
+	await _capture("water-meter-cage-fixed-preview")
+	for point: Vector2 in [Vector2(5050, 940), Vector2(5050, 1300), Vector2(4880, 1300)]:
+		_check(await _walk_to(point), "从笼外走向分线器：%s" % point)
+	await _read_water(Vector2(4880, 1360))
+	_check("回声分线器：接向桥闸" in game.hint.text, "分线器有独立身份和实际接线读数")
+	var before_repeat: Dictionary = game.investigation.to_data()
+	await _read_water(Vector2(4880, 1360))
+	_check(game.investigation.to_data() == before_repeat, "重复测量同一设备不新增重复记录")
+	for id: String in ["bell_west", "bell_east", "receiver_west", "receiver_east", "gate", "service_receiver", "service_route"]:
+		_check(game.investigation.facts.has("reservoir_measurement_" + id), "七个实际测量目标独立保留：" + id)
+	_check(game.investigation.facts.get("reservoir_measurement", "") == legacy, "旧版目标未知的读数原文保留，不被新设备测量改写")
+	var readings: Dictionary = game.investigation.facts.duplicate()
+	_check(game._save_progress(), "七设备读数与旧记录可按原格式保存")
+	await _resume_fixture()
+	_check(game.investigation.facts == readings and game.reservoir.echo_remaining == 0.0, "继续保留历史读数，但不补造当前回声窗口")
+	_key(KEY_TAB)
+	await _frames(3)
+	_click_button(game.journal_filters.experiments)
+	await _frames(3)
+	_check("西岸钟口" in game.journal_text.text and "东岸钟口" in game.journal_text.text and "东岸收音台" in game.journal_text.text and "检修笼收音台" in game.journal_text.text, "实际实验分类可以对照不同设备，非仅最后一次读数")
+	game.journal_text.get_v_scroll_bar().value = game.journal_text.get_v_scroll_bar().max_value
+	await _frames(3)
+	await _capture("water-meter-comparison-records-preview")
+	_key(KEY_TAB)
+	await _interact_at(Vector2(4840, 1150))
+	await _interact_at(Vector2(4750, 1000))
+	for point: Vector2 in [Vector2(4700, 1040), Vector2(4700, 940), Vector2(3840, 940)]:
+		_check(await _walk_to(point), "恢复声路后实际过桥返程：%s" % point)
+	await _interact_at(Vector2(3450, 1200))
+	_check(game.region == "district" and not game.reservoir.silenced, "读数流程结束后从码头返回，原规则保持")
+
+func _read_water(point: Vector2) -> void:
+	_mouse(MOUSE_BUTTON_LEFT, point)
+	await _frames(3)
+
 func _service_boundaries() -> void:
 	var store := preload("res://scripts/save_store.gd").new(fixture_path)
 	var saved: Dictionary = game._snapshot()
-	_check(JSON.parse_string(FileAccess.get_file_as_string(fixture_path)).version == 3, "新增字段使用第三版封装，防止旧客户端静默丢弃状态")
+	_check(JSON.parse_string(FileAccess.get_file_as_string(fixture_path)).version == preload("res://scripts/save_store.gd").FORMAT_VERSION and preload("res://scripts/save_store.gd").FORMAT_VERSION == 4, "新增字段使用当前第四版封装（小队与疑点），防止旧客户端静默丢弃状态")
 	for field in ["meter", "cache", "route", "latch"]:
 		var invalid := saved.duplicate(true)
 		match field:
@@ -147,8 +234,8 @@ func _service_boundaries() -> void:
 	# 以下直接布置边界，独立于上面的真实步行与按钮流程。
 	await _meter_feedback_boundaries()
 	_place(Vector2(680, 400))
-	game._measure(Vector2(520, 400))
-	game._measure(Vector2(850, 400))
+	game._measure(game.district.POINTS.factory_A)
+	game._measure(game.district.POINTS.factory_B)
 	_check(game.investigation.facts.has("site_measurement_district_A") and game.investigation.facts.has("site_measurement_district_B"), "远距 A、B 读数分别保留，不相互覆盖")
 	game.reservoir.archive_found = true
 	game._travel_region("station")
@@ -156,19 +243,22 @@ func _service_boundaries() -> void:
 	player.get_node("Camera2D").reset_smoothing()
 	player.get_node("Camera2D").force_update_scroll()
 	await _frames(4)
-	_check(root.get_visible_rect().has_point(root.get_canvas_transform() * Vector2(7100, 700)), "校准站超距点击目标确实在视口内")
 	game.station.response_on = 3.0
 	game.station.response_off = 5.0
 	game._measure(Vector2(7100, 800))
 	game._measure(Vector2(7100, 1200))
 	_check("3.0" in game.investigation.facts.get("site_measurement_station_upper", "") and "5.0" in game.investigation.facts.get("site_measurement_station_lower", ""), "远距工具可同时读取两台真实响应，记录分别保留")
+	_place(Vector2(6840, 1000))
+	player.get_node("Camera2D").force_update_scroll()
+	await _frames(4)
+	_check(root.get_visible_rect().has_point(root.get_canvas_transform() * Vector2(7100, 800)), "近镜头下仍选取视口内的真实超距目标")
 	_key(KEY_2)
 	var recorded: Dictionary = game.investigation.to_data()
-	_mouse(MOUSE_BUTTON_LEFT, Vector2(7100, 700))
+	_mouse(MOUSE_BUTTON_LEFT, Vector2(7100, 800))
 	await _frames(3)
 	_check("230" in game.hint.text and game.investigation.to_data() == recorded, "跨到校准站后仍按当前范围拒绝超距，不覆盖响应读数")
 	game._travel_region("reservoir")
-	_place(Vector2(4750, 1000))
+	_place(Vector2(4910, 1000))
 	player.get_node("Camera2D").reset_smoothing()
 	player.get_node("Camera2D").force_update_scroll()
 	await _frames(4)
@@ -206,6 +296,8 @@ func _service_boundaries() -> void:
 	_check(water.pulses.is_empty() and not water.service.gate_open, "便携发射器同样遵守消音，不能跳过现场条件")
 	water.silenced = false
 	_mouse(MOUSE_BUTTON_LEFT, Vector2(4750, 1000))
+	var bell_reading: Dictionary = game._meter_reading(Vector2(4750, 1000))
+	_check(not water.pulses.is_empty() and "本钟在途回声 0" in str(bell_reading.get("reading", "")), "便携回声不冒充固定钟发出的回声")
 	await _frames(80)
 	_check(water.service.gate_open and not water.gate_open, "便携发射器使用当前分线目标，打开检修笼")
 	_place(Vector2(5129, 940))
@@ -252,10 +344,10 @@ func _meter_feedback_boundaries() -> void:
 	camera.reset_smoothing()
 	camera.force_update_scroll()
 	await _frames(4)
-	_check(root.get_visible_rect().has_point(root.get_canvas_transform() * Vector2(520, 400)), "基础范围试验的点击目标确实在视口内")
+	_check(root.get_visible_rect().has_point(root.get_canvas_transform() * game.district.POINTS.factory_A), "基础范围试验的点击目标确实在视口内")
 	_key(KEY_2)
 	var recorded: Dictionary = game.investigation.to_data()
-	_mouse(MOUSE_BUTTON_LEFT, Vector2(520, 400))
+	_mouse(MOUSE_BUTTON_LEFT, game.district.POINTS.factory_A)
 	await _frames(3)
 	_check("95" in game.hint.text and "走近" in game.hint.text and "监测点" not in game.hint.text, "车间远距失败说明基础范围，不误导到道路")
 	_check(game.investigation.to_data() == recorded, "超距失败不编造现场读数")
@@ -281,9 +373,9 @@ func _meter_feedback_boundaries() -> void:
 	camera.reset_smoothing()
 	camera.force_update_scroll()
 	await _frames(4)
-	_check(root.get_visible_rect().has_point(root.get_canvas_transform() * Vector2(850, 400)), "升级范围试验的点击目标确实在视口内")
+	_check(root.get_visible_rect().has_point(root.get_canvas_transform() * game.district.POINTS.factory_B), "升级范围试验的点击目标确实在视口内")
 	recorded = game.investigation.to_data()
-	_mouse(MOUSE_BUTTON_LEFT, Vector2(850, 400))
+	_mouse(MOUSE_BUTTON_LEFT, game.district.POINTS.factory_B)
 	await _frames(3)
 	_check("230" in game.hint.text and "走近" in game.hint.text and game.investigation.to_data() == recorded, "远距升级失败说明实际范围，原记录不变")
 	await _capture("meter-upgraded-range-preview")

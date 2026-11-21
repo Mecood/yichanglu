@@ -7,6 +7,7 @@ func _run() -> void:
 	)
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -49,12 +50,12 @@ func _run() -> void:
 	_click_button(toggle)
 	await _frames(3)
 	_check(game.settings_panel.visible and paused and root.gui_get_focus_owner() == toggle, "缩回正常字号仍保持设置与键盘焦点")
-	_check(game.preference_labels.master.get_theme_font_size("font_size") == 18, "阅读标签使用原始字号，反复切换不累乘")
+	_check(game.preference_labels.master.get_theme_font_size("font_size") == 22, "阅读标签使用原始字号，反复切换不累乘")
 	_click_button(toggle)
 	await _frames(3)
-	_check(game.preference_labels.master.get_theme_font_size("font_size") == 23 and root.get_visible_rect().encloses(game.settings_close.get_global_rect()), "小窗口大字设置保留返回按钮")
+	_check(game.preference_labels.master.get_theme_font_size("font_size") == 28 and root.get_visible_rect().encloses(game.settings_close.get_global_rect()), "小窗口大字设置保留返回按钮")
 	var focus_style: StyleBox = toggle.get_theme_stylebox("focus")
-	_check(focus_style is StyleBoxFlat and focus_style.border_width_left >= 2, "字号选项获得焦点后有可见的键盘焦点边框")
+	_check(focus_style.get_script() == preload("res://scripts/focus_box.gd") and focus_style._get_draw_rect(Rect2(0, 0, 100, 40)).size.x > 100, "字号选项获得焦点后有可见的键盘焦点外框")
 	await _capture("modal-settings-focus-preview")
 	await _failed_save_returns(toggle)
 	game.road.cue.stop()
@@ -101,8 +102,8 @@ func _failed_save_returns(toggle: CheckButton) -> void:
 	_check(game.preferences.save(), "测试恢复独立设置路径后保存成功")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(blocker_path))
 
-func _dialog_key(dialog: Window, code: Key) -> void:
-	var viewport: Viewport = root if dialog.is_embedded() else dialog
+func _dialog_key(dialog: Control, code: Key) -> void:
+	var viewport: Viewport = root
 	for pressed: bool in [true, false]:
 		var event := InputEventKey.new()
 		event.keycode = code

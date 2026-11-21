@@ -1,0 +1,9 @@
+{
+  "asset": "assets/art/ui/journal-paper-grain-v1.png",
+  "tool": "built-in image_gen.imagegen",
+  "date": "2026-11-18",
+  "purpose": "Subtle warm-ivory investigation-journal background, no baked text",
+  "source": "/Users/leeqy/.codex/generated_images/01a1dcec-f359-7f11-95ac-d6271e96dab6/exec-4aaaab75-0415-4ad5-b04d-f969627db79e.png",
+  "sha256": "91714c75233fb6940aed7939caf1343d5d6dcf7f3ae72bd80bea2e67fdec26a6",
+  "prompt": "Production game UI background texture, flat uniform warm ivory paper edge-to-edge square tile; barely visible cellulose fibers and low-contrast mottling near #e7ddc7; orthographic evenly lit scan; contemporary clean preserved stationery. No text, symbols, objects, stains, folds, torn edges, frames, curled corners or vignette. Four continuous edges, legibility as priority."
+}

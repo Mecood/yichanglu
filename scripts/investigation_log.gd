@@ -2,6 +2,10 @@ extends RefCounted
 
 const EXIT_NAMES := {"B": "调查据点", "M": "道路监测点", "O": "隐藏旧建筑"}
 const HISTORY_LIMIT: int = 12
+const COURTYARD_GATE_FACT := "courtyard_gate_opened"
+const MATERIAL_FACTS := ["lan_materials", "keeper_materials"]
+const CHAPTER_FACTS := preload("res://scripts/chapter_one.gd").PRE
+const MAINLINE_FACTS := ["shen_handover", "help_dispatched", "help_courier", "contact_reply", "clearance_register", "meeting_prepared", "meeting_notified", "liaison_met", "object_provenance", "perception_verified"]
 
 var facts: Dictionary = {}
 var passages: Array[String] = []
@@ -27,7 +31,12 @@ func record_passage(source: String, light: bool, destination: String, mode: Stri
 	elif destination == "M":
 		returns_seen[source] = true
 
-func render(section: String = "all") -> String:
+# Facts that copy a paper, slip or letter verbatim; the journal shows them in the handwritten face.
+const HAND_FACTS := ["document_1", "document_2", "archive_endpoint", "factory_archive", "reservoir_archive", "station_record", "clearance_register", "shen_handover", "contact_reply", "meeting_prepared", "watch_picked", "copper_shard", "rift_suppressed"]
+const HAND_START := "\u0001"
+const HAND_END := "\u0002"
+
+func render(section: String = "all", hand_marks: bool = false) -> String:
 	var lines := PackedStringArray()
 	if section != "passages":
 		lines.append("现场实验对照\n同一组条件保留最近结果；旧记录保留原文。\n" if section == "experiments" else "观察事实\n")
@@ -39,7 +48,7 @@ func render(section: String = "all") -> String:
 			var fact: String = facts[id]
 			if id in ["mode_stabilized", "mode_sealed"]:
 				fact = fact.replace("监测点入口当前已", "曾观察到监测点入口已")
-			lines.append(fact + "\n")
+			lines.append((HAND_START + fact + HAND_END if hand_marks and id in HAND_FACTS else fact) + "\n")
 		if not found:
 			lines.append("暂无现场实验记录。改变一个条件并观察结果后，可在这里对照。" if section == "experiments" else "暂无现场发现。记录只收录你实际见到、读到或做过的事。")
 	if section not in ["facts", "experiments"]:

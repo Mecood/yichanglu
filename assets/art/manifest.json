@@ -1,384 +1,537 @@
 {
-  "environment": {
-    "path": "assets/art/environment-v1.png",
+  "slice_props": {
+    "path": "assets/art/slice-props-25d-v1.png",
     "size": [
-      1254,
-      1254
+      1774,
+      887
     ],
-    "sha256": "ee35b77b85b0ccff99e399e4a72ce1f3eafb68df848e419153ef5bd299154083",
+    "sha256": "7d3b8f0e3b57cde90d7f8ee7dea576006a85d34e0966e70f35caf7f323c0d754",
     "alpha": [
       0,
       255
     ],
     "regions": [
       [
-        24,
-        44,
-        289,
-        254
+        90,
+        53,
+        312,
+        361
       ],
       [
-        360,
-        18,
-        230,
-        275
-      ],
-      [
-        641,
-        72,
-        287,
-        227
-      ],
-      [
-        972,
-        88,
-        258,
-        195
-      ],
-      [
-        16,
-        325,
-        285,
-        324
-      ],
-      [
-        324,
-        324,
-        293,
-        308
-      ],
-      [
-        645,
-        379,
-        283,
-        243
-      ],
-      [
-        1007,
-        338,
-        182,
-        284
-      ],
-      [
-        25,
-        703,
-        278,
-        198
-      ],
-      [
-        352,
-        699,
-        244,
-        192
-      ],
-      [
-        702,
-        655,
-        163,
-        272
-      ],
-      [
-        981,
-        659,
-        234,
-        242
-      ],
-      [
-        63,
-        971,
-        214,
-        239
-      ],
-      [
-        362,
-        971,
-        225,
-        220
-      ],
-      [
-        642,
-        988,
-        278,
-        193
+        532,
+        55,
+        267,
+        361
       ],
       [
         980,
-        936,
-        244,
-        269
+        53,
+        251,
+        359
+      ],
+      [
+        1374,
+        85,
+        327,
+        332
+      ],
+      [
+        40,
+        587,
+        395,
+        169
+      ],
+      [
+        491,
+        551,
+        364,
+        222
+      ],
+      [
+        1012,
+        498,
+        183,
+        329
+      ],
+      [
+        1457,
+        487,
+        165,
+        350
       ]
     ],
     "head_pivot_x": [
-      135.78,
-      133.526,
-      144.769,
-      127.129,
-      142.837,
-      140.692,
-      171.428,
-      87.19,
-      137.059,
-      120.57,
-      76.036,
-      116.678,
-      128.587,
-      111.507,
-      139.058,
-      172.647
+      155.633,
+      145.084,
+      163.332,
+      191.51,
+      197.071,
+      163.107,
+      92.892,
+      82.356
     ],
-    "source": "OpenAI built-in image_gen, original project generation",
-    "status": "accepted-in-engine-2026-10-30",
-    "review": "Native game scale and two-times character contact sheet reviewed; alpha and regions checked; original PNG unchanged."
+    "source": "OpenAI built-in image_gen, 2026-11-12 uncanny 2.5D family; exact prompts beside source assets",
+    "status": "integrated; native-scale self-review passed; player visual feedback pending",
+    "review": "Original tool PNG unchanged; alpha/regions/pivots checked, in-engine game scenes and direction/animation boards reviewed. Art direction selected by user; no claim of final human art approval."
   },
-  "investigator": {
-    "path": "assets/art/investigator-v1.png",
+  "environment": {
+    "path": "assets/art/environment-25d-v1.png",
     "size": [
       1254,
       1254
     ],
-    "sha256": "0da0f177f22b76a8566aaf7acc9965c7b256627a23633e2f6a4947278c820828",
+    "sha256": "a2024e5cc4b0930d2ac8475ad561df1fb502608bbba4a7721c397a29e3d56a14",
     "alpha": [
       0,
       255
     ],
     "regions": [
       [
-        131,
-        53,
-        146,
-        258
+        19,
+        32,
+        302,
+        277
       ],
       [
-        419,
-        59,
-        144,
-        253
+        363,
+        16,
+        230,
+        287
       ],
       [
-        698,
+        636,
+        90,
+        300,
+        208
+      ],
+      [
+        970,
+        71,
+        264,
+        227
+      ],
+      [
         57,
-        145,
-        255
+        340,
+        217,
+        278
       ],
       [
-        998,
-        58,
-        144,
-        254
+        336,
+        330,
+        274,
+        295
       ],
       [
-        117,
-        350,
-        163,
-        251
+        646,
+        383,
+        288,
+        221
       ],
       [
-        415,
-        351,
-        151,
-        248
+        1018,
+        333,
+        188,
+        288
       ],
       [
-        690,
-        350,
-        158,
-        248
+        21,
+        666,
+        275,
+        252
       ],
       [
-        993,
-        352,
-        149,
-        247
+        362,
+        726,
+        222,
+        166
       ],
       [
-        117,
-        643,
-        168,
-        242
+        670,
+        667,
+        224,
+        252
       ],
       [
-        413,
-        643,
-        151,
-        242
+        984,
+        679,
+        229,
+        232
       ],
       [
-        690,
-        641,
-        173,
-        247
-      ],
-      [
-        992,
-        642,
-        151,
-        245
-      ],
-      [
-        137,
-        917,
-        144,
-        272
-      ],
-      [
-        420,
-        918,
-        147,
-        271
-      ],
-      [
-        699,
-        917,
+        90,
+        965,
         143,
-        276
+        252
+      ],
+      [
+        357,
+        1007,
+        223,
+        189
+      ],
+      [
+        642,
+        1021,
+        277,
+        182
       ],
       [
         996,
-        918,
-        146,
-        271
+        961,
+        193,
+        251
       ]
     ],
     "head_pivot_x": [
-      71.946,
-      71.636,
-      69.856,
-      71.606,
-      69.521,
-      57.794,
-      68.723,
-      52.671,
-      96.149,
-      87.299,
-      93.319,
-      83.758,
-      70.734,
-      74.988,
-      70.811,
-      71.996
+      137.259,
+      146.505,
+      153.532,
+      134.098,
+      105.945,
+      142.206,
+      169.345,
+      80.249,
+      150.127,
+      110.802,
+      111.99,
+      113.989,
+      73.1,
+      111.421,
+      139.233,
+      168.372
     ],
-    "source": "OpenAI built-in image_gen, original project generation",
-    "status": "accepted-in-engine-2026-10-30",
-    "review": "Native game scale and two-times character contact sheet reviewed; alpha and regions checked; original PNG unchanged."
+    "source": "OpenAI built-in image_gen, 2026-11-12 uncanny 2.5D family; exact prompts beside source assets",
+    "status": "integrated; native-scale self-review passed; player visual feedback pending",
+    "review": "Original tool PNG unchanged; alpha/regions/pivots checked, in-engine game scenes and direction/animation boards reviewed. Art direction selected by user; no claim of final human art approval."
   },
-  "residents": {
-    "path": "assets/art/residents-directions-v1.png",
+  "investigator": {
+    "path": "assets/art/investigator-25d-v1.png",
     "size": [
       1254,
       1254
     ],
-    "sha256": "18d9bbbce2aff51cb888e82fe937e45aadb06e66b7df15a26bbc738c128ff62a",
+    "sha256": "e9cb75a7c1c115a10bec21599377c072670b462ec03eda9aa3b4e273046fbf86",
     "alpha": [
       0,
       255
     ],
     "regions": [
       [
-        65,
-        16,
-        184,
-        381
+        108,
+        22,
+        146,
+        270
       ],
       [
-        398,
-        16,
-        135,
-        378
+        400,
+        21,
+        141,
+        270
       ],
       [
-        720,
-        16,
-        129,
-        380
+        715,
+        23,
+        137,
+        272
       ],
       [
-        1006,
-        17,
-        183,
-        373
+        1031,
+        22,
+        134,
+        265
       ],
       [
-        49,
-        434,
-        223,
-        378
+        77,
+        334,
+        179,
+        272
       ],
       [
-        390,
-        434,
-        160,
-        378
+        403,
+        334,
+        110,
+        271
       ],
       [
-        704,
-        434,
-        157,
-        378
+        700,
+        333,
+        159,
+        273
       ],
       [
-        986,
-        434,
-        219,
-        374
+        1032,
+        334,
+        113,
+        271
       ],
       [
-        47,
-        854,
-        221,
-        384
+        71,
+        648,
+        192,
+        268
       ],
       [
-        402,
-        855,
-        161,
-        383
+        412,
+        648,
+        103,
+        271
       ],
       [
-        689,
-        855,
-        164,
-        385
+        701,
+        648,
+        171,
+        272
       ],
       [
-        993,
-        854,
-        213,
-        382
+        1040,
+        649,
+        105,
+        268
+      ],
+      [
+        89,
+        959,
+        145,
+        274
+      ],
+      [
+        405,
+        958,
+        134,
+        273
+      ],
+      [
+        710,
+        959,
+        141,
+        277
+      ],
+      [
+        1032,
+        958,
+        131,
+        273
       ]
     ],
     "head_pivot_x": [
-      95.346,
-      70.062,
-      61.058,
-      88.791,
-      109.785,
-      73.25,
-      84.844,
-      109.876,
-      112.418,
-      62.786,
-      98.588,
-      102.126
+      72.474,
+      69.417,
+      67.551,
+      64.98,
+      88.938,
+      69.867,
+      88.163,
+      67.047,
+      100.662,
+      61.462,
+      88.342,
+      61.211,
+      69.729,
+      64.229,
+      73.712,
+      64.058
     ],
-    "source": "OpenAI built-in image_gen, original project generation",
-    "status": "alpha-layout-and-native-engine-review-passed",
+    "source": "OpenAI built-in image_gen, 2026-11-12 uncanny 2.5D family; exact prompts beside source assets",
+    "status": "integrated; native-scale self-review passed; player visual feedback pending",
     "foot_pivot_x": [
-      92.77,
-      70.593,
-      60.068,
-      90.962,
-      108.155,
-      88.406,
-      70.228,
-      109.36,
-      110.536,
-      65.385,
-      84.97,
-      100.467
+      61.584,
+      69.322,
+      77.989,
+      67.754,
+      97.598,
+      64.493,
+      89.346,
+      64.839,
+      99.03,
+      60.94,
+      72.368,
+      60.027,
+      61.894,
+      65.927,
+      84.597,
+      67.642
     ],
-    "review": "v0.41: 12 poses reviewed at native 55 and enlarged 110 world pixels; in-game front/back frames and engine-input facing, collision, occlusion, paused/reduced-motion checks passed.",
-    "runtime_rect": "maximum 55 world pixels high per identity; shared four-direction scale; foot pivots and baseline y=12",
-    "collision_role": "existing StaticBody2D circle radius 12; appearance does not move body or change interaction distance"
+    "review": "Original tool PNG unchanged; alpha/regions/pivots checked, in-engine game scenes and direction/animation boards reviewed. Art direction selected by user; no claim of final human art approval.",
+    "runtime_rect": "66 world pixels high per direction; foot pivot baseline y=12; source row 1 west ignored in favor of investigator_west strip"
+  },
+  "investigator_west": {
+    "path": "assets/art/investigator-west-25d-v1.png",
+    "size": [
+      2172,
+      724
+    ],
+    "sha256": "7a239b1e4d74beadcbcd76973591bf94130ddd0f945fe64817156e0dc4383710",
+    "alpha": [
+      0,
+      255
+    ],
+    "regions": [
+      [
+        88,
+        52,
+        375,
+        573
+      ],
+      [
+        728,
+        52,
+        248,
+        573
+      ],
+      [
+        1178,
+        52,
+        382,
+        572
+      ],
+      [
+        1814,
+        52,
+        247,
+        577
+      ]
+    ],
+    "head_pivot_x": [
+      202.257,
+      104.547,
+      198.498,
+      104.984
+    ],
+    "source": "OpenAI built-in image_gen, 2026-11-12 uncanny 2.5D family; exact prompts beside source assets",
+    "status": "integrated; native-scale self-review passed; player visual feedback pending",
+    "foot_pivot_x": [
+      174.799,
+      104.596,
+      162.727,
+      107.962
+    ],
+    "review": "Original tool PNG unchanged; alpha/regions/pivots checked, in-engine game scenes and direction/animation boards reviewed. Art direction selected by user; no claim of final human art approval.",
+    "runtime_rect": "66 world pixels high; four actual west-facing source poses, no runtime mirroring"
+  },
+  "residents": {
+    "path": "assets/art/residents-25d-v1.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "74bc389d7293db22f0d6522170591a89a87096318bc26235363ad1de837f838a",
+    "alpha": [
+      0,
+      255
+    ],
+    "regions": [
+      [
+        133,
+        14,
+        157,
+        395
+      ],
+      [
+        703,
+        18,
+        139,
+        391
+      ],
+      [
+        416,
+        18,
+        139,
+        391
+      ],
+      [
+        966,
+        14,
+        156,
+        394
+      ],
+      [
+        109,
+        424,
+        206,
+        402
+      ],
+      [
+        683,
+        424,
+        134,
+        402
+      ],
+      [
+        435,
+        424,
+        137,
+        402
+      ],
+      [
+        940,
+        426,
+        206,
+        400
+      ],
+      [
+        109,
+        841,
+        208,
+        402
+      ],
+      [
+        691,
+        843,
+        130,
+        401
+      ],
+      [
+        431,
+        840,
+        148,
+        404
+      ],
+      [
+        948,
+        841,
+        198,
+        403
+      ]
+    ],
+    "head_pivot_x": [
+      76.102,
+      63.486,
+      74.134,
+      77.647,
+      102.716,
+      71.085,
+      63.373,
+      103.133,
+      99.637,
+      61.929,
+      66.719,
+      100.459
+    ],
+    "source": "OpenAI built-in image_gen, 2026-11-12 uncanny 2.5D family; exact prompts beside source assets",
+    "status": "integrated; native-scale self-review passed; player visual feedback pending",
+    "foot_pivot_x": [
+      77.52,
+      50.672,
+      83.446,
+      78.507,
+      103.304,
+      70.754,
+      62.086,
+      104.194,
+      104.403,
+      61.41,
+      65.994,
+      100.703
+    ],
+    "source_column_order": [
+      "south",
+      "east",
+      "west",
+      "north"
+    ],
+    "review": "Original tool PNG unchanged; alpha/regions/pivots checked, in-engine game scenes and direction/animation boards reviewed. Art direction selected by user; no claim of final human art approval.",
+    "runtime_rect": "66 world pixels high per identity; source S/E/W/N columns normalized by metadata to S/W/E/N"
   },
   "factory_hoist": {
     "path": "assets/art/factory-hoist-v1.png",
@@ -511,5 +664,2804 @@
       41.198
     ],
     "collision_role": "Flush floor plate with no collision; overlay and timer derive from existing response values. Original pulse destinations and measurement centres unchanged."
+  },
+  "workshop_calibration": {
+    "path": "assets/art/workshop/calibration-kit-v1.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "d57477cf3a55fbeef254a23b8a436072fb65bcd22b8c252a85c4ac844a2d51cb",
+    "alpha": [
+      0,
+      255
+    ],
+    "regions": [
+      [
+        57,
+        32,
+        515,
+        596
+      ],
+      [
+        655,
+        392,
+        558,
+        219
+      ],
+      [
+        62,
+        835,
+        501,
+        329
+      ],
+      [
+        765,
+        775,
+        344,
+        382
+      ]
+    ],
+    "head_pivot_x": [
+      289.711,
+      280.618,
+      251.087,
+      170.855
+    ],
+    "source": "OpenAI built-in image_gen; generated by Codex, 2026-11-14; original PNG unchanged",
+    "status": "integrated; local installation/layout self-review passed; player visual feedback pending",
+    "prompt": "assets/art/workshop/calibration-kit-v1-prompt.txt",
+    "reference": [
+      "assets/art/environment-25d-v1.png",
+      "assets/art/residents-25d-v1.png"
+    ],
+    "review": "Original image_gen bytes/alpha/regions/sha verified; Codex reviewed actual structural draft02 and accepted this local installation/scale pass. Actual four-direction feet/load tests preserve radius30 with 72x40 low bed and player radius13; not final whole-workshop art or external player approval.",
+    "runtime_rect": {
+      "machine": {
+        "size": [
+          82,
+          94.89708737864078
+        ],
+        "foot_offset": [
+          0,
+          0
+        ],
+        "position": "A/B center - (0,58)"
+      },
+      "deck": {
+        "atlas_size": [
+          70,
+          27.473118279569892
+        ],
+        "visible_support_bounds": [
+          -36,
+          -20,
+          72,
+          40
+        ],
+        "position": "unchanged A/B centers"
+      },
+      "cradle": {
+        "width": 46,
+        "bottom_offset": 10,
+        "position": [
+          430,
+          450
+        ]
+      },
+      "weight": {
+        "ground_width": 32,
+        "carried_width": 28,
+        "bottom_offset": 8
+      }
+    },
+    "collision_role": "Only rear machine feet [-34,-10,68,12] and cradle feet [-18,0,36,9] block; bed/support/rails remain walkable. Existing center-radius30 load judgment unchanged; real player foot radius13."
+  },
+  "workshop_hoist": {
+    "path": "assets/art/workshop/hoist-frame-v1.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "sha256": "cae4d4312158d85874814702826bc3f354fa3420b52f9ba886d985817f865d13",
+    "alpha": [
+      0,
+      254
+    ],
+    "regions": [
+      [
+        70,
+        90,
+        866,
+        1372
+      ]
+    ],
+    "head_pivot_x": [
+      428.332
+    ],
+    "source": "OpenAI built-in image_gen; generated by Codex, 2026-11-14; original PNG unchanged",
+    "status": "integrated; local installation/layout self-review passed; player visual feedback pending",
+    "prompt": "assets/art/workshop/hoist-frame-v1-prompt.txt",
+    "reference": [
+      "assets/art/environment-25d-v1.png",
+      "assets/art/workshop/calibration-kit-v1.png"
+    ],
+    "review": "Original image_gen bytes/alpha/regions/sha verified; Codex reviewed actual structural draft02 and accepted this local installation/scale pass. Actual four-direction feet/load tests preserve radius30 with 72x40 low bed and player radius13; not final whole-workshop art or external player approval.",
+    "runtime_rect": {
+      "height": 200,
+      "width": 126.23906705539359,
+      "pixel_foot": [
+        201,
+        1447
+      ],
+      "pixel_cable_outlet": [
+        866,
+        397
+      ],
+      "world_cable_outlet": [
+        984,
+        330
+      ],
+      "footprint": [
+        -14,
+        -6,
+        28,
+        12
+      ]
+    },
+    "collision_role": "Only mast floor foot blocks. Cable/cargo drawn from actual progress; raised-only latch and support. Original PIT and cargo trajectory unchanged."
+  },
+  "workshop_controls": {
+    "path": "assets/art/workshop/controls-kit-v1.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "31cf9b264bb0e23e905b9bfb9b0ec24fe5b2a144bfb9d6b9daa92b55789f49d3",
+    "alpha": [
+      0,
+      255
+    ],
+    "regions": [
+      [
+        146,
+        68,
+        323,
+        561
+      ],
+      [
+        770,
+        70,
+        388,
+        559
+      ],
+      [
+        112,
+        805,
+        424,
+        324
+      ],
+      [
+        764,
+        749,
+        373,
+        401
+      ]
+    ],
+    "head_pivot_x": [
+      181.292,
+      136.604,
+      241.846,
+      148.757
+    ],
+    "source": "OpenAI built-in image_gen; generated by Codex, 2026-11-14; original PNG unchanged",
+    "status": "integrated; local installation/layout self-review passed; player visual feedback pending",
+    "prompt": "assets/art/workshop/controls-kit-v1-prompt.txt",
+    "reference": [
+      "assets/art/environment-25d-v1.png",
+      "assets/art/workshop/calibration-kit-v1.png"
+    ],
+    "review": "Original image_gen bytes/alpha/regions/sha verified; Codex reviewed actual structural draft02 and accepted this local installation/scale pass. Actual four-direction feet/load tests preserve radius30 with 72x40 low bed and player radius13; not final whole-workshop art or external player approval.",
+    "runtime_rect": {
+      "lamp": {
+        "height": 64,
+        "width": 36.84848484848485,
+        "position": [
+          665,
+          510
+        ],
+        "bottom_offset": 0
+      },
+      "winch": {
+        "height": 48,
+        "width": 33.31663685152057,
+        "position": [
+          900,
+          550
+        ],
+        "bottom_offset": 6
+      },
+      "latch": {
+        "width": 15,
+        "visible": "raised only; outlet+(0,8)"
+      },
+      "junction": {
+        "bounds": [
+          670,
+          300,
+          18,
+          19.35
+        ]
+      }
+    },
+    "collision_role": "Lamp foot [-12,-1,24,7], winch foot [-12,0,24,8]; junction/latch decorative state parts. Existing operation reach/LOS retained."
+  },
+  "room_repair": {
+    "path": "assets/art/workshop-room/repair-bay-kit-v1.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "sha256": "7e6c1df0481e41c5ab136623afdac7688512f93b2e2197cf5ef3905656f4bbcf",
+    "alpha": [
+      0,
+      254
+    ],
+    "regions": [
+      [
+        98,
+        234,
+        822,
+        636
+      ],
+      [
+        1118,
+        39,
+        197,
+        510
+      ],
+      [
+        1061,
+        567,
+        378,
+        408
+      ]
+    ],
+    "head_pivot_x": [
+      411.0,
+      98.5,
+      189.0
+    ],
+    "prompt": "assets/art/workshop-room/repair-bay-kit-v1-prompt.txt",
+    "source": "OpenAI built-in image_gen; generated by Codex, 2026-11-14; original PNG unchanged",
+    "reference": [
+      "assets/art/environment-25d-v1.png",
+      "assets/art/workshop/calibration-kit-v1.png",
+      "artifacts/workshop-room-2026-11-14/visual-target-v1.png"
+    ],
+    "status": "alpha-and-region-checked; in-engine review pending"
+  },
+  "room_repair_low": {
+    "path": "assets/art/workshop-room/repair-bay-kit-v2.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "sha256": "41b606d38f426819004b9ad1d3efe1da57bf06b1dc1817dc01d14b301e39389e",
+    "alpha": [
+      0,
+      254
+    ],
+    "regions": [
+      [
+        56,
+        420,
+        897,
+        382
+      ]
+    ],
+    "head_pivot_x": [
+      448.5
+    ],
+    "prompt": "assets/art/workshop-room/repair-bay-kit-v2-prompt.txt",
+    "source": "OpenAI built-in image_gen; generated by Codex, 2026-11-14; original PNG unchanged",
+    "reference": [
+      "assets/art/environment-25d-v1.png",
+      "assets/art/workshop/calibration-kit-v1.png",
+      "artifacts/workshop-room-2026-11-14/visual-target-v1.png"
+    ],
+    "status": "alpha-and-region-checked; in-engine review pending"
+  },
+  "room_records": {
+    "path": "assets/art/workshop-room/record-spares-kit-v1.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "sha256": "9c2b3ac54d059c1305a3fda605ebc2e1dafb4fab63b852b69aea52478d00e6d2",
+    "alpha": [
+      0,
+      254
+    ],
+    "regions": [
+      [
+        53,
+        236,
+        987,
+        598
+      ],
+      [
+        1132,
+        239,
+        355,
+        595
+      ]
+    ],
+    "head_pivot_x": [
+      493.5,
+      177.5
+    ],
+    "prompt": "assets/art/workshop-room/record-spares-kit-v1-prompt.txt",
+    "source": "OpenAI built-in image_gen; generated by Codex, 2026-11-14; original PNG unchanged",
+    "reference": [
+      "assets/art/environment-25d-v1.png",
+      "assets/art/workshop/calibration-kit-v1.png",
+      "artifacts/workshop-room-2026-11-14/visual-target-v1.png"
+    ],
+    "status": "alpha-and-region-checked; in-engine review pending"
+  },
+  "room_surfaces": {
+    "path": "assets/art/workshop-room/room-surfaces-kit-v1.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "230ec10f06b058265d95120c6fad876026374ca35876240e73a2cbdd7c574749",
+    "alpha": [
+      0,
+      255
+    ],
+    "regions": [
+      [
+        46,
+        152,
+        446,
+        386
+      ],
+      [
+        534,
+        152,
+        447,
+        386
+      ],
+      [
+        1044,
+        69,
+        154,
+        516
+      ],
+      [
+        0,
+        628,
+        1254,
+        626
+      ]
+    ],
+    "head_pivot_x": [
+      223.0,
+      223.5,
+      77.0,
+      627.0
+    ],
+    "prompt": "assets/art/workshop-room/room-surfaces-kit-v1-prompt.txt",
+    "source": "OpenAI built-in image_gen; generated by Codex, 2026-11-14; original PNG unchanged",
+    "reference": [
+      "assets/art/environment-25d-v1.png",
+      "assets/art/workshop/calibration-kit-v1.png",
+      "artifacts/workshop-room-2026-11-14/visual-target-v1.png"
+    ],
+    "status": "alpha-and-region-checked; in-engine review pending"
+  },
+  "room_architecture": {
+    "path": "assets/art/workshop-room/workshop-architecture-v2.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "44a280fba15bfba9188039fcd8ef3b6cac36fff62e5aed46ab5bd56f37d35d21",
+    "alpha": [
+      0,
+      255
+    ],
+    "regions": [
+      [
+        28,
+        10,
+        1198,
+        362
+      ],
+      [
+        29,
+        405,
+        847,
+        303
+      ],
+      [
+        26,
+        734,
+        1201,
+        510
+      ]
+    ],
+    "head_pivot_x": [
+      599.0,
+      423.5,
+      600.5
+    ],
+    "prompt": "assets/art/workshop-room/workshop-architecture-v2-prompt.txt",
+    "source": "OpenAI built-in image_gen; generated by Codex, 2026-11-14; original PNG unchanged",
+    "reference": [
+      "assets/art/environment-25d-v1.png",
+      "assets/art/workshop/calibration-kit-v1.png",
+      "artifacts/workshop-room-2026-11-14/visual-target-v1.png"
+    ],
+    "status": "alpha-and-region-checked; in-engine review pending"
+  },
+  "room_workband": {
+    "path": "assets/art/workshop-room/west-workband-v3.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "sha256": "b84a9c453164b4b739be99185c291ac923e1d403d6e0c9d11b076dc03f50b0e2",
+    "alpha": [
+      0,
+      254
+    ],
+    "regions": [
+      [
+        41,
+        476,
+        1456,
+        450
+      ],
+      [
+        41,
+        478,
+        434,
+        447
+      ],
+      [
+        475,
+        476,
+        600,
+        450
+      ],
+      [
+        1075,
+        514,
+        422,
+        410
+      ]
+    ],
+    "head_pivot_x": [
+      728.0,
+      217.0,
+      300.0,
+      211.0
+    ],
+    "prompt": "assets/art/workshop-room/west-workband-v3-prompt.txt",
+    "source": "OpenAI built-in image_gen; generated by Codex, 2026-11-14; original PNG unchanged",
+    "reference": [
+      "assets/art/environment-25d-v1.png",
+      "assets/art/workshop/calibration-kit-v1.png",
+      "artifacts/workshop-room-2026-11-14/visual-target-v1.png"
+    ],
+    "status": "alpha-and-region-checked; in-engine review pending"
+  },
+  "slice_grass": {
+    "path": "assets/art/slice-grass-25d-v1.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "7d92e086caf93f74157af41f08edcf5958f576ff5b99d08ac6923e9be7d804c2",
+    "alpha": [
+      255,
+      255
+    ],
+    "regions": [
+      [
+        0,
+        0,
+        1254,
+        1254
+      ]
+    ],
+    "head_pivot_x": [
+      627.0
+    ],
+    "source": "OpenAI built-in image_gen, 2026-11-12 uncanny 2.5D family; exact prompts beside source assets",
+    "status": "integrated; native-scale self-review passed; player visual feedback pending",
+    "review": "Original tool PNG unchanged; alpha/regions/pivots checked, in-engine game scenes and direction/animation boards reviewed. Art direction selected by user; no claim of final human art approval."
+  },
+  "slice_path": {
+    "path": "assets/art/slice-path-25d-v1.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "50a7a6b159ee7f7ececbfcae1d934d9f17c9e6b411cdec12669b5c88df5db67d",
+    "alpha": [
+      255,
+      255
+    ],
+    "regions": [
+      [
+        0,
+        0,
+        1254,
+        1254
+      ]
+    ],
+    "head_pivot_x": [
+      627.0
+    ],
+    "source": "OpenAI built-in image_gen, 2026-11-12 uncanny 2.5D family; exact prompts beside source assets",
+    "status": "integrated; native-scale self-review passed; player visual feedback pending",
+    "review": "Original tool PNG unchanged; alpha/regions/pivots checked, in-engine game scenes and direction/animation boards reviewed. Art direction selected by user; no claim of final human art approval."
+  },
+  "dialogue_lan": {
+    "path": "assets/art/dialogue/lan-v1.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "sha256": "03591d8e96b78167f33c02196c6e39f3e618eaadb94ceeaa91ac64f324355ff3",
+    "alpha": [
+      0,
+      254
+    ],
+    "prompt": "assets/art/dialogue/lan-v1-prompt.txt",
+    "reference": "assets/art/residents-25d-v1.png",
+    "source": "OpenAI built-in image_gen; generated by Codex, 2026-11-14; original PNG unchanged",
+    "status": "integrated; in-engine native/small-window review passed; player feedback pending",
+    "review": "Original PNG unchanged; full knee-up figure outside bottom dialogue panel at half viewport height; narration hides portrait; 1280x800 and 960x600 large text checked."
+  },
+  "dialogue_keeper": {
+    "path": "assets/art/dialogue/keeper-v1.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "sha256": "4e2f19abb7190aca56c471a4dac3a6fe6b224f7adf09db517242e9b4b65e962b",
+    "alpha": [
+      0,
+      254
+    ],
+    "prompt": "assets/art/dialogue/keeper-v1-prompt.txt",
+    "reference": "assets/art/residents-25d-v1.png",
+    "source": "OpenAI built-in image_gen; generated by Codex, 2026-11-14; original PNG unchanged",
+    "status": "integrated; in-engine native/small-window review passed; player feedback pending",
+    "review": "Original PNG unchanged; full knee-up figure outside bottom dialogue panel at half viewport height; narration hides portrait; 1280x800 and 960x600 large text checked."
+  },
+  "dialogue_shen": {
+    "path": "assets/art/dialogue/shen-v1.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "sha256": "ad844b64881c630347974575884bec25f35f0b96f49cac0abdccc09566718e75",
+    "alpha": [
+      0,
+      254
+    ],
+    "prompt": "assets/art/dialogue/shen-v1-prompt.txt",
+    "reference": "assets/art/residents-25d-v1.png",
+    "source": "OpenAI built-in image_gen; generated by Codex, 2026-11-14; original PNG unchanged",
+    "status": "integrated; in-engine native/small-window review passed; player feedback pending",
+    "review": "Original PNG unchanged; full knee-up figure outside bottom dialogue panel at half viewport height; narration hides portrait; 1280x800 and 960x600 large text checked."
+  },
+  "room_plate": {
+    "path": "assets/art/workshop-room/workshop-room-plate-v2.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "sha256": "d17d6842e2a9d35d6ea528559c846972bcdfa927bb87b396151a05fc0c23a3b9",
+    "alpha": [
+      255,
+      255
+    ],
+    "regions": [
+      [
+        0,
+        0,
+        1536,
+        1024
+      ]
+    ],
+    "head_pivot_x": [
+      768
+    ],
+    "prompt": "assets/art/workshop-room/workshop-room-plate-v2-prompt.txt",
+    "source": "OpenAI built-in image_gen; Codex original exec-b4703e52-9129-46f0-9a87-523c8eaf0b65.png; original bytes unchanged",
+    "reference": "artifacts/workshop-room-2026-11-14/visual-target-v1.png",
+    "runtime_rect": [
+      130,
+      48,
+      921.6,
+      614.4
+    ],
+    "collision_role": "scripts/workshop_room.gd source-UV furniture feet; scripts/district.gd walls/doors; native dynamic mechanisms",
+    "status": "in-engine integration reviewed by Codex; user final acceptance pending"
+  },
+  "courtyard_gate": {
+    "path": "assets/art/courtyard/service-gate-v2.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "sha256": "408d768e196d9d409aac48b525750adf1b3daa55ca57f5395f10f052f1220ecf",
+    "alpha": [
+      0,
+      254
+    ],
+    "regions": [
+      [
+        112,
+        344,
+        564,
+        343
+      ],
+      [
+        760,
+        344,
+        751,
+        343
+      ]
+    ],
+    "foot_anchors": [
+      [
+        395,
+        687
+      ],
+      [
+        1137,
+        687
+      ]
+    ],
+    "world_scale": 0.278,
+    "source": "OpenAI built-in image_gen, parent Codex 2026-11-15; original final edit PNG bytes retained",
+    "prompt": "assets/art/courtyard/service-gate-v2-prompt.txt",
+    "status": "source runtime visual approved draft02; v0.50.0 release review pending",
+    "review": "Parent independently reviewed closed/open gate and960x600 large text after approved tree relocation; 310/0 graphical, strict errors/leaks clean; original PNG bytes and equal0.278 scale retained"
+  },
+  "opening_room": {
+    "path": "assets/art/opening/clearing-room-v2.png",
+    "sha256": "87ab7aaf8f8d1cd9a9254e9a86edddfc7942900584a415094a797155a7ec2655",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGB",
+    "alpha": null,
+    "prompt": "assets/art/opening/clearing-room-v2-prompt.txt",
+    "source": "OpenAI built-in image_gen; parent Codex, 2026-11-15; original PNG bytes unchanged",
+    "original_output": "/Users/leeqy/.codex/generated_images/01a1dcec-f359-7f11-95ac-d6271e96dab6/exec-5dc20888-373a-4a08-bdf0-10995c1145a2.png",
+    "status": "local source visual approved by controller 2026-11-15: proportion, visible-foot contact and small prompts; opening_art headless298/0 graphical313/0; release and human experience pending",
+    "runtime_rect": [
+      0,
+      -43.2,
+      388.8,
+      259.2
+    ],
+    "world_scale": 0.25312500000000004,
+    "floor_bounds": [
+      6.48,
+      35.1,
+      375.84,
+      180.9
+    ],
+    "south_sill_y": 204.12,
+    "doorway_x": [
+      278.1,
+      326.7
+    ],
+    "collision_role": "scripts/prologue.gd WALLS in world units; opening.player remains original 720x480 design coordinates, divided/multiplied by ROOM_SCALE=0.54 on save/load; obstructed positions recover safely",
+    "approval_evidence": "artifacts/mainline-opening-2026-11-15/integration-projection-01/captures/opening_art-36175-2158936/"
+  },
+  "opening_objects": {
+    "path": "assets/art/opening/clearing-objects-v1.png",
+    "sha256": "8c99c8e00234420ee50123c3aae81c4de952a87aee8e6e8855722336da6733d8",
+    "size": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA",
+    "alpha": [
+      0,
+      254
+    ],
+    "prompt": "assets/art/opening/clearing-objects-v1-prompt.txt",
+    "source": "OpenAI built-in image_gen; parent Codex, 2026-11-15; original PNG bytes unchanged",
+    "original_output": "/Users/leeqy/.codex/generated_images/01a1dcec-f359-7f11-95ac-d6271e96dab6/exec-c793a203-d5af-4830-8036-6f471d6e0bd1.png",
+    "status": "local source visual approved by controller 2026-11-15: proportion, visible-foot contact and small prompts; opening_art headless298/0 graphical313/0; release and human experience pending",
+    "regions": [
+      [
+        33,
+        188,
+        724,
+        375
+      ],
+      [
+        782,
+        92,
+        401,
+        471
+      ],
+      [
+        1252,
+        220,
+        245,
+        343
+      ],
+      [
+        36,
+        716,
+        375,
+        207
+      ],
+      [
+        440,
+        692,
+        331,
+        228
+      ],
+      [
+        798,
+        743,
+        182,
+        128
+      ],
+      [
+        1017,
+        705,
+        185,
+        199
+      ],
+      [
+        1249,
+        654,
+        251,
+        299
+      ]
+    ],
+    "region_names": [
+      "table",
+      "notice_cabinet",
+      "side_cabinet",
+      "tray",
+      "paper",
+      "receipt",
+      "request",
+      "cold_hand"
+    ],
+    "foot_anchors": [
+      [
+        395,
+        555
+      ],
+      [
+        982,
+        555
+      ],
+      [
+        1374,
+        556
+      ]
+    ],
+    "furniture_world_scales": [
+      0.17823033707865168,
+      0.1596401028277635,
+      0.1728
+    ],
+    "furniture_world_feet": [
+      [
+        198.45,
+        118.8
+      ],
+      [
+        68.04,
+        104.4
+      ],
+      [
+        323.8,
+        118.8
+      ]
+    ],
+    "alpha_crop": "Read-only measured alpha>8 bounds plus 6px padding (hand10px); no pixel edits; residual alpha1 outside cropped objects omitted",
+    "collision_role": "OpeningProp in scripts/prologue.gd derives EnvironmentProp only for prologue; ground sorting uses hero visible feet center.y+12 against original painted foot anchor; positive-depth furniture bodies remain active",
+    "item_world_widths": [
+      28,
+      16,
+      12,
+      16,
+      10
+    ],
+    "furniture_collision_rects": [
+      [
+        135,
+        78.3,
+        126.9,
+        15.5
+      ],
+      [
+        39.42,
+        67.4,
+        57.24,
+        12
+      ],
+      [
+        305.44,
+        84.78,
+        36.72,
+        9.02
+      ]
+    ],
+    "actor_visible_foot_offset_y": 12,
+    "front_collision_to_painted_foot_y": 25,
+    "opening_prompt": "1 physical screen pixel bounds padding, <=3px corners; E18x20 normal /22.5x25 large; badge above furniture or below doorway, original keyboard and HUD actions retained",
+    "approval_evidence": "artifacts/mainline-opening-2026-11-15/integration-projection-01/captures/opening_art-36175-2158936/"
+  },
+  "opening_sorting_workband": {
+    "path": "assets/art/opening/sorting-workband-v1.png",
+    "size": [
+      1774,
+      887
+    ],
+    "sha256": "a6dcf5d526bb25d9ac3b5fb62fe21d3a1014bfc52957cb87898276a7ff29766b",
+    "alpha": [
+      0,
+      255
+    ],
+    "regions": [
+      [
+        14,
+        108,
+        1746,
+        737
+      ]
+    ],
+    "region_names": [
+      "integrated_sorting_workband"
+    ],
+    "foot_anchors": [
+      [
+        887,
+        839
+      ]
+    ],
+    "world_scale": 0.106,
+    "world_foot": [
+      127,
+      90.22
+    ],
+    "world_collision_rect": [
+      36,
+      35.1,
+      181,
+      30.12
+    ],
+    "world_flat_countertop_rect": [
+      43,
+      38.9,
+      169,
+      13.2
+    ],
+    "source_landmarks": {
+      "alpha_gt_8_bbox": [
+        18,
+        112,
+        1756,
+        841
+      ],
+      "cabinet_vertical_front_y": [
+        500,
+        809
+      ],
+      "counter_back_y": 319,
+      "pinboard_blank_rect": [
+        125,
+        145,
+        340,
+        183
+      ],
+      "painted_foot_y": 839
+    },
+    "alpha_crop": "Read-only alpha>8 bounds plus 4px padding; isolated alpha1 above board omitted; original PNG unmodified",
+    "source": "OpenAI built-in image_gen, controller-provided original bytes",
+    "original_output": "/Users/leeqy/.codex/generated_images/01a1dcec-f359-7f11-95ac-d6271e96dab6/exec-a8611111-f6e3-4730-ad77-33d9bc4d8b79.png",
+    "prompt": "assets/art/opening/sorting-workband-v1-prompt.txt",
+    "status": "integrated source scene direction accepted by controller; user authorized continued flow after preview 2026-11-15; opening_art headless311/0 graphical327/0 mainline189/0; 0.51.1 package validation pending",
+    "approval_evidence": "artifacts/mainline-opening-2026-11-15/integrated-workband-01/captures/opening_art-57595-632963/",
+    "approval_record": "artifacts/mainline-opening-2026-11-15/integrated-workband-01/precision-fix-01/ROOT_SCENE_PREVIEW.md",
+    "collision_role": "One OpeningProp with one continuous footprint; countertop prevents standing through knee opening; visible-foot sorting retained; no three fake furniture objects",
+    "dynamic_items": "Original clearing-objects-v1 tray28/paper16/receipt12/request16/cold-hand10; paper contact/separated, receipt-taken and note remain live state"
+  },
+  "dialogue_xu_cheng": {
+    "path": "assets/art/dialogue/xu-cheng-v1.png",
+    "size": [
+      1024,
+      1536
+    ],
+    "sha256": "92fabc3b9914baaa94b4a052c04dbbe563395baa6a4b15e61d1b74060391d5eb",
+    "alpha": [
+      0,
+      254
+    ],
+    "source": "built-in image_gen, root delivery generated-art-01",
+    "original_output": "/Users/leeqy/.codex/generated_images/01a1dcec-f359-7f11-95ac-d6271e96dab6/exec-3384d9ab-971c-4635-91cb-cf36d5e14f1a.png",
+    "processing": "Original PNG unchanged; UV cropping and uniform world drawing only. Alpha<=8 fringe remains.",
+    "status": "controller accepted source scene and observation visibility 2026-11-15; first-verification observation ROOT_ACCEPTANCE; 0.52.0 release pending"
+  },
+  "character_xu_cheng_directions": {
+    "path": "assets/art/characters/xu-cheng-directions-v1.png",
+    "size": [
+      1774,
+      887
+    ],
+    "sha256": "e1965281c4724b45227e47fb28487ff62d82528de48a66a90a42ef7ac2597e79",
+    "alpha": [
+      0,
+      255
+    ],
+    "source": "built-in image_gen, root delivery generated-art-01",
+    "original_output": "/Users/leeqy/.codex/generated_images/01a1dcec-f359-7f11-95ac-d6271e96dab6/exec-048f744b-31fa-49d7-bbba-8a5943e1ad81.png",
+    "processing": "Original PNG unchanged; UV cropping and uniform world drawing only. Alpha<=8 fringe remains.",
+    "status": "controller accepted source scene and observation visibility 2026-11-15; first-verification observation ROOT_ACCEPTANCE; 0.52.0 release pending",
+    "regions": [
+      [
+        75,
+        69,
+        299,
+        776
+      ],
+      [
+        565,
+        72,
+        226,
+        775
+      ],
+      [
+        980,
+        72,
+        229,
+        774
+      ],
+      [
+        1402,
+        70,
+        298,
+        776
+      ]
+    ],
+    "direction_order": [
+      "south",
+      "west",
+      "east",
+      "north"
+    ],
+    "feet": [
+      [
+        224.5,
+        841
+      ],
+      [
+        678,
+        843
+      ],
+      [
+        1094.5,
+        842
+      ],
+      [
+        1551,
+        842
+      ]
+    ],
+    "world_scale": 0.08571428571428572,
+    "world_feet_y": 12
+  },
+  "opening_isolation_sleeve": {
+    "path": "assets/art/opening/isolation-sleeve-v2.png",
+    "size": [
+      1254,
+      1254
+    ],
+    "sha256": "9fee5997ff208a45a89dbced34bc91312b6f91cdb1989587408d1f57f2c4aee0",
+    "alpha": [
+      0,
+      255
+    ],
+    "source": "built-in image_gen, root delivery generated-art-01",
+    "original_output": "/Users/leeqy/.codex/generated_images/01a1dcec-f359-7f11-95ac-d6271e96dab6/exec-55b66a4c-4e62-43ab-9ae3-32b93b80e8c5.png",
+    "processing": "Original PNG unchanged; UV cropping and uniform world drawing only. Alpha<=8 fringe remains.",
+    "status": "controller accepted source scene and observation visibility 2026-11-15; first-verification observation ROOT_ACCEPTANCE; 0.52.0 release pending",
+    "regions": [
+      [
+        32,
+        363,
+        1190,
+        527
+      ]
+    ],
+    "world_width": 36,
+    "world_scale": 0.030405405405405407,
+    "source_center": [
+      627,
+      626.5
+    ],
+    "source_top_plane_y": [
+      366,
+      815
+    ],
+    "source_front_lip_y": [
+      815,
+      887
+    ],
+    "world_centers": [
+      [
+        108,
+        46
+      ],
+      [
+        152,
+        46
+      ]
+    ]
+  },
+  "ui_journal_paper_grain_v1": {
+    "path": "assets/art/ui/journal-paper-grain-v1.png",
+    "size": [1254, 1254],
+    "sha256": "91714c75233fb6940aed7939caf1343d5d6dcf7f3ae72bd80bea2e67fdec26a6",
+    "source": "built-in image_gen, controller-provided original bytes",
+    "original_output": "assets/art/ui/journal-paper-grain-v1.provenance.json",
+    "processing": "Original PNG unchanged; low-contrast paper texture is used only as a tiled/cropped journal background behind real controls.",
+    "status": "UI restyle 2026-11-18 candidate; pending root graphical review"
+  },
+  "ui_parchment_scroll_v1": {
+    "path": "assets/art/ui/parchment-scroll-v1.png",
+    "size": [
+      1448,
+      1086
+    ],
+    "sha256": "87fa68fcf106268b56b5fbeb9591befbf1b0455dbcc8896f77a9ab5b787601fa",
+    "source": "built-in image_gen, controller-provided original RGBA bytes",
+    "original_output": "assets/art/ui/parchment-scroll-v1.provenance.json",
+    "processing": "Original PNG unchanged; nine-patch ordinary document background, transparent exterior, real text controls inset within worn edges.",
+    "status": "Parchment ordinary-document candidate; in-game graphical review pending"
+  },
+  "ui_parchment_scroll_v2": {
+    "path": "assets/art/ui/parchment-scroll-v2.png",
+    "size": [1526, 1031],
+    "sha256": "1a5ca9acfb77665bfac658bd832b88cc044bccf93aa543cc9478eb8992e07757",
+    "source": "built-in image_gen, controller-provided original RGBA bytes",
+    "original_output": "assets/art/ui/parchment-scroll-v2.provenance.json",
+    "processing": "Original PNG unchanged; local nine-patch ordinary document background with narrow near-straight ivory edges and live text controls.",
+    "status": "Candidate04 controller graphical acceptance 2026-11-19; 0.54.2 independent release validation pending"
+  },
+  "slice_yard_ground_v1": {
+    "path": "assets/art/slice-yard-ground-v1.png",
+    "size": [
+      2200,
+      1300
+    ],
+    "sha256": "cacb73440938402d7aa3578e1666e894754c155b7351b3059e466abcbecea75b",
+    "source": "Codex built-in imagegen, map trial 2026-11-19 (artifacts/map-trial-2026-11-19/ground/yard-ground-2200x1300.png)",
+    "original_output": "artifacts/map-trial-2026-11-19/sources/ground-raw.png",
+    "prompt": "artifacts/map-trial-2026-11-19/sources/prompt-ground.txt",
+    "processing": "Codex built-in imagegen ground plate (raw 1627x967) Lanczos-normalised to 2200x1300 with 80px edge blend to the original grass/path UV samples (artifacts/map-trial-2026-11-19/sources/compose.py); copied unchanged. Drawn by world.gd over world rect x40-1140, y690-1340 at 2 px per world px.",
+    "status": "Map trial (base yard only) integrated in source 2026-11-19; user/controller in-engine acceptance pending"
+  },
+  "slice_yard_tree_a_v1": {
+    "path": "assets/art/slice-yard-tree-a-v1.png",
+    "size": [
+      234,
+      384
+    ],
+    "sha256": "6c9bd04d6d2bcb2ee1180b35fd628796bbbfd511a46e73b0f5aa4a41fac6189b",
+    "source": "Codex built-in imagegen, map trial 2026-11-19 (artifacts/map-trial-2026-11-19/midlayer/tree-a.png)",
+    "original_output": "artifacts/map-trial-2026-11-19/sources/tree-a-raw.png",
+    "prompt": "artifacts/map-trial-2026-11-19/sources/prompt-tree-a.txt",
+    "processing": "Codex built-in imagegen; alpha>8 bbox crop with 3px padding, uniform scale to 384px height (2 px per world px, pivot bottom-center); copied unchanged. Replaces atlas art of tree feet (90,1060) and (900,1180) only.",
+    "status": "Map trial (base yard only) integrated in source 2026-11-19; user/controller in-engine acceptance pending"
+  },
+  "slice_yard_tree_b_v1": {
+    "path": "assets/art/slice-yard-tree-b-v1.png",
+    "size": [
+      342,
+      384
+    ],
+    "sha256": "6ce9698cabf12230e6dd632d754d48d128cb756ef58af957101d62ec364a62b3",
+    "source": "Codex built-in imagegen, map trial 2026-11-19 (artifacts/map-trial-2026-11-19/midlayer/tree-b.png)",
+    "original_output": "artifacts/map-trial-2026-11-19/sources/tree-b-raw.png",
+    "prompt": "artifacts/map-trial-2026-11-19/sources/prompt-tree-b.txt",
+    "processing": "Codex built-in imagegen; same normalisation as tree-a; copied unchanged. Replaces atlas art of tree feet (280,1160) and (948,1245) only.",
+    "status": "Map trial (base yard only) integrated in source 2026-11-19; user/controller in-engine acceptance pending"
+  },
+  "slice_yard_fern_v1": {
+    "path": "assets/art/slice-yard-fern-v1.png",
+    "size": [
+      112,
+      67
+    ],
+    "sha256": "77ab22a7496997ac5653457747002266c1b52206689da26d6fb7ba00104b0ca5",
+    "source": "Codex built-in imagegen, map trial 2026-11-19 (artifacts/map-trial-2026-11-19/midlayer/fern.png)",
+    "original_output": "artifacts/map-trial-2026-11-19/sources/fern-raw.png",
+    "prompt": "artifacts/map-trial-2026-11-19/sources/prompt-fern.txt",
+    "processing": "Codex built-in imagegen; crop and scale to 112px width (2 px per world px, foot y64); copied unchanged. Decorative ground cover, no collision.",
+    "status": "Map trial (base yard only) integrated in source 2026-11-19; user/controller in-engine acceptance pending"
+  },
+  "slice_yard_shrub_v1": {
+    "path": "assets/art/slice-yard-shrub-v1.png",
+    "size": [
+      136,
+      71
+    ],
+    "sha256": "0cc78daafbc9c3b099f8e42ecf65680d29f5ef8751cdf71a53769f6d26869a21",
+    "source": "Codex built-in imagegen, map trial 2026-11-19 (artifacts/map-trial-2026-11-19/midlayer/shrub.png)",
+    "original_output": "artifacts/map-trial-2026-11-19/sources/shrub-raw.png",
+    "prompt": "artifacts/map-trial-2026-11-19/sources/prompt-shrub.txt",
+    "processing": "Codex built-in imagegen; crop and scale to 136px width (foot y68); copied unchanged. Decorative ground cover, no collision.",
+    "status": "Map trial (base yard only) integrated in source 2026-11-19; user/controller in-engine acceptance pending"
+  },
+  "slice_yard_moss_rock_v1": {
+    "path": "assets/art/slice-yard-moss-rock-v1.png",
+    "size": [
+      136,
+      73
+    ],
+    "sha256": "b289778a8932c05e922094d1b6df17dbfd249a0c8b528800b4e9ccfd7d1a7586",
+    "source": "Codex built-in imagegen, map trial 2026-11-19 (artifacts/map-trial-2026-11-19/midlayer/moss-rock.png)",
+    "original_output": "artifacts/map-trial-2026-11-19/sources/moss-rock-raw.png",
+    "prompt": "artifacts/map-trial-2026-11-19/sources/prompt-moss-rock.txt",
+    "processing": "Codex built-in imagegen; crop and scale to 136px width (foot y70); copied unchanged. Decorative ground cover, no collision.",
+    "status": "Map trial (base yard only) integrated in source 2026-11-19; user/controller in-engine acceptance pending"
+  },
+  "ui_a_hud_clue_9slice": {
+    "path": "assets/art/ui/a-hud-clue-9slice.png",
+    "size": [
+      256,
+      64
+    ],
+    "sha256": "4d1bcf033111cfadc266efae6c3852bf0d398bd3de0f23af0a6389bae0bc43e6",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/textures/hud-clue-9slice.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_interaction_9slice": {
+    "path": "assets/art/ui/a-interaction-9slice.png",
+    "size": [
+      192,
+      48
+    ],
+    "sha256": "0d3d18382b68cf0d5e910b422ced1b6662b55f1ae546e5a046c5a7641dcb3f98",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/textures/interaction-9slice.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_item_slot_normal": {
+    "path": "assets/art/ui/a-item-slot-normal.png",
+    "size": [
+      44,
+      44
+    ],
+    "sha256": "7babae32b3ef1b77072047d4500404881595fc62c155cb642388be8ba0f50533",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/textures/item-slot-normal.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_item_slot_selected": {
+    "path": "assets/art/ui/a-item-slot-selected.png",
+    "size": [
+      44,
+      44
+    ],
+    "sha256": "cc88e5f3f07e04d5aa01d41ce203f97174c28ea9e0c549f116f3a1aedbed9aa7",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/textures/item-slot-selected.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_keycap_9slice": {
+    "path": "assets/art/ui/a-keycap-9slice.png",
+    "size": [
+      48,
+      40
+    ],
+    "sha256": "82944f420cb6fcccad2fd852b3db5e9c1fa0aed891fef6547e917f0c926d0907",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/textures/keycap-9slice.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_organization_header": {
+    "path": "assets/art/ui/a-organization-header.png",
+    "size": [
+      256,
+      48
+    ],
+    "sha256": "7a64f786d4a7fd0bb1e6ee94739408c72a3e9a947003e45b9ee1b062b90d6223",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/textures/organization-header.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_organization_stamp": {
+    "path": "assets/art/ui/a-organization-stamp.png",
+    "size": [
+      128,
+      128
+    ],
+    "sha256": "e96f5a3125ecc56b346bac93fdcd0fabc7c7ccea2835e6dbf9210dc7111490e8",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/textures/organization-stamp.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_panel_a_9slice": {
+    "path": "assets/art/ui/a-panel-a-9slice.png",
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "e65efda30003af2f75ca9c5040d4cf314eeea40d29c4b03f13c740566e1f394a",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/textures/panel-a-9slice.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_panel_paper_tile": {
+    "path": "assets/art/ui/a-panel-paper-tile.png",
+    "size": [
+      1024,
+      800
+    ],
+    "sha256": "612049e5e10f2258bf5988171364b1ccf09aa16660fb1bb2a42684233656bafc",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/textures/panel-paper-tile.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_parchment_a_9slice": {
+    "path": "assets/art/ui/a-parchment-a-9slice.png",
+    "size": [
+      512,
+      512
+    ],
+    "sha256": "844f7a6d79431d3498692ac03ae3e70ab8d48ac604003da4d38855d49f0c23f6",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/textures/parchment-a-9slice.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_parchment_paper_tile": {
+    "path": "assets/art/ui/a-parchment-paper-tile.png",
+    "size": [
+      1024,
+      800
+    ],
+    "sha256": "58f546b3865b59fb86f15636417f3e74511aab97c0cb836476e3418f5c6de415",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/textures/parchment-paper-tile.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_quill_a": {
+    "path": "assets/art/ui/a-quill-a.png",
+    "size": [
+      480,
+      660
+    ],
+    "sha256": "fb1d366166b28632f08a7ff696ce2ab7bf436f216c1197c907ffb549ad272be5",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/textures/quill-a.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_clue_diamond": {
+    "path": "assets/art/ui/icons/a-clue-diamond.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "8a2f778538696edc85ee88242bb2aedc938c7d34d5c09ce4929ea426b228b3bd",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/icons/clue-diamond.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_direction_arrow": {
+    "path": "assets/art/ui/icons/a-direction-arrow.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "ea53f37797fcc873bf52e7380edd979537e106f6f02ff2c5b200460963edd8fb",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/icons/direction-arrow.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_document_envelope": {
+    "path": "assets/art/ui/icons/a-document-envelope.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "ac0aae9b8d1edeaa32dd61b4419c83b83ded90761e95c1b5975bb8a7a5d3ab97",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/icons/document-envelope.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_flashlight_off": {
+    "path": "assets/art/ui/icons/a-flashlight-off.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "b4c71ce6a5f48faf464f5a73c67a25c24a771f748e958fbbb928b2cc7861c994",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/icons/flashlight-off.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_flashlight_on": {
+    "path": "assets/art/ui/icons/a-flashlight-on.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "365672962c90c74de543882021d520dd17ed22da6e2caa5a48efb9902a2e396e",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/icons/flashlight-on.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_iron_weight": {
+    "path": "assets/art/ui/icons/a-iron-weight.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "9d3a6b0420b66ec287925597d44d9057c9dbb8e6e6af979524cff4227ca715e7",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/icons/iron-weight.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_marking_tape": {
+    "path": "assets/art/ui/icons/a-marking-tape.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "e5e1b1287d8c50ced6eed72f8bb6c70cfbbb4fd57d6d6a213823bd33f529561c",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/icons/marking-tape.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_rangefinder": {
+    "path": "assets/art/ui/icons/a-rangefinder.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "ae580a7f2a995b20a27501e42d6e8dda8e6b5df05a437b1806e0df5ae09659c1",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/icons/rangefinder.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_a_transmitter": {
+    "path": "assets/art/ui/icons/a-transmitter.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "21b1a439009fe55e4008044df0a7c86f0c2febcc97c816c5d0cb67943e7c38f8",
+    "source": "Codex A family production 2026-11-20 (artifacts/ui-unify-2026-11-19/production/icons/transmitter.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/PROVENANCE.md",
+    "processing": "Copied unchanged; import lossless, no mipmaps; paper tiles drawn with TILE/repeat, frames as StyleBoxTexture stretch (SPEC section 2).",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "font_notoserifsc": {
+    "path": "assets/fonts/NotoSerifSC.ttf",
+    "bytes": 25125512,
+    "sha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+    "license": "SIL Open Font License 1.1 (assets/fonts/NotoSerifSC-OFL.txt)",
+    "source": "artifacts/ui-unify-2026-11-19/production/fonts/NotoSerifSC.ttf",
+    "processing": "Copied unchanged; dynamic font import, normal antialiasing; Noto used through FontVariation wght 700/400.",
+    "status": "Integrated in source 2026-11-20"
+  },
+  "font_notosanssc": {
+    "path": "assets/fonts/NotoSansSC.ttf",
+    "bytes": 17772300,
+    "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+    "license": "SIL Open Font License 1.1 (assets/fonts/NotoSansSC-OFL.txt)",
+    "source": "artifacts/ui-unify-2026-11-19/production/fonts/NotoSansSC.ttf",
+    "processing": "Copied unchanged; dynamic font import, normal antialiasing; Noto used through FontVariation wght 700/400.",
+    "status": "Integrated in source 2026-11-20"
+  },
+  "font_lxgwwenkai_regular": {
+    "path": "assets/fonts/LXGWWenKai-Regular.ttf",
+    "bytes": 25928940,
+    "sha256": "2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b",
+    "license": "SIL Open Font License 1.1 (assets/fonts/LXGWWenKai-OFL.txt)",
+    "source": "artifacts/ui-unify-2026-11-19/production/fonts/LXGWWenKai-Regular.ttf",
+    "processing": "Copied unchanged; dynamic font import, normal antialiasing; Noto used through FontVariation wght 700/400.",
+    "status": "Integrated in source 2026-11-20"
+  },
+  "yard_v2_boots": {
+    "path": "assets/art/yard-v2/boots.png",
+    "size": [
+      43,
+      38
+    ],
+    "sha256": "2d6bfaf0f76b7fa4df530d95adc522b1cfab39fbe2f8d5d514c36e6c7eba61b2",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/boots.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_cable_reel": {
+    "path": "assets/art/yard-v2/cable-reel.png",
+    "size": [
+      70,
+      71
+    ],
+    "sha256": "5b9c68ccbbd235d212300e71c098fc0e6cef6a9809affb1c9d59cfa116316a5b",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/cable-reel.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_chopping_stump": {
+    "path": "assets/art/yard-v2/chopping-stump.png",
+    "size": [
+      58,
+      51
+    ],
+    "sha256": "f5d9c96e668dc856b4c06af171fea9cb7b38a5ff048ed51a0b78b11d70fe523b",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/chopping-stump.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_fallen_log": {
+    "path": "assets/art/yard-v2/fallen-log.png",
+    "size": [
+      101,
+      72
+    ],
+    "sha256": "01ed0b03a36b5e0a9219805db73413afb68e4ed9e5ba9c2b6a4882af7f5a5154",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/fallen-log.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_fence_segment": {
+    "path": "assets/art/yard-v2/fence-segment.png",
+    "size": [
+      125,
+      82
+    ],
+    "sha256": "6118c4bd84f8fc3c48a3f51ac335483cdbdd1e4ecc61d698f72d0a4f92bac251",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/fence-segment.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_fern_a": {
+    "path": "assets/art/yard-v2/fern-a.png",
+    "size": [
+      91,
+      60
+    ],
+    "sha256": "00b3267b4265ee0cbf4d3837cace30613960c4f8484698c01b979e4441a4b219",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/vegetation/fern-a.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_fern_b": {
+    "path": "assets/art/yard-v2/fern-b.png",
+    "size": [
+      70,
+      54
+    ],
+    "sha256": "ef9b9c7ff221d6179c16f1fbad5c6498a727ddb9e92881898bb16a1f479a5d51",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/vegetation/fern-b.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_forest_stump": {
+    "path": "assets/art/yard-v2/forest-stump.png",
+    "size": [
+      86,
+      75
+    ],
+    "sha256": "f5f1771e9e88f6470e6d980b03e189f2216e434b2ad4e977cdc6aa14504c86d1",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/forest-stump.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_grass_a": {
+    "path": "assets/art/yard-v2/grass-a.png",
+    "size": [
+      72,
+      84
+    ],
+    "sha256": "4eeeb86f3c1f0f0ff1d529ef6c6ed70fbdb05d11b3547f9237e96c5945dec8a9",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/vegetation/grass-a.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_grass_b": {
+    "path": "assets/art/yard-v2/grass-b.png",
+    "size": [
+      94,
+      48
+    ],
+    "sha256": "bf8467eea8e631f2af340f01e2297beb784a81cba01155fa89bb9e0326ad6f20",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/vegetation/grass-b.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_ground_v2": {
+    "path": "assets/art/yard-v2/ground-v2.png",
+    "size": [
+      3600,
+      2700
+    ],
+    "sha256": "d85f047b64bf2be93e93c21f9acce2b41d6e2c0a5b7a08176ce19437ccd546ff",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/ground/yard-ground-v2-3600x2700.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_insect_glow": {
+    "path": "assets/art/yard-v2/insect-glow.png",
+    "size": [
+      32,
+      32
+    ],
+    "sha256": "8db586f664705358b1a6dc13032d65f17637e34f4cba8a064de4edbb9e9d539e",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/atmosphere/insect-glow.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_lamp_post": {
+    "path": "assets/art/yard-v2/lamp-post.png",
+    "size": [
+      84,
+      207
+    ],
+    "sha256": "28da2b8223785b978c67916aea37bd15ac86bd5c751965dba0ffa3ff438da15e",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/lamp-post.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_lantern": {
+    "path": "assets/art/yard-v2/lantern.png",
+    "size": [
+      33,
+      56
+    ],
+    "sha256": "76bfcd478840924e7020b3cc8f76b7a53cf5e71da0759ec1ddfac09e95115301",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/lantern.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_leaf": {
+    "path": "assets/art/yard-v2/leaf.png",
+    "size": [
+      24,
+      24
+    ],
+    "sha256": "cc7ebf67ee2818d05c5bfe2655320583304e6d793cafd176aa4219e201d295d0",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/atmosphere/leaf.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_log_pile": {
+    "path": "assets/art/yard-v2/log-pile.png",
+    "size": [
+      85,
+      58
+    ],
+    "sha256": "35159c428c7cf5bdd815a9fdd74204366839b06a36468b73ce4fd9abc2109c0f",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/log-pile.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_mile_stake": {
+    "path": "assets/art/yard-v2/mile-stake.png",
+    "size": [
+      32,
+      57
+    ],
+    "sha256": "18332b6b046162baf18c12628996f6880709a62c9679280cce9ea0d95a90c1d8",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/mile-stake.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_mushrooms": {
+    "path": "assets/art/yard-v2/mushrooms.png",
+    "size": [
+      37,
+      38
+    ],
+    "sha256": "3a59cf7ec4df60f5bd2d4661bd20e751c7457a9789bbc6d43294ca498a7006a6",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/mushrooms.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_pole_bundle": {
+    "path": "assets/art/yard-v2/pole-bundle.png",
+    "size": [
+      46,
+      108
+    ],
+    "sha256": "6120bb1e11866c434a73bab79bfa67bcaa915086dbc2bf10c1dc69d5324b1885",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/pole-bundle.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_rain_barrel": {
+    "path": "assets/art/yard-v2/rain-barrel.png",
+    "size": [
+      71,
+      92
+    ],
+    "sha256": "e7e654b0309aec96221245bd82ed63f076b18e2861fc734d0838a4481eafe86c",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/rain-barrel.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_raincoat": {
+    "path": "assets/art/yard-v2/raincoat.png",
+    "size": [
+      62,
+      111
+    ],
+    "sha256": "62cd5eaba0ae493fa715a9f80524c6e8897ea6d180b61632e35787047d192647",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/raincoat.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_road_stones": {
+    "path": "assets/art/yard-v2/road-stones.png",
+    "size": [
+      64,
+      50
+    ],
+    "sha256": "2f4f501f104334cb4246231618ce51ae1140c54aa79a7d70be8759e30bd42d06",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/road-stones.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_shrub_a": {
+    "path": "assets/art/yard-v2/shrub-a.png",
+    "size": [
+      105,
+      74
+    ],
+    "sha256": "c2cfc233eaa0df2f9fb8efc2099dce0b8f9792d60317dd84ae8e2df41449fb2a",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/vegetation/shrub-a.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_shrub_b": {
+    "path": "assets/art/yard-v2/shrub-b.png",
+    "size": [
+      94,
+      66
+    ],
+    "sha256": "f5eecd58227f1473ac9c8d30bc9b4ff26f044fe71a7986bfe5914b59f82c7452",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/vegetation/shrub-b.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_side_ribbon": {
+    "path": "assets/art/yard-v2/side-ribbon.png",
+    "size": [
+      20,
+      100
+    ],
+    "sha256": "78aeb3fde98971115129206408f768d6961f6437e3621fd0545f1c4e79f88ce8",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/anomaly/side-ribbon.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_smoke": {
+    "path": "assets/art/yard-v2/smoke.png",
+    "size": [
+      94,
+      196
+    ],
+    "sha256": "43a20a5aaff392ec85ef13f4e5d8fc63f0dbc1d8e3294e1dbcbcc41bf8865d02",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/atmosphere/smoke.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_survey_ground_marks": {
+    "path": "assets/art/yard-v2/survey-ground-marks.png",
+    "size": [
+      296,
+      304
+    ],
+    "sha256": "a039c8b9a6d7ad256c860279176395d448fb916a30e35a0cf9a0879fd82d295e",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/anomaly/survey-ground-marks.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_survey_stake": {
+    "path": "assets/art/yard-v2/survey-stake.png",
+    "size": [
+      40,
+      86
+    ],
+    "sha256": "4c0fe58e71356c53549e5a6159bbfe34ee08dadf420e9518363079e5636b16b6",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/anomaly/survey-stake.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_tarp_crate": {
+    "path": "assets/art/yard-v2/tarp-crate.png",
+    "size": [
+      115,
+      96
+    ],
+    "sha256": "1ed1224e1d66b14fff84661a7dfb0f772db498e18262810a4ff5f5df429315bb",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/tarp-crate.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_toolbox": {
+    "path": "assets/art/yard-v2/toolbox.png",
+    "size": [
+      72,
+      50
+    ],
+    "sha256": "9953f7ee6216d7d09c977fce08d81647ab71ec64baa91ec8047e5dcbc3b2ab9b",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/toolbox.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_tree_broadleaf": {
+    "path": "assets/art/yard-v2/tree-broadleaf.png",
+    "size": [
+      230,
+      229
+    ],
+    "sha256": "8ab1a9b2f417d302f4c44dd3ae716258ebf68e4221b4570e3cf09e2a1e4f970a",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/vegetation/tree-broadleaf.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_tree_halfdead": {
+    "path": "assets/art/yard-v2/tree-halfdead.png",
+    "size": [
+      172,
+      298
+    ],
+    "sha256": "219c08bed19988186794cfe39c659ea5b300b2ad4e63757e09058a980bf3f8ea",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/vegetation/tree-halfdead.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_tree_sapling": {
+    "path": "assets/art/yard-v2/tree-sapling.png",
+    "size": [
+      94,
+      164
+    ],
+    "sha256": "eada2cfdb30b964a94a004b5606b225133d50f79f41f60b39d0c79c33df1e3c3",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/vegetation/tree-sapling.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_tree_slender": {
+    "path": "assets/art/yard-v2/tree-slender.png",
+    "size": [
+      166,
+      396
+    ],
+    "sha256": "9429e82d3485999d9e6459537f95c4c4127388f40153d973b3c18497efa5ae65",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/vegetation/tree-slender.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_wall_segment": {
+    "path": "assets/art/yard-v2/wall-segment.png",
+    "size": [
+      153,
+      70
+    ],
+    "sha256": "466db758c20e654d479c61449898426a7da2b9a8850b9341b50e1481e77ad70d",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/wall-segment.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_window_shadow_mask": {
+    "path": "assets/art/yard-v2/window-shadow-mask.png",
+    "size": [
+      128,
+      160
+    ],
+    "sha256": "46bbd1a1a4ffd818c0ed62865a57159406b274ab4ad867efe8f3615d57d1ed28",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/atmosphere/window-shadow-mask.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "yard_v2_work_mat": {
+    "path": "assets/art/yard-v2/work-mat.png",
+    "size": [
+      101,
+      46
+    ],
+    "sha256": "2ee746774923fc38737a290f276ae6eb170e6a423b35b020e5e0e6d133941e30",
+    "source": "Codex built-in imagegen + scripted normalisation, map polish round 2 2026-11-20 (artifacts/map-polish-2026-11-20/props/work-mat.png)",
+    "provenance": "artifacts/map-polish-2026-11-20/PROVENANCE.md; prompts artifacts/map-polish-2026-11-20/sources/prompt-*.txt",
+    "processing": "Copied unchanged; RGBA lossless, linear, no mipmaps, repeat disabled; 2 px per world px, foot pivots per artifacts/map-polish-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (base yard only); controller/user in-engine acceptance pending"
+  },
+  "ui_hud2_clue_tag_9slice": {
+    "path": "assets/art/ui/hud2-clue-tag-9slice.png",
+    "size": [
+      264,
+      48
+    ],
+    "sha256": "34c7191c18fc8d1a007cc7fb1622d72a5bc5cba594b4ac301ca83b62ea3bd84e",
+    "source": "Codex HUD v2 r2 (scripted from approved A paper + geometry, no new model generation) (artifacts/ui-unify-2026-11-19/production/hud-v2/textures/clue-tag-9slice.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/hud-v2/SPEC-HUD-v2.md; artifacts/ui-unify-2026-11-19/production/hud-v2/MANIFEST.json",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off.",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_hud2_interaction_tag_9slice": {
+    "path": "assets/art/ui/hud2-interaction-tag-9slice.png",
+    "size": [
+      112,
+      42
+    ],
+    "sha256": "0556d783785dba874f6daab53bd11efb065f4d0397ed0d3e00867c7390a94c6c",
+    "source": "Codex HUD v2 r2 (scripted from approved A paper + geometry, no new model generation) (artifacts/ui-unify-2026-11-19/production/hud-v2/textures/interaction-tag-9slice.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/hud-v2/SPEC-HUD-v2.md; artifacts/ui-unify-2026-11-19/production/hud-v2/MANIFEST.json",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off.",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_hud2_keycap_9slice": {
+    "path": "assets/art/ui/hud2-keycap-9slice.png",
+    "size": [
+      40,
+      26
+    ],
+    "sha256": "f3f1c80e85a9200c51aedddbaee89c89ed3ffefa56bc89a9c5c471e6a503942d",
+    "source": "Codex HUD v2 r2 (scripted from approved A paper + geometry, no new model generation) (artifacts/ui-unify-2026-11-19/production/hud-v2/textures/keycap-9slice.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/hud-v2/SPEC-HUD-v2.md; artifacts/ui-unify-2026-11-19/production/hud-v2/MANIFEST.json",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off.",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_hud2_message_tag_9slice": {
+    "path": "assets/art/ui/hud2-message-tag-9slice.png",
+    "size": [
+      200,
+      42
+    ],
+    "sha256": "7fe1bd39b911d8739cd9d0bfa41a7e70fd1126d5823138f2aedcd4041b7e238c",
+    "source": "Codex HUD v2 r2 (scripted from approved A paper + geometry, no new model generation) (artifacts/ui-unify-2026-11-19/production/hud-v2/textures/message-tag-9slice.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/hud-v2/SPEC-HUD-v2.md; artifacts/ui-unify-2026-11-19/production/hud-v2/MANIFEST.json",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off.",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_hud2_quantity_badge": {
+    "path": "assets/art/ui/hud2-quantity-badge.png",
+    "size": [
+      24,
+      24
+    ],
+    "sha256": "73ace842860a38d56d62a87bb8dedfb83780dfddf9debba8397bbb68c3928a83",
+    "source": "Codex HUD v2 r2 (scripted from approved A paper + geometry, no new model generation) (artifacts/ui-unify-2026-11-19/production/hud-v2/textures/quantity-badge.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/hud-v2/SPEC-HUD-v2.md; artifacts/ui-unify-2026-11-19/production/hud-v2/MANIFEST.json",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off.",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_hud2_quick_button": {
+    "path": "assets/art/ui/hud2-quick-button.png",
+    "size": [
+      36,
+      36
+    ],
+    "sha256": "078ed314439abe24301a7236c92a99432bca5d4b994245ea2d77dd788c5e228d",
+    "source": "Codex HUD v2 r2 (scripted from approved A paper + geometry, no new model generation) (artifacts/ui-unify-2026-11-19/production/hud-v2/textures/quick-button.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/hud-v2/SPEC-HUD-v2.md; artifacts/ui-unify-2026-11-19/production/hud-v2/MANIFEST.json",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off.",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_hud2_tool_slot_selected": {
+    "path": "assets/art/ui/hud2-tool-slot-selected.png",
+    "size": [
+      46,
+      46
+    ],
+    "sha256": "adef31d9c1c8583780893c94fe2cb666b9c5fe87fa60bbaea0b4662d8a9ac9f1",
+    "source": "Codex HUD v2 r2 (scripted from approved A paper + geometry, no new model generation) (artifacts/ui-unify-2026-11-19/production/hud-v2/textures/tool-slot-selected.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/hud-v2/SPEC-HUD-v2.md; artifacts/ui-unify-2026-11-19/production/hud-v2/MANIFEST.json",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off.",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_hud2_tool_slot": {
+    "path": "assets/art/ui/hud2-tool-slot.png",
+    "size": [
+      46,
+      46
+    ],
+    "sha256": "682ac568d2cfb8794972a7964fac53244d7c2adf5ce247db1ad7b200be7fd34c",
+    "source": "Codex HUD v2 r2 (scripted from approved A paper + geometry, no new model generation) (artifacts/ui-unify-2026-11-19/production/hud-v2/textures/tool-slot.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/hud-v2/SPEC-HUD-v2.md; artifacts/ui-unify-2026-11-19/production/hud-v2/MANIFEST.json",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off.",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_hud2_icon_document_envelope": {
+    "path": "assets/art/ui/icons/hud2-document-envelope.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "0cd234f29d120052c092e82ef78409b2207c82eb8ef461b19a80948cb10398b3",
+    "source": "Codex HUD v2 r2 (scripted from approved A paper + geometry, no new model generation) (artifacts/ui-unify-2026-11-19/production/hud-v2/icons/document-envelope.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/hud-v2/SPEC-HUD-v2.md; artifacts/ui-unify-2026-11-19/production/hud-v2/MANIFEST.json",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off.",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_hud2_icon_flashlight_on": {
+    "path": "assets/art/ui/icons/hud2-flashlight-on.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "258501b394fb0f0a93d7a1ea57618dbe659b54ba5c618d60844eb08c027af676",
+    "source": "Codex HUD v2 r2 (scripted from approved A paper + geometry, no new model generation) (artifacts/ui-unify-2026-11-19/production/hud-v2/icons/flashlight-on.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/hud-v2/SPEC-HUD-v2.md; artifacts/ui-unify-2026-11-19/production/hud-v2/MANIFEST.json",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off.",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_hud2_icon_help": {
+    "path": "assets/art/ui/icons/hud2-help.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "1c0b6e94bd386caeee14785d1c8bd8b32c053281345ceb122b542796b2883e94",
+    "source": "Codex HUD v2 r2 (scripted from approved A paper + geometry, no new model generation) (artifacts/ui-unify-2026-11-19/production/hud-v2/icons/help.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/hud-v2/SPEC-HUD-v2.md; artifacts/ui-unify-2026-11-19/production/hud-v2/MANIFEST.json",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off.",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_hud2_icon_map": {
+    "path": "assets/art/ui/icons/hud2-map.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "3d349b4708ceef74f3f1a007ab1fd14a4d67b6f2d3e79f1930e5e30d8a33edf1",
+    "source": "Codex HUD v2 r2 (scripted from approved A paper + geometry, no new model generation) (artifacts/ui-unify-2026-11-19/production/hud-v2/icons/map.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/hud-v2/SPEC-HUD-v2.md; artifacts/ui-unify-2026-11-19/production/hud-v2/MANIFEST.json",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off.",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_hud2_icon_marking_tape": {
+    "path": "assets/art/ui/icons/hud2-marking-tape.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "f6e8e443965ea5031bf4f7c531a8353fd870bceae5daabfd2ac66c58f664f222",
+    "source": "Codex HUD v2 r2 (scripted from approved A paper + geometry, no new model generation) (artifacts/ui-unify-2026-11-19/production/hud-v2/icons/marking-tape.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/hud-v2/SPEC-HUD-v2.md; artifacts/ui-unify-2026-11-19/production/hud-v2/MANIFEST.json",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off.",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_hud2_icon_notebook": {
+    "path": "assets/art/ui/icons/hud2-notebook.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "33c1a85610a96e0220ac7e74c3f4178386de2a3c53c32f0c7b9d8e04fd10c05d",
+    "source": "Codex HUD v2 r2 (scripted from approved A paper + geometry, no new model generation) (artifacts/ui-unify-2026-11-19/production/hud-v2/icons/notebook.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/hud-v2/SPEC-HUD-v2.md; artifacts/ui-unify-2026-11-19/production/hud-v2/MANIFEST.json",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off.",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "ui_hud2_icon_save": {
+    "path": "assets/art/ui/icons/hud2-save.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "b5913be5b5408d0ee53398cb400cc2937e7755d4677a5c518cf8ee106d62e33b",
+    "source": "Codex HUD v2 r2 (scripted from approved A paper + geometry, no new model generation) (artifacts/ui-unify-2026-11-19/production/hud-v2/icons/save.png)",
+    "provenance": "artifacts/ui-unify-2026-11-19/production/hud-v2/SPEC-HUD-v2.md; artifacts/ui-unify-2026-11-19/production/hud-v2/MANIFEST.json",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off.",
+    "status": "Integrated in source 2026-11-20; controller/user in-engine acceptance pending"
+  },
+  "reservoir_barrels": {
+    "path": "assets/art/reservoir/barrels.png",
+    "size": [
+      99,
+      104
+    ],
+    "sha256": "c3ddcc7ca557383c0e52a0aa62d423da5582fabb16e951910a7dc694bd274144",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/props/barrels.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_bridge_deck": {
+    "path": "assets/art/reservoir/bridge-deck.png",
+    "size": [
+      1488,
+      348
+    ],
+    "sha256": "cf0ec6e210f99502dc56adf24738d0b227349760f6ad4f586a61fd080428e29d",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/structures/bridge-deck.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_cage_fence_h": {
+    "path": "assets/art/reservoir/cage-fence-h.png",
+    "size": [
+      688,
+      112
+    ],
+    "sha256": "e214092866910b43da4f7747463415af40880ed8bb4f3b0dadfe81f075ac4979",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/structures/cage-fence-h.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_cage_fence_v_short": {
+    "path": "assets/art/reservoir/cage-fence-v-short.png",
+    "size": [
+      44,
+      168
+    ],
+    "sha256": "0de217960094a1b79f5d74df4dd051127a9fa749134de7b275133e856395ded3",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/structures/cage-fence-v-short.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_cage_fence_v": {
+    "path": "assets/art/reservoir/cage-fence-v.png",
+    "size": [
+      44,
+      488
+    ],
+    "sha256": "443bdccaf69735781a4c31e1930c7cd82b609181969bb159e615e9510a8ce574",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/structures/cage-fence-v.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_drain_hose": {
+    "path": "assets/art/reservoir/drain-hose.png",
+    "size": [
+      94,
+      62
+    ],
+    "sha256": "69edc3e84106f3b48ed26b2cf368e5277857d3759c3fd92e7f2b8eae5df59a21",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/props/drain-hose.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_ground": {
+    "path": "assets/art/reservoir/ground.png",
+    "size": [
+      3900,
+      2700
+    ],
+    "sha256": "144fb904c8e01177e526e95e512cfd47bd36cbfa0c57d776345b76184e7d2674",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/ground/reservoir-ground-3900x2700.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_industrial_lamp": {
+    "path": "assets/art/reservoir/industrial-lamp.png",
+    "size": [
+      74,
+      216
+    ],
+    "sha256": "111feabb315ea79c60854a5f8d21de82a5199506d61280cf69c3091a0b19c025",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/props/industrial-lamp.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_iron_railing": {
+    "path": "assets/art/reservoir/iron-railing.png",
+    "size": [
+      178,
+      75
+    ],
+    "sha256": "0c8dae12d2dafa1dbbf3303ac9e97641d0433646fdfd248bc9d791b27ac7edf1",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/props/iron-railing.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_loading_pallet": {
+    "path": "assets/art/reservoir/loading-pallet.png",
+    "size": [
+      90,
+      56
+    ],
+    "sha256": "5ad83b83ab064a39e1a6f23fbcf8e1a5962b47d533206b8067ce590c1aaa1365",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/props/loading-pallet.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_mooring_post": {
+    "path": "assets/art/reservoir/mooring-post.png",
+    "size": [
+      56,
+      74
+    ],
+    "sha256": "8135180c20d8105e0d001581600910051efa03e149414eefe26dde20b9e19742",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/props/mooring-post.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_reeds_a": {
+    "path": "assets/art/reservoir/reeds-a.png",
+    "size": [
+      86,
+      144
+    ],
+    "sha256": "7b0d52af974ff92648bc59ccda2eded6a7ecee28a40f5854923826edaf3b51ac",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/props/reeds-a.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_reeds_b": {
+    "path": "assets/art/reservoir/reeds-b.png",
+    "size": [
+      120,
+      72
+    ],
+    "sha256": "e7e7f466f0a8029f71b37dd58a5d2b7c9255d2f722419670b140cb5e7d7c5e18",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/props/reeds-b.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_supply_crate": {
+    "path": "assets/art/reservoir/supply-crate.png",
+    "size": [
+      80,
+      84
+    ],
+    "sha256": "62d11e85edce2459d845759eca2a961dc3c9f089067cda0293bcc26f98e2fd1f",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/props/supply-crate.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_valve_manifold": {
+    "path": "assets/art/reservoir/valve-manifold.png",
+    "size": [
+      114,
+      98
+    ],
+    "sha256": "b367ebceefab921a438b0cbd706e1e965c8d5e801edaa880ce26b551bc9a662e",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/props/valve-manifold.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_warning_post": {
+    "path": "assets/art/reservoir/warning-post.png",
+    "size": [
+      46,
+      101
+    ],
+    "sha256": "f9660b4a53a8eae685641ab6b75fdb0d652fd4534d52f146114fb37e43812708",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/props/warning-post.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_water_gauge": {
+    "path": "assets/art/reservoir/water-gauge.png",
+    "size": [
+      38,
+      168
+    ],
+    "sha256": "6b4ed1f8c0ab522ceaaed494f2cb4f3f4aa20d9e7b3a2f72a164c1df0c2f2c7b",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/props/water-gauge.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_wet_rocks_a": {
+    "path": "assets/art/reservoir/wet-rocks-a.png",
+    "size": [
+      90,
+      64
+    ],
+    "sha256": "7258c570723583930073a04a5edd7004a3e7f27b09b7285461074456dfbc7671",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/props/wet-rocks-a.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "reservoir_wet_rocks_b": {
+    "path": "assets/art/reservoir/wet-rocks-b.png",
+    "size": [
+      142,
+      34
+    ],
+    "sha256": "2d28ca93e536849fb47e982a0fb66c02c7488398be2518d860badc7788a11846",
+    "source": "Codex built-in imagegen + scripted normalisation, reservoir art pack 2026-11-20 (artifacts/reservoir-art-2026-11-20/props/wet-rocks-b.png)",
+    "provenance": "artifacts/reservoir-art-2026-11-20/PROVENANCE.md; prompts artifacts/reservoir-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/reservoir-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (reservoir only); controller/user in-engine acceptance pending"
+  },
+  "station_alpine_rocks_a": {
+    "path": "assets/art/station/alpine-rocks-a.png",
+    "size": [
+      164,
+      83
+    ],
+    "sha256": "fce027d292c72861883b8deddfd15572b93a3a57bfcfdb6bc32339e487faae22",
+    "source": "Codex built-in imagegen + scripted normalisation, station art pack 2026-11-20 (artifacts/station-art-2026-11-20/props/alpine-rocks-a.png)",
+    "provenance": "artifacts/station-art-2026-11-20/PROVENANCE.md; prompts artifacts/station-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/station-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (station only); controller/user in-engine acceptance pending"
+  },
+  "station_alpine_rocks_b": {
+    "path": "assets/art/station/alpine-rocks-b.png",
+    "size": [
+      198,
+      51
+    ],
+    "sha256": "567466e4ac6b691d729472486e4b2c20e89806c1f1fb3ef6ba58f4878f0eecee",
+    "source": "Codex built-in imagegen + scripted normalisation, station art pack 2026-11-20 (artifacts/station-art-2026-11-20/props/alpine-rocks-b.png)",
+    "provenance": "artifacts/station-art-2026-11-20/PROVENANCE.md; prompts artifacts/station-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/station-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (station only); controller/user in-engine acceptance pending"
+  },
+  "station_barrier_wall_north": {
+    "path": "assets/art/station/barrier-wall-north.png",
+    "size": [
+      56,
+      1108
+    ],
+    "sha256": "eb39acc2c9ab9646b05798ef3bf034de7d7743a93b8ff0131c9f72eb2c1fee54",
+    "source": "Codex built-in imagegen + scripted normalisation, station art pack 2026-11-20 (artifacts/station-art-2026-11-20/structures/barrier-wall-north.png)",
+    "provenance": "artifacts/station-art-2026-11-20/PROVENANCE.md; prompts artifacts/station-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/station-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (station only); controller/user in-engine acceptance pending"
+  },
+  "station_barrier_wall_south": {
+    "path": "assets/art/station/barrier-wall-south.png",
+    "size": [
+      56,
+      708
+    ],
+    "sha256": "8155638160aeb60986bb2b9179fa5456d5a3081462b3365ea5f235bc9a5f9397",
+    "source": "Codex built-in imagegen + scripted normalisation, station art pack 2026-11-20 (artifacts/station-art-2026-11-20/structures/barrier-wall-south.png)",
+    "provenance": "artifacts/station-art-2026-11-20/PROVENANCE.md; prompts artifacts/station-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/station-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (station only); controller/user in-engine acceptance pending"
+  },
+  "station_boardwalk_post": {
+    "path": "assets/art/station/boardwalk-post.png",
+    "size": [
+      36,
+      84
+    ],
+    "sha256": "a2d3fb735931483c43c5a6c16fef3b2fc9abb83eab667bed30657e7338867885",
+    "source": "Codex built-in imagegen + scripted normalisation, station art pack 2026-11-20 (artifacts/station-art-2026-11-20/props/boardwalk-post.png)",
+    "provenance": "artifacts/station-art-2026-11-20/PROVENANCE.md; prompts artifacts/station-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/station-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (station only); controller/user in-engine acceptance pending"
+  },
+  "station_cable_hatch": {
+    "path": "assets/art/station/cable-hatch.png",
+    "size": [
+      100,
+      56
+    ],
+    "sha256": "64753a92f0a67a094c5eb7260e27e32e2203d093b8189f6a1830dd8d5e65658e",
+    "source": "Codex built-in imagegen + scripted normalisation, station art pack 2026-11-20 (artifacts/station-art-2026-11-20/props/cable-hatch.png)",
+    "provenance": "artifacts/station-art-2026-11-20/PROVENANCE.md; prompts artifacts/station-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/station-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (station only); controller/user in-engine acceptance pending"
+  },
+  "station_equipment_case": {
+    "path": "assets/art/station/equipment-case.png",
+    "size": [
+      99,
+      70
+    ],
+    "sha256": "a9bce2ce720224fbbe44bfe44e72678c7e2979a87eff89cef81fd7433e2f67f6",
+    "source": "Codex built-in imagegen + scripted normalisation, station art pack 2026-11-20 (artifacts/station-art-2026-11-20/props/equipment-case.png)",
+    "provenance": "artifacts/station-art-2026-11-20/PROVENANCE.md; prompts artifacts/station-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/station-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (station only); controller/user in-engine acceptance pending"
+  },
+  "station_ground": {
+    "path": "assets/art/station/ground.png",
+    "size": [
+      3900,
+      2700
+    ],
+    "sha256": "ce2814e015f02aa79c385b4b6be8044aeb47f52b56ad2c69b9f4b6a7d464b664",
+    "source": "Codex built-in imagegen + scripted normalisation, station art pack 2026-11-20 (artifacts/station-art-2026-11-20/ground/station-ground-3900x2700.png)",
+    "provenance": "artifacts/station-art-2026-11-20/PROVENANCE.md; prompts artifacts/station-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/station-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (station only); controller/user in-engine acceptance pending"
+  },
+  "station_survey_tripod": {
+    "path": "assets/art/station/survey-tripod.png",
+    "size": [
+      82,
+      134
+    ],
+    "sha256": "978299b1e9262c7e982106c9bb1e8c23d4abecab6190665720a55e3b70643d8a",
+    "source": "Codex built-in imagegen + scripted normalisation, station art pack 2026-11-20 (artifacts/station-art-2026-11-20/props/survey-tripod.png)",
+    "provenance": "artifacts/station-art-2026-11-20/PROVENANCE.md; prompts artifacts/station-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/station-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (station only); controller/user in-engine acceptance pending"
+  },
+  "station_weather_mast": {
+    "path": "assets/art/station/weather-mast.png",
+    "size": [
+      83,
+      232
+    ],
+    "sha256": "9de0f156d0cee89fa1298cead010ca56657029f68a561ab348dc2ba4993e10a7",
+    "source": "Codex built-in imagegen + scripted normalisation, station art pack 2026-11-20 (artifacts/station-art-2026-11-20/props/weather-mast.png)",
+    "provenance": "artifacts/station-art-2026-11-20/PROVENANCE.md; prompts artifacts/station-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/station-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (station only); controller/user in-engine acceptance pending"
+  },
+  "station_wind_pine_a": {
+    "path": "assets/art/station/wind-pine-a.png",
+    "size": [
+      184,
+      119
+    ],
+    "sha256": "f880033cd63dce2a7ccadf2c34e64e75e45925bfc018024dbce51f7038da7e62",
+    "source": "Codex built-in imagegen + scripted normalisation, station art pack 2026-11-20 (artifacts/station-art-2026-11-20/props/wind-pine-a.png)",
+    "provenance": "artifacts/station-art-2026-11-20/PROVENANCE.md; prompts artifacts/station-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/station-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (station only); controller/user in-engine acceptance pending"
+  },
+  "station_wind_pine_b": {
+    "path": "assets/art/station/wind-pine-b.png",
+    "size": [
+      200,
+      68
+    ],
+    "sha256": "f1621baef0ba78c02dd5d0df98f6e44184ef9287c8f1cf7b5d11921846109759",
+    "source": "Codex built-in imagegen + scripted normalisation, station art pack 2026-11-20 (artifacts/station-art-2026-11-20/props/wind-pine-b.png)",
+    "provenance": "artifacts/station-art-2026-11-20/PROVENANCE.md; prompts artifacts/station-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; ground 1.5 px/world, props/structures 2 px/world, foot pivots per artifacts/station-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (station only); controller/user in-engine acceptance pending"
+  },
+  "district_rest_courtyard_wall_h_100": {
+    "path": "assets/art/district-rest/courtyard-wall-h-100.png",
+    "size": [
+      208,
+      136
+    ],
+    "sha256": "d310cfd1ed2162f8b79688bae510dbb3207a1fb7e4261b7fcce9f5b88abe6f2b",
+    "source": "Codex built-in imagegen + scripted normalisation, district rest-of-map pack 2026-11-20 (artifacts/district-rest-art-2026-11-20/structures/courtyard-wall-h-100.png)",
+    "provenance": "artifacts/district-rest-art-2026-11-20/PROVENANCE.md; prompts artifacts/district-rest-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; 2 px per world px; pivots per artifacts/district-rest-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (district north/east bands, courtyard walls, props); controller/user in-engine acceptance pending"
+  },
+  "district_rest_courtyard_wall_h_650": {
+    "path": "assets/art/district-rest/courtyard-wall-h-650.png",
+    "size": [
+      1308,
+      136
+    ],
+    "sha256": "4a0afff24c194dfb42585b077014fedcb474d3393b1d677f49f17134fd013a04",
+    "source": "Codex built-in imagegen + scripted normalisation, district rest-of-map pack 2026-11-20 (artifacts/district-rest-art-2026-11-20/structures/courtyard-wall-h-650.png)",
+    "provenance": "artifacts/district-rest-art-2026-11-20/PROVENANCE.md; prompts artifacts/district-rest-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; 2 px per world px; pivots per artifacts/district-rest-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (district north/east bands, courtyard walls, props); controller/user in-engine acceptance pending"
+  },
+  "district_rest_courtyard_wall_h": {
+    "path": "assets/art/district-rest/courtyard-wall-h.png",
+    "size": [
+      948,
+      136
+    ],
+    "sha256": "98ab8863f5ff5b4efac3d5bbe3021481bad62d6f2348788e5b4ffcb8533641ec",
+    "source": "Codex built-in imagegen + scripted normalisation, district rest-of-map pack 2026-11-20 (artifacts/district-rest-art-2026-11-20/structures/courtyard-wall-h.png)",
+    "provenance": "artifacts/district-rest-art-2026-11-20/PROVENANCE.md; prompts artifacts/district-rest-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; 2 px per world px; pivots per artifacts/district-rest-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (district north/east bands, courtyard walls, props); controller/user in-engine acceptance pending"
+  },
+  "district_rest_courtyard_wall_v": {
+    "path": "assets/art/district-rest/courtyard-wall-v.png",
+    "size": [
+      56,
+      1084
+    ],
+    "sha256": "3897838622a6d708f4385f25aa801b7103540e7db01c3c07c399c488e308bd7c",
+    "source": "Codex built-in imagegen + scripted normalisation, district rest-of-map pack 2026-11-20 (artifacts/district-rest-art-2026-11-20/structures/courtyard-wall-v.png)",
+    "provenance": "artifacts/district-rest-art-2026-11-20/PROVENANCE.md; prompts artifacts/district-rest-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; 2 px per world px; pivots per artifacts/district-rest-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (district north/east bands, courtyard walls, props); controller/user in-engine acceptance pending"
+  },
+  "district_rest_district_east_ground": {
+    "path": "assets/art/district-rest/district-east-ground.png",
+    "size": [
+      1680,
+      3600
+    ],
+    "sha256": "353aed69a1d817bc00e3dad865839ef1382f42378c5ec85b8fec83e77bae1c68",
+    "source": "Codex built-in imagegen + scripted normalisation, district rest-of-map pack 2026-11-20 (artifacts/district-rest-art-2026-11-20/ground/district-east-ground.png)",
+    "provenance": "artifacts/district-rest-art-2026-11-20/PROVENANCE.md; prompts artifacts/district-rest-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; 2 px per world px; pivots per artifacts/district-rest-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (district north/east bands, courtyard walls, props); controller/user in-engine acceptance pending"
+  },
+  "district_rest_district_north_ground": {
+    "path": "assets/art/district-rest/district-north-ground.png",
+    "size": [
+      3600,
+      980
+    ],
+    "sha256": "430c30003529cfc782a760cd8da23bc59135958c15e39b738d9602bb3c1b1639",
+    "source": "Codex built-in imagegen + scripted normalisation, district rest-of-map pack 2026-11-20 (artifacts/district-rest-art-2026-11-20/ground/district-north-ground.png)",
+    "provenance": "artifacts/district-rest-art-2026-11-20/PROVENANCE.md; prompts artifacts/district-rest-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; 2 px per world px; pivots per artifacts/district-rest-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (district north/east bands, courtyard walls, props); controller/user in-engine acceptance pending"
+  },
+  "district_rest_instrument_case": {
+    "path": "assets/art/district-rest/instrument-case.png",
+    "size": [
+      110,
+      71
+    ],
+    "sha256": "4a22e9f2e98e903893456562b79c8388bc87a76c4c4ee28cba02dc7441501109",
+    "source": "Codex built-in imagegen + scripted normalisation, district rest-of-map pack 2026-11-20 (artifacts/district-rest-art-2026-11-20/props/instrument-case.png)",
+    "provenance": "artifacts/district-rest-art-2026-11-20/PROVENANCE.md; prompts artifacts/district-rest-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; 2 px per world px; pivots per artifacts/district-rest-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (district north/east bands, courtyard walls, props); controller/user in-engine acceptance pending"
+  },
+  "district_rest_notice_frame": {
+    "path": "assets/art/district-rest/notice-frame.png",
+    "size": [
+      92,
+      82
+    ],
+    "sha256": "3906c09d48f34454ed6540caadbc5285a561b14dc35e065015aa0d0b2983971d",
+    "source": "Codex built-in imagegen + scripted normalisation, district rest-of-map pack 2026-11-20 (artifacts/district-rest-art-2026-11-20/props/notice-frame.png)",
+    "provenance": "artifacts/district-rest-art-2026-11-20/PROVENANCE.md; prompts artifacts/district-rest-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; 2 px per world px; pivots per artifacts/district-rest-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (district north/east bands, courtyard walls, props); controller/user in-engine acceptance pending"
+  },
+  "district_rest_pipe_stack": {
+    "path": "assets/art/district-rest/pipe-stack.png",
+    "size": [
+      103,
+      80
+    ],
+    "sha256": "a27d4bcdbed697b6ae18d0134ed88d7860ead0c254d17f8d722741bafd19fa96",
+    "source": "Codex built-in imagegen + scripted normalisation, district rest-of-map pack 2026-11-20 (artifacts/district-rest-art-2026-11-20/props/pipe-stack.png)",
+    "provenance": "artifacts/district-rest-art-2026-11-20/PROVENANCE.md; prompts artifacts/district-rest-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; 2 px per world px; pivots per artifacts/district-rest-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (district north/east bands, courtyard walls, props); controller/user in-engine acceptance pending"
+  },
+  "district_rest_signal_pole": {
+    "path": "assets/art/district-rest/signal-pole.png",
+    "size": [
+      76,
+      170
+    ],
+    "sha256": "5d0850e076cdd42aea9fcd8b1ce616fecdaa4a0396925fc2e55c92c3950dedf2",
+    "source": "Codex built-in imagegen + scripted normalisation, district rest-of-map pack 2026-11-20 (artifacts/district-rest-art-2026-11-20/props/signal-pole.png)",
+    "provenance": "artifacts/district-rest-art-2026-11-20/PROVENANCE.md; prompts artifacts/district-rest-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; 2 px per world px; pivots per artifacts/district-rest-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (district north/east bands, courtyard walls, props); controller/user in-engine acceptance pending"
+  },
+  "district_rest_vine_plinth": {
+    "path": "assets/art/district-rest/vine-plinth.png",
+    "size": [
+      102,
+      88
+    ],
+    "sha256": "5bba7e9a8d8503f6e72267c23d5072b0f8344d7aa17f7b14e082ff0ce99f8ac4",
+    "source": "Codex built-in imagegen + scripted normalisation, district rest-of-map pack 2026-11-20 (artifacts/district-rest-art-2026-11-20/props/vine-plinth.png)",
+    "provenance": "artifacts/district-rest-art-2026-11-20/PROVENANCE.md; prompts artifacts/district-rest-art-2026-11-20/sources/*-prompt.txt",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off; 2 px per world px; pivots per artifacts/district-rest-art-2026-11-20/MANIFEST.json.",
+    "status": "Integrated in source 2026-11-20 (district north/east bands, courtyard walls, props); controller/user in-engine acceptance pending"
+  },
+  "stage1_anchor_beacon_off": {
+    "path": "assets/art/stage1/anchor-beacon-off.png",
+    "size": [
+      64,
+      88
+    ],
+    "sha256": "7d40d0ee7f3d80ec4db3c51a34e9a46cda1436fab60260e94606a04d175982cd",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/props/anchor-beacon-off.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_anchor_beacon_on": {
+    "path": "assets/art/stage1/anchor-beacon-on.png",
+    "size": [
+      64,
+      88
+    ],
+    "sha256": "787453670ea3d53a07cb991553ac6abe69bd83e14750de47a7caad60099ae598",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/props/anchor-beacon-on.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_anchor_ring": {
+    "path": "assets/art/stage1/anchor-ring.png",
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "66a4d38efb2f34129b390a761b1591d64fdea5d7a6924fe95f0bd4b1daab3b3c",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/props/anchor-ring.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_cold_shadow_01": {
+    "path": "assets/art/stage1/cold-shadow-01.png",
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "37885bb8a00f7e46e6ed5297ec176699a5f7d8e67dc4fa5e6a8bb2b60a888f8e",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/props/cold-shadow-01.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_cold_shadow_02": {
+    "path": "assets/art/stage1/cold-shadow-02.png",
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "940a29a6de1488d02f9a96b00d5292c27c605590c29cdf24eed9f5bc7df89869",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/props/cold-shadow-02.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_cold_shadow_03": {
+    "path": "assets/art/stage1/cold-shadow-03.png",
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "8ff117977b58c530c9bb1d227e848722e110e53e8943579066f7baef29614ea9",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/props/cold-shadow-03.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_cold_shadow_04": {
+    "path": "assets/art/stage1/cold-shadow-04.png",
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "03864e52baf743740733c9c952824d9cc635b9dce7e2a0d5b5c9167a95d8d850",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/props/cold-shadow-04.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_push_crate": {
+    "path": "assets/art/stage1/push-crate.png",
+    "size": [
+      87,
+      90
+    ],
+    "sha256": "78acf171e2bc9d7a4bb39758533d93b2d8340b40cfd9e625a1b24233759fc8d0",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/props/push-crate.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_relic_copper_shard_large": {
+    "path": "assets/art/stage1/relic-copper-shard-large.png",
+    "size": [
+      192,
+      192
+    ],
+    "sha256": "437c845b2706a6f32aa55b46ec83fdcffd0f5352787e652c1153d39b4a86daa3",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/props/relic-copper-shard-large.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_scanner_pulse": {
+    "path": "assets/art/stage1/scanner-pulse.png",
+    "size": [
+      256,
+      256
+    ],
+    "sha256": "61234d983e02f407d2f3c6d0f492b677f0e88f64b090e0a74ad82d92fa55326f",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/props/scanner-pulse.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_tower_rift_suppressed": {
+    "path": "assets/art/stage1/tower-rift-suppressed.png",
+    "size": [
+      192,
+      80
+    ],
+    "sha256": "7ecb433f4b5dcb56bbc4237bf9945265bfd45ed8e4860e15dc6a9a731edbcdf2",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/props/tower-rift-suppressed.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_tower_rift": {
+    "path": "assets/art/stage1/tower-rift.png",
+    "size": [
+      192,
+      80
+    ],
+    "sha256": "887e8c840139304ab08a93dae9532ca0ae4ebdd58b1c3f17140157c594c72ba9",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/props/tower-rift.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_icons_icon_beacon": {
+    "path": "assets/art/stage1/icons/icon-beacon.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "b992764855083df1a434eca4c710c6b47ea1cda6a16670a9109aab8562b4619e",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/icons/icon-beacon.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_icons_icon_focus_beam": {
+    "path": "assets/art/stage1/icons/icon-focus-beam.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "c01b2781449c04dcba8c27a6e54970c84aea3f2d75c9c464d8122c5284c041b9",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/icons/icon-focus-beam.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_icons_icon_phase_lock": {
+    "path": "assets/art/stage1/icons/icon-phase-lock.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "56bba92c3c95640e6fd05dd8a376f5259c59d16e9aba52d27a932719c851ad12",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/icons/icon-phase-lock.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_icons_icon_resonance": {
+    "path": "assets/art/stage1/icons/icon-resonance.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "b345f1f7e75ea7180e213c98ebe132e1e04be38ee0a3e02c66c6a9eada147616",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/icons/icon-resonance.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_icons_icon_scanner": {
+    "path": "assets/art/stage1/icons/icon-scanner.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "05ec9bcd31bc611cc3ee0d0fcd858bbc905e58da1a62092464997994b9e8e1bc",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/icons/icon-scanner.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_icons_icon_spirit_sight": {
+    "path": "assets/art/stage1/icons/icon-spirit-sight.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "857824c7c88886c2650cea8432fcc41a8b82382f1c3c1d17c15e76186c47dae9",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/icons/icon-spirit-sight.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
+  },
+  "stage1_icons_relic_copper_shard": {
+    "path": "assets/art/stage1/icons/relic-copper-shard.png",
+    "size": [
+      64,
+      64
+    ],
+    "sha256": "e64f2dff92b04b811974aa8d1fa33c01ee0c3d608d8ae2840767011f132ac566",
+    "source": "Codex 1A stage-1 gameplay art 2026-11-21 (artifacts/stage1-gameplay-art-2026-11-21/icons/relic-copper-shard.png)",
+    "provenance": "artifacts/stage1-gameplay-art-2026-11-21/PROVENANCE.md",
+    "processing": "Copied unchanged; lossless, linear, no mipmaps, repeat off, fix alpha border; scene sprites 2 px/world, pivots per README.",
+    "status": "Integrated in source 2026-11-21 (stage 1 slice); controller/user in-engine acceptance pending"
   }
 }

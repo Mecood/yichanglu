@@ -2,9 +2,9 @@ extends Node2D
 
 const Art := preload("res://scripts/art.gd")
 const EnvironmentProp := preload("res://scripts/environment_prop.gd")
-const FRAME := preload("res://assets/art/factory-hoist-v1.png")
 const PIT := Rect2(940, 440, 60, 100)
-const POINTS := {"factory_winch": Vector2(900, 550), "factory_recorder": Vector2(970, 410)}
+const CARGO_SIZE := Vector2(32, 24)
+const POINTS := {"factory_winch": Vector2(907, 525), "factory_recorder": Vector2(970, 410)}
 const NAMES := {"factory_winch": "启动 / 停止检修绞盘", "factory_recorder": "取回旧载荷记录器"}
 const DEFAULTS := {"enabled": false, "raised": false, "module_taken": false}
 
@@ -18,6 +18,7 @@ var module_taken: bool = false
 var progress: float = 0.0
 var loaded: bool = false
 var winch: StaticBody2D
+var frame: StaticBody2D
 
 func _ready() -> void:
 	var body := StaticBody2D.new()
@@ -28,17 +29,26 @@ func _ready() -> void:
 	body.position = PIT.get_center()
 	body.add_child(collision)
 	add_child(body)
-	winch = EnvironmentProp.new(POINTS.factory_winch, Rect2(-20, -26, 40, 44), Rect2(-15, 4, 30, 12), get_parent().player, _draw_winch)
+	var frame_region: Rect2 = Art.Sheet.WORKSHOP_HOIST_REGIONS[0]
+	var scale_factor := 200.0 / frame_region.size.y
+	var pixel_foot := Vector2(201, 1447)
+	var foot := Vector2(984, 330) - (Vector2(866, 397) - pixel_foot) * scale_factor
+	var bounds := Rect2((frame_region.position - pixel_foot) * scale_factor, frame_region.size * scale_factor)
+	frame = EnvironmentProp.new(foot, bounds, Rect2(-14, -6, 28, 12), get_parent().player, _draw_frame)
+	add_child(frame)
+	var control_size: Vector2 = Art.Sheet.WORKSHOP_CONTROLS_REGIONS[1].size * (48.0 / Art.Sheet.WORKSHOP_CONTROLS_REGIONS[1].size.y)
+	winch = EnvironmentProp.new(POINTS.factory_winch, Rect2(Vector2(-control_size.x * 0.5, 6.0 - control_size.y), control_size), Rect2(-12, 0, 24, 8), get_parent().player, _draw_winch)
 	add_child(winch)
 
-func drive(delta: float, receiver_loaded: bool) -> void:
+# hoist_ok：启动且 B 台有实际负载且 B 台处于暗态；否则缓慢回落。
+func drive(delta: float, receiver_loaded: bool, hoist_ok: bool) -> void:
 	loaded = receiver_loaded
 	if not raised:
-		progress = clampf(progress + delta / 3.0 if enabled and loaded else progress - delta / 2.5, 0.0, 1.0)
+		progress = clampf(progress + delta / 3.0 if hoist_ok else progress - delta / 2.5, 0.0, 1.0)
 		if progress >= 1.0:
 			raised = true
 			raised_changed.emit()
-			observed.emit("factory_hoisted", "B 台的持续负载让检修绞盘把旧记录器吊到顶部，保险扣已经固定；离开承重台不会让已固定的箱子回落。")
+			observed.emit("factory_hoisted", "B 台在暗处的持续负载让检修绞盘把旧记录器吊到顶部，保险扣已经固定；离开承重台不会让已固定的箱子回落。")
 			changed.emit("记录器已吊起，顶部保险扣锁住。可走到吊箱旁取回，林岚会检查东间。")
 	queue_redraw()
 
@@ -98,22 +108,57 @@ static func valid_data(data: Variant) -> bool:
 func cargo_position() -> Vector2:
 	return Vector2(984, lerpf(500, 365, smoothstep(0.0, 1.0, progress)))
 
+func cable_origin() -> Vector2:
+	var region: Rect2 = Art.Sheet.WORKSHOP_HOIST_REGIONS[0]
+	return frame.position + frame.bounds.position + (Vector2(866, 397) - region.position) * frame.bounds.size / region.size
+
 func _draw() -> void:
-	draw_rect(PIT.grow(5), Color("9a9879"))
-	draw_rect(PIT, Color("243a36"))
-	for y in range(447, 540, 18):
-		draw_line(Vector2(945, y), Vector2(995, y + 10), Color("364c43"), 2.0)
+	# B 的本地驱动沿检修工作面接入绞盘，跨间异常负载没有普通接线。
+	draw_polyline(PackedVector2Array([get_parent().POINTS.factory_B + Vector2(35, 0), Vector2(921, get_parent().POINTS.factory_B.y), Vector2(921, POINTS.factory_winch.y), POINTS.factory_winch]), Color("344b48"), 4, true)
+	# 脚座、低传动护罩和控制柱共用安装线；护罩低于脚踝，可跨过。
+	draw_line(frame.position, POINTS.factory_winch, Color("253c39"), 17, true)
+	draw_line(frame.position + Vector2(-3, 0), POINTS.factory_winch + Vector2(-3, 0), Color("65766d"), 11, true)
+	draw_line(frame.position + Vector2(-6, 0), POINTS.factory_winch + Vector2(-6, 0), Color("91a093"), 1.5, true)
+	draw_rect(Rect2(frame.position - Vector2(22, 10), Vector2(44, 20)), Color("415950"))
+	draw_rect(Rect2(POINTS.factory_winch - Vector2(20, 6), Vector2(40, 18)), Color("415950"))
+	for anchor: Vector2 in [frame.position, POINTS.factory_winch]:
+		for x: float in [-17, 17]:
+			draw_circle(anchor + Vector2(x, 5), 1.8, Color("a8a588"))
+	# 厚口沿包住原PIT实体；内壁向下收，不把开口画成可踩平台。
+	draw_rect(PIT.grow(6), Color("293d39"))
+	draw_rect(PIT.grow(4), Color("737f71"))
+	draw_rect(PIT, Color("102424"))
+	draw_colored_polygon(PackedVector2Array([PIT.position, Vector2(949, 449), Vector2(949, 532), Vector2(940, 540)]), Color("3a514c"))
+	draw_colored_polygon(PackedVector2Array([Vector2(1000, 440), Vector2(990, 450), Vector2(990, 532), Vector2(1000, 540)]), Color("243c39"))
+	draw_colored_polygon(PackedVector2Array([Vector2(940, 540), Vector2(949, 532), Vector2(990, 532), Vector2(1000, 540)]), Color("4a6056"))
+	draw_line(Vector2(936, 436), Vector2(1004, 436), Color("a1a48c"), 2, true)
+	for x: float in [936, 1004]:
+		for y: float in [436, 544]:
+			draw_circle(Vector2(x, y), 1.6, Color("b1ab88"))
+	for y in [460, 481, 502]:
+		draw_line(Vector2(943, y), Vector2(949, y + 3), Color("728073"), 2, true)
 	var cargo := cargo_position()
-	draw_texture_rect(FRAME, Rect2(895, 285, 100, 150), false)
-	draw_line(Vector2(984, 330), cargo - Vector2(0, 18), Color("b8ac82") if loaded and enabled else Color("6e7d6c"), 2.0)
-	Art.prop(self, 9, Rect2(cargo - Vector2(24, 18), Vector2(48, 36)), Color("9aa59c") if module_taken else Color.WHITE)
+	var outlet := cable_origin()
+	var hook := cargo - Vector2(0, 18)
+	var taut := raised or (loaded and enabled)
+	draw_polyline(PackedVector2Array([outlet, outlet.lerp(hook, 0.5) + Vector2(0 if taut else 3, 0), hook]), Color("b8ac82") if taut else Color("6e7d6c"), 2.0, true)
+	draw_polyline(PackedVector2Array([cargo + Vector2(-13, -8), hook, cargo + Vector2(13, -8)]), Color("a8a68c"), 1.8, true)
+	Art.prop(self, 9, Rect2(cargo - CARGO_SIZE * 0.5, CARGO_SIZE), Color("9aa59c") if module_taken else Color.WHITE)
 	if module_taken:
-		draw_line(cargo + Vector2(-14, -3), cargo + Vector2(14, -3), Color("35483e"), 4.0)
-	draw_rect(Rect2(930, 570, 70, 5), Color("293e35"))
-	draw_rect(Rect2(930, 570, 70 * progress, 5), Color("c7b47b"))
-	var status := "保险扣固定" if raised else ("提升 %d%%" % roundi(progress * 100) if enabled and loaded else ("等待 B 台负载" if enabled else "电机停止"))
-	draw_string(Art.font(), Vector2(800, 595), "绞盘 · " + status, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("e0dac4"))
+		draw_line(cargo + Vector2(-9, -2), cargo + Vector2(9, -2), Color("35483e"), 3.0)
+	for y in [446, 530]:
+		draw_line(Vector2(1006, y), Vector2(1013, y), Color("a6a182"), 3, true)
+
+func _draw_frame(canvas: CanvasItem) -> void:
+	canvas.draw_texture_rect_region(Art.Sheet.WORKSHOP_HOIST, frame.bounds, Art.Sheet.WORKSHOP_HOIST_REGIONS[0])
+	if raised:
+		var latch: Rect2 = Art.Sheet.WORKSHOP_CONTROLS_REGIONS[2]
+		var size := latch.size * (15.0 / latch.size.x)
+		var point := cable_origin() - frame.position + Vector2(0, 8)
+		Art.workshop_control(canvas, 2, Rect2(point - size * 0.5, size))
+		canvas.draw_line(point + Vector2(-4, 0), point + Vector2(3, 3), Color("d6b87f"), 2, true)
+		canvas.draw_line(point + Vector2(0, 3), cargo_position() - frame.position - Vector2(0, 18), Color("c6b58a"), 3, true)
 
 func _draw_winch(canvas: CanvasItem) -> void:
-	Art.prop(canvas, 15, Rect2(-20, -26, 40, 44))
-	canvas.draw_circle(Vector2(23, -22), 4, Color("b6d5b4") if enabled else Color("6b7660"))
+	Art.workshop_control(canvas, 1, winch.bounds)
+	canvas.draw_circle(Vector2(-3, -23), 2.5, Color("98e6c1") if raised else (Color("c7b47b") if enabled and loaded else Color("465b51")))

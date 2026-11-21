@@ -3,12 +3,13 @@ extends "res://tests/slice.gd"
 func _run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
 	player = game.player
 	await _frames(5)
-	_check(get_nodes_in_group("tree_bodies").size() == 9, "九棵树各有独立树干")
+	_check(get_nodes_in_group("tree_bodies").size() == game.world.TREE_POSITIONS.size(), "所有布景树各有独立树干")
 	for tree: StaticBody2D in get_nodes_in_group("tree_bodies"):
 		_check(not game.world.walkable_position(tree.global_position) and game.world.walkable_position(game.world.separate_from_blocker(tree.global_position)), "每棵树干都阻挡并有就近安全空地：%s" % tree.global_position)
 	for point: Vector2 in [Vector2(700, 1200), Vector2(700, 1610), Vector2(460, 1600)]:
@@ -41,7 +42,7 @@ func _run() -> void:
 	await _resume_fixture()
 	_check(player.position == Vector2(460, 1580) and game.world.walkable_position(player.position), "旧位置只挪到树旁，不送回据点")
 	_check(game.markers.points.get(1) == Vector2(420, 1540) and game.markers.points.get(2) == Vector2(460, 1580), "树内旧标记避开已占用空地并保留编号，既有标记固定不动")
-	_check(game.investigation.to_data() == data.investigation and get_nodes_in_group("tree_bodies").size() == 9, "旧调查记录保留，重载不重复树干")
+	_check(game.investigation.to_data() == data.investigation and get_nodes_in_group("tree_bodies").size() == game.world.TREE_POSITIONS.size(), "旧调查记录保留，重载不重复树干")
 	await _capture("tree-restored-marker-preview")
 	_check(await _walk_to(Vector2(420, 1560)), "实际绕到移出树干的旧标记旁")
 	_key(KEY_E)

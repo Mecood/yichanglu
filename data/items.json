@@ -1,0 +1,33 @@
+{
+  "investigator_flashlight": {
+    "name": "调查员手电",
+    "slot": "light",
+    "summary": "F 开关；开灯时按住左键聚光强照。聚光会逐渐发烫，松开后自行冷却。",
+    "focus": {"heat_per_second": 35.0, "cool_per_second": 25.0, "overheat_release": 40.0, "cone_degrees": 28.0, "range": 300.0, "stability_drain": 30.0}
+  },
+  "anchor_beacon": {
+    "name": "锚定信标",
+    "slot": "tool",
+    "key": "1",
+    "summary": "插在地上形成相位锚定圈，圈内明暗与相位暂时不再漂移，冷影不会踏入。靠近按 E 收回。",
+    "capacity": 3,
+    "radius": 85.0
+  },
+  "anomaly_scanner": {
+    "name": "异常探测仪",
+    "slot": "tool",
+    "key": "2",
+    "summary": "放出一圈扫频波纹，让附近藏着的脉络与冷影短暂露出轮廓。不会加重心神负担。",
+    "radius": 360.0,
+    "cooldown": 4.0,
+    "reveal_seconds": 2.5
+  },
+  "copper_shard": {
+    "name": "残缺定影铜片",
+    "slot": "relic",
+    "summary": "边缘刻着被磨去一半的弧纹。贴身携带时，灵视不易发烫，隐藏的刻纹也会显出来；只是心神越重，越早听见暗处那道呼吸。",
+    "overload_multiplier": 0.75,
+    "reveals": ["engraving"],
+    "whisper_threshold_delta": -5.0
+  }
+}

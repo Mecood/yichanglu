@@ -52,8 +52,9 @@ func report_evidence() -> String:
 
 func summary() -> String:
 	if station.disposition == "unresolved":
-		return "尚未形成调查结论。可以继续在现场观察与记录。"
-	var lines: Array[String] = ["当前选择：" + str(station.OUTCOME_NAMES[station.disposition]), "\n沈砚已交出原始校准纸。他把外界的沉默解释为报告仍送往撤销的档案端；他留守核对刻度，并未替所有现场决定处理方式。", "\n" + report_evidence(), "\n现在可以做什么\n" + str(station.OUTCOME_TEXT[station.disposition]), "\n现场交接"]
+		return "尚未配置本站设备。可以继续在现场观察与记录。\n\n" + game._mainline_hint() if game.investigation.facts.has("shen_handover") else "尚未形成调查结论。可以继续在现场观察与记录。"
+	var handover := "署名完整附件已实际交接，地方可据原页否决复用摘要。" if game.investigation.facts.has("shen_handover") else "已与沈砚交谈并读过原始校准纸，署名完整附件尚未实际交接。"
+	var lines: Array[String] = ["当前选择：" + str(station.OUTCOME_NAMES[station.disposition]), "\n" + handover + "旧报告去向另按两端纸本核对，不混作本次求助。", "\n" + report_evidence(), "\n原页与求助交接\n" + game._mainline_hint(), "\n现在可以做什么\n" + str(station.OUTCOME_TEXT[station.disposition]), "\n现场交接"]
 	if game.investigation.total_passages > 0:
 		lines.append("道路：" + {"natural": "保持原状，仍由实际手电条件选择去向。", "stabilized": "入口已固定；原返回口与普通山路保留。", "sealed": "监测点入口有围挡；普通山路与已有记录保留。"}[game.road.entrance_mode])
 	else:
@@ -72,7 +73,7 @@ func summary() -> String:
 func resident_response(id: String) -> String:
 	match station.disposition:
 		"published":
-			return {"resident": "林岚：路和车间的对照有了纸本副本，讨论起来踏实些。要去其他现场，我可以跟你同行。", "keeper": "周弥：副本放在出发台旁。你处理过的桥和检修笼仍照原样，需要去别处就跟我走。", "shen": "沈砚：这次把纸本交到各处，不再只等那条旧接收链。需要回现场核对，我们可以同行。"}.get(id, "")
+			return {"resident": "林岚：路和车间的对照有了纸本副本，讨论起来踏实些。要去其他现场，我可以跟你同行。", "keeper": "周弥：设备方案副本放在出发台旁。你处理过的桥和检修笼仍照原样，需要去别处就跟我走。", "shen": "沈砚：本站设备方案可以给各处对照，署名附件和求助仍须分别交接。需要回现场核对，我们可以同行。"}.get(id, "")
 		"research":
 			return {"resident": "林岚：便携发射器和车间灯不是一套开关。车间仍按实际负载工作，拿新工具回来也该一次只改一个条件。", "keeper": "周弥：带着发射器就不用反复跑回钟口了。不过消音闸合着时，新回声一样送不出去。", "shen": "沈砚：你可以带走发射器继续比对。它记录的是发出时的条件，不会因为你之后切灯就追回脉冲。"}.get(id, "")
 		"sealed":

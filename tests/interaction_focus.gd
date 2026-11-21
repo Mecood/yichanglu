@@ -4,6 +4,7 @@ func _run() -> void:
 	create_timer(300.0).timeout.connect(func() -> void: quit(1))
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -47,7 +48,7 @@ func _check_pixel(focus: Node2D) -> void:
 		_check(frame.get_pixelv(Vector2i(corner)).v > 0.7, "角标确实绘制到画面：%s，像素 %s" % [focus.target.id, corner])
 
 func _journey_focus(focus: Node2D) -> void:
-	_check(await _walk_to(Vector2(370, 1015)), "新调查实际走到工作台旁")
+	_check(await _walk_to(game.world.ACTIVITIES.workbench + Vector2(0, 25)), "新调查实际走到工作台旁")
 	await _expect(focus, "activity", "workbench")
 	var prop: StaticBody2D = game.world.props.workbench
 	_check(focus.target.bounds == Rect2(prop.to_global(prop.bounds.position), prop.bounds.size), "框选沿用工作台真实图像范围")
@@ -64,7 +65,7 @@ func _journey_focus(focus: Node2D) -> void:
 	_check(game.activity_id == "workbench" and paused and not focus.visible and focus.target.is_empty(), "E 实际打开所选工作台，菜单期间隐藏框选")
 	_key(KEY_ESCAPE)
 	await _expect(focus, "activity", "workbench")
-	_mouse(MOUSE_BUTTON_LEFT, Vector2(410, 1025))
+	_mouse(MOUSE_BUTTON_LEFT, player.position + Vector2(30, 10))
 	await _expect(focus, "marker", 1)
 	await _capture("interaction-marker-priority-preview")
 	_key(KEY_E)
@@ -77,7 +78,7 @@ func _journey_focus(focus: Node2D) -> void:
 	focus = game.interaction_focus
 	await _expect(focus, "activity", "workbench")
 	_check(not game._snapshot().has("interaction_target"), "临时框选不写入保存格式")
-	_check(await _walk_to(Vector2(650, 970)), "实际走到路牌旁")
+	_check(await _walk_to(game.world.SIGNS[0] + Vector2(0, 40)), "实际走到弯路口实物牌旁")
 	await _expect(focus, "sign", 0)
 	_key(KEY_E)
 	await _frames(3)
@@ -96,11 +97,12 @@ func _journey_focus(focus: Node2D) -> void:
 	await _frames(3)
 	_check(game.district.met_lan and game.activity_id == "resident" and not focus.visible, "人物框选实际交谈，交谈遮罩隐藏框选")
 	_key(KEY_ESCAPE)
-	_check(await _walk_to(Vector2(1060, 1050)), "离开工厂南场地前往设备棚")
-	await _interact_at(Vector2(1260, 1020))
+	for point: Vector2 in [Vector2(player.position.x, 740), Vector2(1060, 740), Vector2(1060, 1050)]:
+		_check(await _walk_to(point), "沿人物南侧离开工厂前往设备棚：%s" % point)
+	await _interact_at(game.world.ACTIVITIES.parts)
 	await _expect(focus, "activity", "parts")
 	_check(game.meter_parts_collected and focus.target.label == "检查零件空箱", "实际拾取后框选动作随空箱状态更新")
-	_check(await _walk_to(Vector2(1000, 1080)), "实际走到没有目标的空地")
+	_check(await _walk_to(Vector2(1060, 1100)), "实际走到新路口牌回收范围外的空地")
 	await _frames(3)
 	_check(not focus.visible and focus.target.is_empty(), "没有附近目标时不画远处任务标记")
 	# 以下明确布置换岗、遮挡与地区边界；全部状态取得另由新调查 campaign 验证。
@@ -110,8 +112,9 @@ func _journey_focus(focus: Node2D) -> void:
 	_place(Vector2(874, 535))
 	await _expect(focus, "activity", "factory_winch")
 	await _capture("interaction-winch-nearest-preview")
-	game.markers.points[1] = Vector2(900, 582)
+	game.markers.points[1] = game.district.hoist.POINTS.factory_winch + Vector2(0, 8)
 	await _expect(focus, "activity", "factory_winch")
+	_check(player.position.distance_to(game.markers.points[1]) < game.markers.RECOVER_REACH, "遮挡样本在真实回收距离内，不能因太远冒充射线遮挡")
 	_check(game.markers.nearest_marker() == -1, "设备后被遮挡的标记不抢占 E 或框选")
 	game.markers.points.clear()
 	_place(Vector2(854, 530))

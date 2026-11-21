@@ -6,6 +6,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var game: Node = load("res://scenes/main.tscn").instantiate()
 	game.save_path = "user://tests/shutdown_%d.json" % OS.get_process_id()
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game

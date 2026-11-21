@@ -10,13 +10,29 @@ signal changed(message: String)
 signal observed(id: String, text: String)
 
 const ORIGIN := Vector2(3000, 0)
+const GroundCover := preload("res://scripts/ground_cover.gd")
+# Reservoir art pack (artifacts/reservoir-art-2026-11-20): one painted ground (1.5 px per world px) and a bridge deck
+# replace the flat surfaces; 109 decorative pieces and six industrial lamps carry no collision.
+const GROUND := preload("res://assets/art/reservoir/ground.png")
+const BRIDGE_DECK := preload("res://assets/art/reservoir/bridge-deck.png")
+# Same gentle lift as the base yard plate so the two areas read at one brightness under the cold modulate.
+const LIFT := Color(1.10, 1.10, 1.10)
+const LAMP_BULB := Vector2(-13.27, -76.35)
+# [image, foot point (reservoir-local), foot pivot in image px]
+const DECOR := [["res://assets/art/reservoir/reeds-a.png", Vector2(909, 690), Vector2(44.08, 139)], ["res://assets/art/reservoir/reeds-a.png", Vector2(1643, 1180), Vector2(44.08, 139)], ["res://assets/art/reservoir/reeds-a.png", Vector2(932, 1335), Vector2(44.08, 139)], ["res://assets/art/reservoir/reeds-b.png", Vector2(1635, 505), Vector2(61.96, 67)], ["res://assets/art/reservoir/reeds-b.png", Vector2(899, 1260), Vector2(61.96, 67)], ["res://assets/art/reservoir/reeds-b.png", Vector2(1590, 1375), Vector2(61.96, 67)], ["res://assets/art/reservoir/wet-rocks-a.png", Vector2(901, 800), Vector2(41.29, 59)], ["res://assets/art/reservoir/wet-rocks-a.png", Vector2(1642, 1105), Vector2(41.29, 59)], ["res://assets/art/reservoir/wet-rocks-a.png", Vector2(940, 320), Vector2(41.29, 59)], ["res://assets/art/reservoir/wet-rocks-b.png", Vector2(1643, 655), Vector2(74.08, 29)], ["res://assets/art/reservoir/wet-rocks-b.png", Vector2(899, 1080), Vector2(74.08, 29)], ["res://assets/art/reservoir/wet-rocks-b.png", Vector2(1460, 1418), Vector2(74.08, 29)], ["res://assets/art/reservoir/mooring-post.png", Vector2(907, 1155), Vector2(27.0, 69)], ["res://assets/art/reservoir/mooring-post.png", Vector2(1645, 1280), Vector2(27.0, 69)], ["res://assets/art/reservoir/mooring-post.png", Vector2(380, 1208), Vector2(27.0, 69)], ["res://assets/art/reservoir/water-gauge.png", Vector2(1644, 395), Vector2(18.5, 163)], ["res://assets/art/reservoir/water-gauge.png", Vector2(904, 1380), Vector2(18.5, 163)], ["res://assets/art/reservoir/barrels.png", Vector2(2262, 535), Vector2(28.38, 99)], ["res://assets/art/reservoir/barrels.png", Vector2(2485, 855), Vector2(28.38, 99)], ["res://assets/art/reservoir/barrels.png", Vector2(350, 1250), Vector2(28.38, 99)], ["res://assets/art/reservoir/barrels.png", Vector2(1880, 940), Vector2(28.38, 99)], ["res://assets/art/reservoir/drain-hose.png", Vector2(2290, 620), Vector2(21.71, 57)], ["res://assets/art/reservoir/drain-hose.png", Vector2(2470, 1190), Vector2(21.71, 57)], ["res://assets/art/reservoir/drain-hose.png", Vector2(525, 1280), Vector2(21.71, 57)], ["res://assets/art/reservoir/drain-hose.png", Vector2(1905, 980), Vector2(21.71, 57)], ["res://assets/art/reservoir/valve-manifold.png", Vector2(2258, 425), Vector2(56.13, 93)], ["res://assets/art/reservoir/valve-manifold.png", Vector2(2455, 710), Vector2(56.13, 93)], ["res://assets/art/reservoir/valve-manifold.png", Vector2(1920, 1290), Vector2(56.13, 93)], ["res://assets/art/reservoir/warning-post.png", Vector2(1965, 930), Vector2(22.5, 96)], ["res://assets/art/reservoir/warning-post.png", Vector2(2168, 1080), Vector2(22.5, 96)], ["res://assets/art/reservoir/warning-post.png", Vector2(610, 1255), Vector2(22.5, 96)], ["res://assets/art/reservoir/industrial-lamp.png", Vector2(1905, 900), Vector2(50.83, 211)], ["res://assets/art/reservoir/industrial-lamp.png", Vector2(2480, 1025), Vector2(50.83, 211)], ["res://assets/art/reservoir/industrial-lamp.png", Vector2(2235, 1260), Vector2(50.83, 211)], ["res://assets/art/reservoir/industrial-lamp.png", Vector2(780, 145), Vector2(50.83, 211)], ["res://assets/art/reservoir/industrial-lamp.png", Vector2(1720, 145), Vector2(50.83, 211)], ["res://assets/art/reservoir/industrial-lamp.png", Vector2(350, 1130), Vector2(50.83, 211)], ["res://assets/art/reservoir/iron-railing.png", Vector2(1010, 150), Vector2(88.98, 70)], ["res://assets/art/reservoir/iron-railing.png", Vector2(1460, 150), Vector2(88.98, 70)], ["res://assets/art/reservoir/iron-railing.png", Vector2(865, 670), Vector2(88.98, 70)], ["res://assets/art/reservoir/iron-railing.png", Vector2(1674, 760), Vector2(88.98, 70)], ["res://assets/art/reservoir/iron-railing.png", Vector2(1720, 1430), Vector2(88.98, 70)], ["res://assets/art/reservoir/loading-pallet.png", Vector2(380, 1285), Vector2(44.81, 51)], ["res://assets/art/reservoir/loading-pallet.png", Vector2(2300, 700), Vector2(44.81, 51)], ["res://assets/art/reservoir/loading-pallet.png", Vector2(550, 1250), Vector2(44.81, 51)], ["res://assets/art/reservoir/supply-crate.png", Vector2(420, 1280), Vector2(39.07, 79)], ["res://assets/art/reservoir/supply-crate.png", Vector2(2270, 690), Vector2(39.07, 79)], ["res://assets/art/reservoir/supply-crate.png", Vector2(2490, 1215), Vector2(39.07, 79)], ["res://assets/art/yard-v2/tree-slender.png", Vector2(170, 470), Vector2(86.0, 392)], ["res://assets/art/yard-v2/tree-slender.png", Vector2(380, 650), Vector2(86.0, 392)], ["res://assets/art/yard-v2/tree-slender.png", Vector2(470, 380), Vector2(86.0, 392)], ["res://assets/art/yard-v2/tree-slender.png", Vector2(2480, 310), Vector2(86.0, 392)], ["res://assets/art/yard-v2/tree-slender.png", Vector2(2380, 1450), Vector2(86.0, 392)], ["res://assets/art/yard-v2/tree-slender.png", Vector2(550, 1590), Vector2(86.0, 392)], ["res://assets/art/yard-v2/tree-broadleaf.png", Vector2(340, 880), Vector2(102.0, 225)], ["res://assets/art/yard-v2/tree-broadleaf.png", Vector2(2420, 620), Vector2(102.0, 225)], ["res://assets/art/yard-v2/tree-broadleaf.png", Vector2(225, 1380), Vector2(102.0, 225)], ["res://assets/art/yard-v2/tree-broadleaf.png", Vector2(2220, 1610), Vector2(102.0, 225)], ["res://assets/art/yard-v2/tree-sapling.png", Vector2(525, 780), Vector2(48.0, 160)], ["res://assets/art/yard-v2/tree-sapling.png", Vector2(2320, 785), Vector2(48.0, 160)], ["res://assets/art/yard-v2/tree-sapling.png", Vector2(2470, 1420), Vector2(48.0, 160)], ["res://assets/art/yard-v2/tree-sapling.png", Vector2(1080, 1570), Vector2(48.0, 160)], ["res://assets/art/yard-v2/shrub-a.png", Vector2(610, 740), Vector2(53.0, 70)], ["res://assets/art/yard-v2/shrub-a.png", Vector2(520, 1000), Vector2(53.0, 70)], ["res://assets/art/yard-v2/shrub-a.png", Vector2(1710, 470), Vector2(53.0, 70)], ["res://assets/art/yard-v2/shrub-a.png", Vector2(2350, 760), Vector2(53.0, 70)], ["res://assets/art/yard-v2/shrub-a.png", Vector2(1930, 1440), Vector2(53.0, 70)], ["res://assets/art/yard-v2/shrub-a.png", Vector2(790, 1510), Vector2(53.0, 70)], ["res://assets/art/yard-v2/shrub-b.png", Vector2(560, 1290), Vector2(45.0, 62)], ["res://assets/art/yard-v2/shrub-b.png", Vector2(1700, 1260), Vector2(45.0, 62)], ["res://assets/art/yard-v2/shrub-b.png", Vector2(2390, 1250), Vector2(45.0, 62)], ["res://assets/art/yard-v2/shrub-b.png", Vector2(1820, 1545), Vector2(45.0, 62)], ["res://assets/art/yard-v2/shrub-b.png", Vector2(1100, 1475), Vector2(45.0, 62)], ["res://assets/art/yard-v2/fern-a.png", Vector2(590, 770), Vector2(46.0, 56)], ["res://assets/art/yard-v2/fern-a.png", Vector2(505, 1020), Vector2(46.0, 56)], ["res://assets/art/yard-v2/fern-a.png", Vector2(1705, 700), Vector2(46.0, 56)], ["res://assets/art/yard-v2/fern-a.png", Vector2(2320, 745), Vector2(46.0, 56)], ["res://assets/art/yard-v2/fern-a.png", Vector2(2410, 1260), Vector2(46.0, 56)], ["res://assets/art/yard-v2/fern-a.png", Vector2(815, 1470), Vector2(46.0, 56)], ["res://assets/art/yard-v2/fern-b.png", Vector2(570, 1300), Vector2(33.5, 50)], ["res://assets/art/yard-v2/fern-b.png", Vector2(1688, 1290), Vector2(33.5, 50)], ["res://assets/art/yard-v2/fern-b.png", Vector2(1780, 1500), Vector2(33.5, 50)], ["res://assets/art/yard-v2/fern-b.png", Vector2(2520, 1280), Vector2(33.5, 50)], ["res://assets/art/yard-v2/grass-a.png", Vector2(910, 540), Vector2(36.0, 80)], ["res://assets/art/yard-v2/grass-a.png", Vector2(1690, 560), Vector2(36.0, 80)], ["res://assets/art/yard-v2/grass-a.png", Vector2(1730, 1315), Vector2(36.0, 80)], ["res://assets/art/yard-v2/grass-a.png", Vector2(2440, 1270), Vector2(36.0, 80)], ["res://assets/art/yard-v2/grass-a.png", Vector2(520, 1320), Vector2(36.0, 80)], ["res://assets/art/yard-v2/grass-a.png", Vector2(630, 1650), Vector2(36.0, 80)], ["res://assets/art/yard-v2/grass-b.png", Vector2(895, 1430), Vector2(40.5, 44)], ["res://assets/art/yard-v2/grass-b.png", Vector2(1610, 1470), Vector2(40.5, 44)], ["res://assets/art/yard-v2/grass-b.png", Vector2(2320, 1420), Vector2(40.5, 44)], ["res://assets/art/yard-v2/grass-b.png", Vector2(545, 950), Vector2(40.5, 44)], ["res://assets/art/yard-v2/grass-b.png", Vector2(1900, 1490), Vector2(40.5, 44)], ["res://assets/art/yard-v2/tarp-crate.png", Vector2(2320, 550), Vector2(73.0, 92)], ["res://assets/art/yard-v2/tarp-crate.png", Vector2(480, 1285), Vector2(73.0, 92)], ["res://assets/art/yard-v2/cable-reel.png", Vector2(2325, 645), Vector2(25.0, 67)], ["res://assets/art/yard-v2/cable-reel.png", Vector2(315, 1240), Vector2(25.0, 67)], ["res://assets/art/yard-v2/toolbox.png", Vector2(2260, 660), Vector2(50.0, 46)], ["res://assets/art/yard-v2/toolbox.png", Vector2(515, 1245), Vector2(50.0, 46)], ["res://assets/art/yard-v2/work-mat.png", Vector2(2280, 650), Vector2(67.5, 42)], ["res://assets/art/yard-v2/work-mat.png", Vector2(515, 1270), Vector2(67.5, 42)], ["res://assets/art/yard-v2/wall-segment.png", Vector2(665, 1420), Vector2(70.0, 66)], ["res://assets/art/yard-v2/wall-segment.png", Vector2(1800, 1495), Vector2(70.0, 66)], ["res://assets/art/yard-v2/wall-segment.png", Vector2(2390, 1540), Vector2(70.0, 66)], ["res://assets/art/yard-v2/road-stones.png", Vector2(620, 1230), Vector2(40.5, 46)], ["res://assets/art/yard-v2/road-stones.png", Vector2(1720, 1390), Vector2(40.5, 46)], ["res://assets/art/yard-v2/road-stones.png", Vector2(2370, 740), Vector2(40.5, 46)], ["res://assets/art/yard-v2/road-stones.png", Vector2(1890, 1480), Vector2(40.5, 46)]]
+const LAMPS: Array[Vector2] = [Vector2(1905, 900), Vector2(2480, 1025), Vector2(2235, 1260), Vector2(780, 145), Vector2(1720, 145), Vector2(350, 1130)]
 const SPAWN := Vector2(450, 1100)
 const DETOUR := [Vector2(450, 1220), Vector2(680, 1100), Vector2(760, 210), Vector2(1790, 210), Vector2(1800, 1000), Vector2(2100, 1150)]
 const GATE := Rect2(1220, 850, 40, 140)
 const OBSTACLES: Array[Rect2] = [Rect2(920, 300, 700, 550), Rect2(920, 990, 700, 410), Rect2(1940, 350, 280, 220)]
 const POINTS := {"reservoir_return": Vector2(450, 1200), "reservoir_west": Vector2(840, 960), "reservoir_east": Vector2(1750, 1000), "reservoir_latch": Vector2(1700, 830), "reservoir_muffle": Vector2(1840, 1150), "reservoir_archive": Vector2(2100, 620), "reservoir_sign": Vector2(650, 900), "keeper": Vector2(2010, 1150)}
+const RECEIVERS := {"west": Vector2(1050, 920), "east": Vector2(1460, 920)}
 const NAMES := {"reservoir_return": "返回调查据点", "reservoir_west": "敲响西岸钟", "reservoir_east": "敲响东岸钟", "reservoir_latch": "锁定 / 释放机械闸钩", "reservoir_muffle": "开合消音闸", "reservoir_archive": "查看泵房原始记录", "reservoir_sign": "查看长堤指示", "keeper": "与周弥交谈"}
 const DEFAULTS := {"bridge_latched": false, "silenced": false, "archive_found": false, "met_keeper": false, "service": ServiceCage.DEFAULTS}
+const HELP_DISPATCH_TEXT := "求助转交收条 / 周弥\n\n副本由我接下：山口检修对照、泵房原附页、沈砚署名的完整维护附件、清退 04 条目及货物流向复核请求，逐项核齐。原件请你留好。\n\n我兼任联合保管与救援协作处的库区收件联系人。这份封套随检修袋转交该处保管与救援核查的值守人，走现行人工联络，不投旧 D-04 箱。\n\n已送出、尚待回信。有回信我会替你留在东岸，再一起核对下一步。随货凭条也请收好，旧盘先照原来的分离办法保管，别为了送件把它带上路。\n\n签收：周弥"
+const HELP_COURIER_TEXT := "检修联络 / 随班返据点\n\n周弥核对过的署名封套随本班检修袋经据点人工交接。我随班返回据点；返程检修袋由周弥接回东岸，回岸后向他当面领取回件。此行未改动各地装置，也尚未拆阅回信。"
+const CONTACT_REPLY_TEXT := "联合保管与救援协作处 / 保管核查值守回信\n致沈砚及持件人，经库区联系人周弥转交。\n\n本次人工送来的署名封套已收妥。我们想查清：同批旧物里，还有什么去了别处？请核站房纸夹后的清退 04 搬运登记，抄下出库栏与原签，请沈砚当面签认。随货凭条若不在，原簿与附件留底也能相互核对。\n\n登记副本和约见回单请交周弥回送。收到回单后，保管核查联络员将到水库东岸会面，带独立封存记录与隔离封套。先核原物和搬运经过，再做现场对照；同批拆改，还须分别查各处原因。\n\n旧盘和纸留在原处，继续分开保管。纸上未写的观察，请到场后亲口说明。\n\n署名：协作处保管核查值守。\n交付注 / 周弥：返程检修袋带回，封套已核，现交持件人。"
+const MEETING_NOTIFIED_TEXT := "约见回单转交收条 / 周弥\n\n沈砚签认的清退 04 搬运登记副本和约见回单，已由我接下，随检修袋回送协作处保管核查值守。\n\n联络员还没到，我在东岸接应。原页请留好，来人要当面核；旧盘与纸继续分开放在清点间，到那里再做对照。纸上没记的亲历，也等你自己说。\n\n签收：周弥"
 
 @onready var player: CharacterBody2D = get_parent().get_node("Player")
 var bridge_latched: bool = false
@@ -35,6 +51,7 @@ var cue := AudioStreamPlayer.new()
 var resident_body := ResidentBody.new()
 var service := ServiceCage.new()
 var props: Dictionary = {}
+var chapter_keeper_position := Vector2.INF
 
 func _ready() -> void:
 	position = ORIGIN
@@ -44,6 +61,30 @@ func _ready() -> void:
 	terrain.show_behind_parent = true
 	terrain.draw.connect(_draw_ground.bind(terrain))
 	add_child(terrain)
+	for entry: Array in DECOR:
+		add_child(GroundCover.new(entry[1], load(entry[0]), entry[2], get_parent().get_node("Player")))
+	var bulb_material := CanvasItemMaterial.new()
+	bulb_material.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	bulb_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	for foot: Vector2 in LAMPS:
+		var light := PointLight2D.new()
+		light.texture = Art.soft_disc(Color.WHITE)
+		light.position = foot + LAMP_BULB
+		light.color = Color("f3ca80")
+		# Matched to the base yard road lamps.
+		light.energy = 1.15
+		light.texture_scale = 1.7
+		add_child(light)
+		# Warm pools double as safe lights for spirit-sight overload recovery (perception_system.gd).
+		light.add_to_group("safe_light_zones")
+		light.set_meta("zone_radius", 128.0 * light.texture_scale * 0.6)
+		var bulb := Sprite2D.new()
+		bulb.texture = Art.soft_disc(Color(1.0, 0.82, 0.52, 0.9))
+		bulb.position = foot + LAMP_BULB
+		bulb.scale = Vector2.ONE * 0.06
+		bulb.material = bulb_material
+		bulb.z_index = 4
+		add_child(bulb)
 	for rect in OBSTACLES + [Rect2(-40, -40, 2680, 40), Rect2(-40, 1800, 2680, 40), Rect2(-40, 0, 40, 1800), Rect2(2600, 0, 40, 1800)]:
 		_add_collision(rect)
 	gate_shape = _add_collision(GATE)
@@ -86,7 +127,7 @@ func keeper_position() -> Vector2:
 	return Vector2(2340, 1120) if service.latched else POINTS.keeper
 
 func _sync_keeper() -> void:
-	resident_body.relocate(keeper_position())
+	resident_body.relocate(chapter_keeper_position if chapter_keeper_position.is_finite() else keeper_position())
 
 func _add_collision(rect: Rect2) -> CollisionShape2D:
 	var body := StaticBody2D.new()
@@ -146,9 +187,10 @@ func nearby_activity(point: Vector2) -> String:
 
 func activity_name(id: String) -> String:
 	if id == "reservoir_latch":
-		return "释放机械闸钩" if bridge_latched else "锁定机械闸钩"
+		# Device state lives in the prompt now that the scene no longer carries floating status text.
+		return "释放机械闸钩 · 桥闸已固定" if bridge_latched else "锁定机械闸钩 · 桥闸未固定"
 	if id == "reservoir_muffle":
-		return "打开消音闸" if silenced else "合上消音闸"
+		return "打开消音闸 · 现已合上" if silenced else "合上消音闸 · 现已打开"
 	return str(NAMES[id])
 
 func interact(id: String) -> void:
@@ -168,7 +210,7 @@ func interact(id: String) -> void:
 			changed.emit("消音闸已" + ("合上。已在传播途中的回声不会取消。" if silenced else "打开。新的钟声会恢复远端响应。"))
 		"reservoir_archive":
 			archive_found = true
-			observed.emit("reservoir_archive", "沈砚的水库原始记录：道路把目的地移开，工厂把承重移开，水库把声音移开。共同点是条件先确定，作用再抵达别处。他带着原始刻度前往山顶校准站，试图给这些响应找到共同参照。")
+			observed.emit("reservoir_archive", "泵房原始记录 / 留存的检修附页\n\n周弥的检修意见：桥的机械闸钩与声路的消音闸分开安排。停下新发送，不会撤回在途响应；确认旧响应结束后再接近活动部件。桥未固定时走北岸长堤，不把钟当普通通行信号。不能只按‘保持响应’四字复用设备。\n\n沈砚留注：复用摘要未附这一页，须拿完整意见与现场结果核查后再交接。道路、车间与水库有相似处，但车间持续依赖负载，水库发送后延迟抵达，不能用同一句摘要代替各地条件。\n\n他带着原始刻度前往山顶校准站，核对未完成的共同参照；从水库前往站内的路线留在页背。")
 			changed.emit("原始记录已收录。下一条线索指向山顶校准站，可以先返程，也可继续实验水库。")
 		"reservoir_sign":
 			observed.emit("reservoir_detour", "水库指示：桥闸仅在收音台响应时开启。北岸长堤始终开放，不必等桥。东岸设有机械闸钩和消音闸。")
@@ -250,20 +292,43 @@ func walkable_position(point: Vector2) -> bool:
 		return false
 	return gate_open or not GATE.grow(14).has_point(local)
 
-func measurement(target: Vector2, reach: float = 95.0) -> String:
+func measurement(target: Vector2, reach: float = 95.0) -> Dictionary:
 	var local := target - ORIGIN
 	if player.position.distance_to(target) > reach:
-		return ""
+		return {}
 	if local.distance_to(service.RECEIVER) < 75.0:
-		return "检修笼撑杆固定" if service.latched else "检修笼响应 %.1f 秒" % service.remaining
+		return {"id": "service_receiver", "reading": _receiver_reading("service", "检修笼收音台", service.remaining)}
 	if local.distance_to(service.POINTS.reservoir_service_route) < 70.0:
-		return "分线接收端：" + ("桥闸" if service.receiver_target == "bridge" else "检修笼")
-	if local.distance_to(Vector2(1240, 920)) < 120.0:
-		return "桥闸固定" if bridge_latched else ("接收脉冲，剩余 %.1f 秒" % echo_remaining if echo_remaining > 0.0 else "无接收脉冲，桥闸待机")
-	for point: Vector2 in [Vector2(1050, 920), Vector2(1460, 920), POINTS.reservoir_west, POINTS.reservoir_east]:
-		if local.distance_to(point) < 75.0:
-			return "声路已消音" if silenced else ("回声正在传播" if not pulses.is_empty() else "收音电路待机，钟口与接收台分离")
-	return ""
+		return {"id": "service_route", "reading": "回声分线器：接向" + ("桥闸" if service.receiver_target == "bridge" else "检修笼")}
+	if local.distance_to(GATE.get_center()) < 120.0:
+		var state := "关闭；无接收脉冲"
+		if bridge_latched:
+			state = "机械固定"
+		elif safety_hold:
+			state = "防夹保持；回声窗口已结束"
+		elif echo_remaining > 0.0:
+			state = "回声窗口 %.1f 秒" % echo_remaining
+		return {"id": "gate", "reading": "桥闸：" + state}
+	for side: String in ["west", "east"]:
+		if local.distance_to(RECEIVERS[side]) < 75.0:
+			var remaining: float = echo_remaining if last_receiver == side else 0.0
+			return {"id": "receiver_" + side, "reading": _receiver_reading(side, ("西岸" if side == "west" else "东岸") + "收音台", remaining)}
+	for side: String in ["west", "east"]:
+		var source: String = "reservoir_" + side
+		if local.distance_to(POINTS[source]) < 75.0:
+			var pending := 0
+			for pulse: Dictionary in pulses:
+				if pulse.source == source and not pulse.portable:
+					pending += 1
+			return {"id": "bell_" + side, "reading": ("西岸" if side == "west" else "东岸") + "钟口：" + ("声路已消音" if silenced else "声路开启") + "；本钟在途回声 %d" % pending}
+	return {}
+
+func _receiver_reading(receiver: String, caption: String, remaining: float) -> String:
+	var pending := 0
+	for pulse: Dictionary in pulses:
+		if pulse.receiver == receiver:
+			pending += 1
+	return caption + "：" + ("响应 %.1f 秒" % remaining if remaining > 0.0 else "未响应") + "；在途回声 %d" % pending
 
 func _bell_sound() -> AudioStreamWAV:
 	var sound := AudioStreamWAV.new()
@@ -279,24 +344,8 @@ func _bell_sound() -> AudioStreamWAV:
 	return sound
 
 func _draw_ground(canvas: CanvasItem) -> void:
-	Art.ground(canvas, Color("40564c"), 223)
-	Art.terrain_patch(canvas, PackedVector2Array([Vector2(290, 1030), Vector2(390, 970), Vector2(590, 1000), Vector2(650, 1120), Vector2(600, 1260), Vector2(380, 1300), Vector2(290, 1210)]), Color("59604e"), 121)
-	Art.terrain_patch(canvas, PackedVector2Array([Vector2(740, 880), Vector2(880, 880), Vector2(910, 950), Vector2(880, 1040), Vector2(760, 1050), Vector2(710, 980)]), Color("4a574c"), 131)
-	Art.terrain_patch(canvas, PackedVector2Array([Vector2(1860, 330), Vector2(1950, 260), Vector2(2200, 260), Vector2(2290, 360), Vector2(2310, 640), Vector2(2200, 740), Vector2(1940, 730), Vector2(1850, 620)]), Color("4a574c"), 131)
-	Art.terrain_patch(canvas, PackedVector2Array([Vector2(1690, 1040), Vector2(1820, 960), Vector2(2060, 1050), Vector2(2370, 1080), Vector2(2440, 1220), Vector2(2270, 1330), Vector2(2030, 1440), Vector2(1790, 1450), Vector2(1700, 1280)]), Color("4a574c"), 131)
-	Art.trail(canvas, PackedVector2Array(DETOUR), 82.0, Color("696950"), 122)
-	Art.trail(canvas, PackedVector2Array([Vector2(450, 1200), Vector2(450, 1100), Vector2(650, 1100), Vector2(760, 1000), Vector2(840, 960)]), 70.0, Color("696950"), 122)
-	Art.trail(canvas, PackedVector2Array([Vector2(1800, 640), Vector2(2100, 640), Vector2(2100, 600)]), 64.0, Color("696950"), 122)
-	Art.trail(canvas, PackedVector2Array([Vector2(1800, 1000), Vector2(1750, 1000), Vector2(1700, 830)]), 58.0, Color("696950"), 122)
-	Art.trail(canvas, PackedVector2Array([Vector2(1750, 1000), Vector2(1840, 1150), Vector2(1880, 1360)]), 64.0, Color("696950"), 122)
-	Art.trail(canvas, PackedVector2Array([Vector2(1880, 1360), Vector2(2010, 1360), Vector2(2050, 1200), Vector2(2050, 940), Vector2(2200, 940)]), 64.0, Color("696950"), 122)
-	Art.trail(canvas, PackedVector2Array([Vector2(1840, 1150), Vector2(2050, 1150), Vector2(2340, 1120)]), 52.0, Color("696950"), 122)
-	Art.surface(canvas, Rect2(880, 260, 780, 1180), Color("566f68"), 732)
-	Art.surface(canvas, Rect2(920, 300, 700, 1100), Color("2c5155"), 731)
-	canvas.draw_rect(Rect2(920, 300, 700, 1100), Color("84948b"), false, 3.0)
-	for y in range(350, 1400, 105):
-		canvas.draw_line(Vector2(884, y), Vector2(916, y), Color("40584e"), 2.0)
-		canvas.draw_line(Vector2(1624, y), Vector2(1656, y), Color("40584e"), 2.0)
+	# The painted plate already holds grass, paths, banks and the pond; nothing flat is drawn under it.
+	canvas.draw_texture_rect(GROUND, Rect2(0, 0, 2600, 1800), false, LIFT)
 
 func _draw() -> void:
 	for y in range(340, 1400, 85):
@@ -305,32 +354,20 @@ func _draw() -> void:
 			var time: float = 0.0 if Art.reduced_motion else Time.get_ticks_msec() * 0.0006
 			for sample in 6:
 				wave.append(Vector2(x + sample * 9, y + sin(sample * 0.6 + x + time) * 2.5))
-			draw_polyline(wave, Color(0.39, 0.57, 0.56, 0.24), 1.4, true)
-	Art.surface(self, Rect2(900, 850, 740, 140), Color("958e72"), 734)
-	for x in range(910, 1640, 25):
-		draw_line(Vector2(x, 855), Vector2(x, 985), Color("76775f"), 3)
-	draw_line(Vector2(900, 845), Vector2(1640, 845), Color("b7b293"), 5)
-	draw_line(Vector2(900, 995), Vector2(1640, 995), Color("b7b293"), 5)
+			draw_polyline(wave, Color(0.42, 0.60, 0.58, 0.16), 1.2, true)
+	# Painted deck (walkable Rect2(900, 850, 740, 140) unchanged); its solid slot sits under the moving gate.
+	draw_texture_rect(BRIDGE_DECK, Rect2(898, 833, 744, 174), false, LIFT)
 	Art.sliding_gate(self, GATE, gate_open, Color("a6a57f"))
-	_text(Vector2(1090, 815), "桥闸固定" if bridge_latched else ("防夹保持" if safety_hold else ("回声窗口 %.1f 秒" % echo_remaining if gate_open else "桥闸：关闭")), 22)
+	# Only the live echo window is shown in the scene; static captions moved into the approach prompts.
+	if gate_open and not bridge_latched or safety_hold:
+		_text(Vector2(1090, 815), "防夹保持" if safety_hold else "回声窗口 %.1f 秒" % echo_remaining, 22)
 	for side: String in ["west", "east"]:
-		var point := Vector2(1050, 920) if side == "west" else Vector2(1460, 920)
+		var point: Vector2 = RECEIVERS[side]
 		var receiving: bool = echo_remaining > 0.0 and last_receiver == side
 		Art.receiver(self, point, echo_remaining if receiving else 0.0, 6.0)
 	for pulse: Dictionary in pulses:
-		var to: Vector2 = service.RECEIVER if pulse.receiver == "service" else (Vector2(1460, 920) if pulse.receiver == "east" else Vector2(1050, 920))
+		var to: Vector2 = service.RECEIVER if pulse.receiver == "service" else RECEIVERS[pulse.receiver]
 		draw_circle(pulse.origin.lerp(to, 1.0 - pulse.remaining / 1.2), 8, Color("c1d9c1"))
-	_text(Vector2(300, 1050), "回声水库 / 安全码头", 25)
-	_text(Vector2(330, 1250), "E 返回据点", 20)
-	_text(Vector2(610, 850), "北岸长堤 ↑", 20)
-	_text(Vector2(640, 1170), "返程码头 ↙", 20)
-	_text(Vector2(730, 1030), "西岸钟", 22)
-	_text(Vector2(1690, 1060), "东岸钟", 22)
-	_text(Vector2(1640, 790), "机械闸钩：" + ("锁定" if bridge_latched else "释放"), 20)
-	_text(Vector2(1770, 1210), "消音闸：" + ("合上" if silenced else "打开"), 20)
-	_text(Vector2(1970, 210), "泵房 / 沈砚的记录", 22)
-	_text(Vector2(1990, 680), "原始记录" + ("（已收录）" if archive_found else ""), 20)
-	_text(Vector2(1050, 170), "北岸检修长堤 · 随时可走", 22)
 
 func _draw_prop(canvas: CanvasItem, id: String) -> void:
 	if id in ["reservoir_east", "reservoir_west"]:

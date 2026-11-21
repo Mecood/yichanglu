@@ -3,38 +3,37 @@ extends "res://tests/slice.gd"
 func _run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
 	player = game.player
 	await _frames(5)
-	_check(await _walk_to(Vector2(370, 1050)), "从新调查实际走到工作台南侧")
+	var workbench: Vector2 = game.world.ACTIVITIES.workbench
+	var monitor: Vector2 = game.world.ACTIVITIES.monitor
+	_check(await _walk_to(workbench + Vector2(0, 70)), "从新调查实际走到工作台南侧")
 	Input.action_press("move_up")
 	await _frames(30)
 	Input.action_release("move_up")
 	await _frames(2)
-	_check(player.position.y >= 998.0 and player.position.y < 1003.0, "工作台脚部实体挡住北行，不穿过桌子后才撞上房屋")
+	_check(player.position.y >= workbench.y - 2.0 and player.position.y < workbench.y + 3.0, "工作台脚部实体挡住北行，不穿过桌子后才撞上房屋")
 	var hit: Dictionary = player.get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(player.position, player.position + Vector2(0, -205), 1))
 	_check(not hit.is_empty() and hit.collider.is_in_group("prop_bodies"), "前方手电首先遇到工作台实体")
 	await _capture("prop-workbench-contact-preview")
-	_check(get_nodes_in_group("prop_bodies").size() == 31, "三地共 31 个道具节点（含未启用设施），不重复添加")
+	_check(get_nodes_in_group("prop_bodies").size() == 59, "原56道具实体再加怀表、铜片与旧院新增点，共59实体，不重复添加")
 	for body: StaticBody2D in get_nodes_in_group("prop_bodies"):
 		if body.present:
 			var center: Vector2 = body.to_global(body.footprint.get_center())
 			_check(game.world.prop_blocks_position(center) and game.world.walkable_position(game.world.separate_from_blocker(center)), "实体占地明确，旧坐标有附近安全位置：%s" % body.global_position)
-	_check(game.markers.placement_error(Vector2(370, 975)) != "", "工作台内部不能放置标记")
+	_check(game.markers.placement_error(workbench + Vector2(0, -25)) != "", "工作台内部不能放置标记")
 	_key(KEY_E)
 	await _frames(3)
 	_check(game.activity_panel.visible and game.activity_id == "workbench", "碰到桌脚后仍能实际 E 操作工作台")
 	_key(KEY_ESCAPE)
-	for point: Vector2 in [Vector2(440, 1050), Vector2(440, 975), Vector2(420, 975)]:
-		_check(await _walk_to(point), "实际侧绕到工作台后方：%s" % point)
+	_check(await _walk_to(workbench + Vector2(65, 35)), "可侧绕墙边工作台，门前搬运空地仍通畅")
+	_check(await _walk_to(workbench + Vector2(0, 35)), "侧绕返回桌前")
 	await _frames(3)
-	_check(game.world.props.workbench.z_index > player.z_index and game.world.props.workbench.modulate.a < 1.0, "桌后正确遮挡并减淡，仍能看见人物")
-	await _capture("prop-workbench-behind-preview")
-	_check(await _walk_to(Vector2(440, 1050)) and await _walk_to(Vector2(370, 1015)), "侧绕返回桌前")
-	await _frames(3)
-	_check(game.world.props.workbench.z_index < player.z_index and game.world.props.workbench.modulate.a == 1.0, "桌前恢复完整图像并画在角色身后")
+	_check(game.world.props.workbench.z_index < player.z_index and game.world.props.workbench.modulate.a == 1.0, "桌前完整图像画在角色身后")
 	# 明确的旧档兼容样本：这些空地在新增桌脚之前可站立、可放标记。
 	var data: Dictionary = game._snapshot()
 	data.player = {"x": 370, "y": 975, "flashlight": true}
@@ -49,11 +48,13 @@ func _run() -> void:
 	# 安装条件是单独布置的边界样本；完整新调查的实际取得另由 campaign 验证。
 	data = game._snapshot()
 	data.district.hoist = {"raised": true, "enabled": true, "module_taken": true}
-	data.markers = [{"id": 1, "x": 526, "y": 1105}, {"id": 2, "x": 550, "y": 1105}, {"id": 3, "x": 574, "y": 1105}]
+	data.markers = [{"id": 1, "x": monitor.x - 24, "y": monitor.y - 15}, {"id": 2, "x": monitor.x, "y": monitor.y - 15}, {"id": 3, "x": monitor.x + 24, "y": monitor.y - 15}]
 	_check(game.store.write_progress(data), "安装前空地标记边界样本合法")
 	await _resume_fixture()
-	_check(not game.world.props.monitor.present and not game.world.prop_blocks_position(Vector2(550, 1105)), "未安装的监测台没有隐藏碰撞")
-	await _interact_at(Vector2(370, 1000))
+	_check(not game.world.props.monitor.present and not game.world.prop_blocks_position(monitor + Vector2(0, -15)), "未安装的监测台没有隐藏碰撞")
+	_check(await _walk_to(workbench + Vector2(0, 35)), "从不接触样本标记的位置操作工作台")
+	_key(KEY_E)
+	await _frames(3)
 	_click_button(_activity_button("安装现场"))
 	await _frames(3)
 	_check(game.monitor_installed and game.world.props.monitor.present and game.world.props.monitor.collision_layer == 1, "实际安装按钮同步图像与碰撞")
@@ -61,11 +62,11 @@ func _run() -> void:
 	_key(KEY_ESCAPE)
 	await _recover_markers()
 	await _resume_fixture()
-	_check(game.monitor_installed and game.world.props.monitor.present and game.markers.points.is_empty() and get_nodes_in_group("prop_bodies").size() == 31, "保存继续保留监测台且不复活标记或重复实体")
+	_check(game.monitor_installed and game.world.props.monitor.present and game.markers.points.is_empty() and get_nodes_in_group("prop_bodies").size() == 59, "保存继续保留监测台且不复活标记或重复实体")
 	data = game._snapshot()
-	data.player.x = 550
-	data.player.y = 1105
-	data.markers = [{"id": 1, "x": 550, "y": 1105}]
+	data.player.x = monitor.x
+	data.player.y = monitor.y - 15
+	data.markers = [{"id": 1, "x": monitor.x, "y": monitor.y - 15}]
 	_check(game.store.write_progress(data), "已安装监测台内的旧坐标样本合法")
 	await _resume_fixture()
 	_check(game.world.walkable_position(player.position) and not game.world.prop_blocks_position(game.markers.points[1]), "继续时先恢复安装状态，再修复监测台内旧人物和标记")
@@ -88,7 +89,7 @@ func _run() -> void:
 		_check(local.y >= body.footprint.end.y + 12.9 and local.y < body.footprint.end.y + 15.0, "实际输入被设备底座挡住：" + id)
 		_check(body.can_interact(player.position, 70.0), "设备自身底座不遮断 E 操作：" + id)
 		await _capture("prop-" + id + "-contact-preview")
-	for point: Vector2 in [Vector2(520, 400), Vector2(850, 400), Vector2(4050, 920), Vector2(7100, 800)]:
+	for point: Vector2 in [game.district.POINTS.factory_A, game.district.POINTS.factory_B, Vector2(4050, 920), Vector2(7100, 800)]:
 		_check(not game.world.prop_blocks_position(point), "承重台和地面接收盘仍能踩踏：%s" % point)
 	await _handoff_contact()
 	game.road.cue.stop()
@@ -196,7 +197,7 @@ func _handoff_lifecycle() -> void:
 		await _frames(3)
 		_click_button(_activity_button("确认方案"))
 		await _frames(3)
-		_check(game.station.disposition == outcome and game.markers.points == moved and get_nodes_in_group("prop_bodies").size() == 31, "重选只切换方案，不重复迁移标记或添加实体：" + outcome)
+		_check(game.station.disposition == outcome and game.markers.points == moved and get_nodes_in_group("prop_bodies").size() == 59, "重选只切换方案，不重复迁移标记或添加实体：" + outcome)
 		if DisplayServer.get_name() != "headless":
 			_check(paused and redraws[0] > before, "暂停中重选也重绘桌上装饰，不留旧方案缓存：" + outcome)
 	_key(KEY_ESCAPE)
@@ -239,7 +240,7 @@ func _handoff_lifecycle() -> void:
 			await _capture("handoff-legacy-restored-preview")
 		await _recover_markers()
 	await _resume_fixture()
-	_check(game.markers.points.is_empty() and get_nodes_in_group("prop_bodies").size() == 31, "再次继续不复活标记、不重复创建桌体")
+	_check(game.markers.points.is_empty() and get_nodes_in_group("prop_bodies").size() == 59, "再次继续不复活标记、不重复创建桌体")
 	game.station.from_data({"records_read": true, "met_shen": true, "disposition": "unresolved"})
 	var point: Vector2 = game.aftermath.BOARDS.station - Vector2(0, 31)
 	_place(point)

@@ -11,12 +11,20 @@ const RECOVER_REACH: float = 52.0
 
 @onready var player: CharacterBody2D = $"../Player"
 var points: Dictionary = {}
+# Beacon count comes from the lead member's loadout (data/items.json anchor_beacon.capacity).
+var capacity: int = CAPACITY
+# Each placed beacon holds a phase-anchor ring: mechanisms read it, shades will not step inside.
+const ANCHOR_RADIUS: float = 85.0
 var preview_enabled: bool = true
 var pending_placement: bool = false
 var pending_point: Vector2
 var font: Font
 
 func _ready() -> void:
+	add_to_group("anchor_fields")
+	var unlit := CanvasItemMaterial.new()
+	unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = unlit
 	font = Art.font()
 
 func _physics_process(_delta: float) -> void:
@@ -26,7 +34,7 @@ func _physics_process(_delta: float) -> void:
 	queue_redraw()
 
 func placement_error(point: Vector2) -> String:
-	if points.size() >= CAPACITY:
+	if points.size() >= capacity:
 		return "三个标记都已放出。靠近旧标记，按 E 回收。"
 	if player.position.distance_to(point) > REACH:
 		return "太远了，请走近一些再放置标记。"
@@ -58,10 +66,10 @@ func try_place(point: Vector2) -> bool:
 	if not error.is_empty():
 		feedback.emit(error)
 		return false
-	for marker_id in range(1, CAPACITY + 1):
+	for marker_id in range(1, capacity + 1):
 		if not points.has(marker_id):
 			points[marker_id] = point
-			changed.emit(CAPACITY - points.size())
+			changed.emit(capacity - points.size())
 			feedback.emit("已放置标记 %d；它会留在这块地面上。" % marker_id)
 			queue_redraw()
 			return true
@@ -87,15 +95,45 @@ func recover_nearby() -> bool:
 	if marker_id < 0:
 		return false
 	points.erase(marker_id)
-	changed.emit(CAPACITY - points.size())
+	changed.emit(capacity - points.size())
 	feedback.emit("已回收标记 %d，可以再次使用。" % marker_id)
 	queue_redraw()
 	return true
 
+func anchors(point: Vector2) -> bool:
+	for marker_id: int in points:
+		if points[marker_id].distance_to(point) < ANCHOR_RADIUS:
+			return true
+	return false
+
+const BEACON_OFF := preload("res://assets/art/stage1/anchor-beacon-off.png")
+const BEACON_ON := preload("res://assets/art/stage1/anchor-beacon-on.png")
+const RING := preload("res://assets/art/stage1/anchor-ring.png")
+var lights: Dictionary = {}
+
+# Small warm core light per placed beacon (1A: core at foot (0,-30), tiny radius).
+func _sync_lights() -> void:
+	for marker_id: int in lights.keys():
+		if not points.has(marker_id):
+			lights[marker_id].queue_free()
+			lights.erase(marker_id)
+	for marker_id: int in points:
+		if not lights.has(marker_id):
+			var light := PointLight2D.new()
+			light.texture = Art.soft_disc(Color.WHITE)
+			light.color = Color("d7aa67")
+			light.energy = 0.9
+			light.texture_scale = 0.13
+			add_child(light)
+			lights[marker_id] = light
+		lights[marker_id].position = points[marker_id] + Vector2(0, -30)
+
 func _draw() -> void:
+	_sync_lights()
 	for marker_id: int in points:
 		var point: Vector2 = points[marker_id]
-		draw_circle(point, 9.0, Color("e4c883"))
-		draw_arc(point, 14.0, 0, TAU, 24, Color("e4c883"), 2.0, true)
-		draw_line(point, point + Vector2(0, -24), Color("e4c883"), 3.0, true)
-		draw_string(font, point + Vector2(6, -20), str(marker_id), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("fff1c6"))
+		# 1A ring decal (ring art ~55 world radius at native scale) stretched to the 85-unit anchor radius.
+		var ring_size: float = ANCHOR_RADIUS * 2.0 * (128.0 / 110.0)
+		draw_texture_rect(RING, Rect2(point - Vector2.ONE * ring_size * 0.5, Vector2.ONE * ring_size), false, Color(1, 1, 1, 0.8))
+		draw_texture_rect(BEACON_ON, Rect2(point - Vector2(16, 40), Vector2(32, 44)), false)
+		draw_string(font, point + Vector2(10, -34), str(marker_id), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("fff1c6"))

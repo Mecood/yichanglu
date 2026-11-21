@@ -3,6 +3,7 @@ extends "res://tests/playthrough.gd"
 func _run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -79,11 +80,11 @@ func _run() -> void:
 		if child is Label:
 			briefing_text += child.text
 	_check("已亲自找到沈砚" in briefing_text and "前任调查员沈砚数周未归" not in briefing_text, "交接单回访承认已找到人，不继续发布过时调查目的")
-	var close: Button = null
-	for child in game.activity_content.get_children():
-		if child is Button and child.text.begins_with("返回现场"):
-			close = child
-	_check(close != null and root.get_visible_rect().encloses(close.get_global_rect()) and root.get_visible_rect().encloses(game.activity_content.get_child(0).get_global_rect()), "最低窗口回访交接单从标题开始，返回按钮可见")
+	# The briefing is now a parchment page: fixed title and footer return button live outside the scrolling column.
+	var overlay: Control = game.activity_content.get_meta("overlay")
+	var close: Button = overlay.get_meta("document_footer").get_meta("document_close") if overlay.has_meta("document_footer") else null
+	var page_title: Control = game.activity_content.get_meta("panel_body").get_meta("document_title")
+	_check(close != null and root.get_visible_rect().encloses(close.get_global_rect()) and root.get_visible_rect().encloses(page_title.get_global_rect()), "最低窗口回访交接单从标题开始，返回按钮可见")
 	await _capture("briefing-return-small-preview")
 	_key(KEY_ESCAPE)
 	game.road.cue.stop()

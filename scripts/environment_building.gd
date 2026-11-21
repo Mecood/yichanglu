@@ -42,4 +42,4 @@ func _process(_delta: float) -> void:
 		roof.modulate.a = alpha
 
 func _draw() -> void:
-	draw_ellipse(Vector2(8, -footprint.size.y * 0.16), footprint.size.x * 0.48, footprint.size.y * 0.20, Color(0, 0, 0, 0.22))
+	preload("res://scripts/art.gd").soft_shadow(self, Rect2(Vector2(-footprint.size.x * 0.48 + 14, -footprint.size.y * 0.20), Vector2(footprint.size.x * 1.1, footprint.size.y * 0.48)))

@@ -1,0 +1,19 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "source": "/Users/leeqy/.codex/generated_images/01a1dcec-f359-7f11-95ac-d6271e96dab6/exec-d1444588-5f63-4b46-8d37-f4e1393c08f9.png",
+  "sha256": "87fa68fcf106268b56b5fbeb9591befbf1b0455dbcc8896f77a9ab5b787601fa",
+  "purpose": "User-requested parchment scroll reading panel for ordinary letters and documents",
+  "prompt_summary": "Single blank landscape 4:3 parchment scroll, front orthographic, transparent exterior, warm pale honey ivory clean low contrast writing center, narrow naturally curled upper/lower edges, organic worn ochre outline, no text, no rods/seals/ornaments.",
+  "editing": "Original generated RGBA copied unchanged; no raster edits",
+  "validation": {
+    "size": [
+      1448,
+      1086
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ],
+    "status": "asset visually reviewed; in-game validation pending"
+  }
+}

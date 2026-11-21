@@ -2,7 +2,7 @@ extends Node2D
 
 @onready var game: Node2D = get_parent().get_parent()
 @onready var player: CharacterBody2D = get_parent().get_node("Player")
-@onready var pointer_position: Vector2 = get_viewport().get_mouse_position()
+var pointer_position := Vector2(-1, -1)
 var active := false
 var valid := false
 var target := Vector2.ZERO
@@ -10,6 +10,9 @@ var reach := 0.0
 var error := ""
 
 func _ready() -> void:
+	var unlit := CanvasItemMaterial.new()
+	unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = unlit
 	process_physics_priority = 3
 
 func _input(event: InputEvent) -> void:
@@ -21,7 +24,7 @@ func _physics_process(_delta: float) -> void:
 	valid = false
 	error = ""
 	queue_redraw()
-	if get_tree().paused or player.movement_locked or game.selected_tool not in ["marker", "meter"]:
+	if game.prologue.active or get_tree().paused or player.movement_locked or game.selected_tool not in ["marker", "meter"]:
 		return
 	if not get_viewport_rect().has_point(pointer_position):
 		return

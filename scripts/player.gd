@@ -7,10 +7,25 @@ signal flashlight_changed(enabled: bool)
 @export var speed: float = 210.0
 var flashlight_on: bool = true
 var movement_locked: bool = false
+# Spirit sight slows the walk (x0.75); 1.0 otherwise.
+var speed_multiplier: float = 1.0
 var carrying_weight: bool = false
 var facing: Vector2 = Vector2.RIGHT
 var walk_phase: float = 0.0
 var beam_outline := PackedVector2Array()
+var beam_light := PointLight2D.new()
+
+func _ready() -> void:
+	beam_light.texture = Art.soft_disc(Color.WHITE)
+	beam_light.offset = Vector2(72, 0)
+	beam_light.texture_scale = 0.9
+	beam_light.scale = Vector2(1.05, 0.6)
+	beam_light.color = Color(1.0, 0.84, 0.61)
+	beam_light.energy = 1.15
+	beam_light.shadow_enabled = true
+	beam_light.shadow_item_cull_mask = 2
+	beam_light.shadow_filter = Light2D.SHADOW_FILTER_PCF5
+	add_child(beam_light)
 
 func _physics_process(delta: float) -> void:
 	if movement_locked:
@@ -19,7 +34,7 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = direction * speed
+	velocity = direction * speed * speed_multiplier
 	move_and_slide()
 	if not direction.is_zero_approx():
 		facing = direction
@@ -28,6 +43,8 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func _update_beam() -> void:
+	beam_light.enabled = flashlight_on
+	beam_light.rotation = facing.angle()
 	beam_outline = PackedVector2Array([Vector2.ZERO])
 	if not flashlight_on:
 		return
@@ -46,11 +63,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _draw() -> void:
-	if flashlight_on and beam_outline.size() >= 3:
-		draw_colored_polygon(beam_outline, Color(0.94, 0.79, 0.43, 0.15))
-	draw_set_transform(Vector2(0, 5), 0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, 20, Color(0, 0, 0, 0.3))
-	draw_set_transform(Vector2.ZERO)
+	Art.soft_shadow(self, Rect2(-16, 2, 45, 22))
 	var behind: bool = absf(facing.y) >= absf(facing.x) and facing.y < 0.0
 	if carrying_weight and behind:
 		_draw_carried_weight()

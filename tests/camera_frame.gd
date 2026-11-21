@@ -1,11 +1,16 @@
 extends "res://tests/slice.gd"
 
 func _hud_rects() -> Array[Rect2]:
-	return [game.location_label.get_parent().get_parent().get_global_rect(), game.inventory_label.get_parent().get_parent().get_global_rect(), game.hint.get_parent().get_global_rect(), game.tool_buttons.marker.get_parent().get_global_rect()]
+	# HUD v2: the four always-present HUD blocks (lead tag, carried tools, message note, quick buttons).
+	var rects: Array[Rect2] = []
+	for panel: Control in game.hud_panels:
+		rects.append(panel.get_global_rect())
+	return rects
 
 func _visible_target(point: Vector2, size: Vector2) -> bool:
 	var screen: Vector2 = root.get_canvas_transform() * point
-	var rect := Rect2(screen - size * Vector2(0.5, 0.7), size)
+	var projected: Vector2 = size * player.get_node("Camera2D").zoom
+	var rect := Rect2(screen - projected * Vector2(0.5, 0.7), projected)
 	if not root.get_visible_rect().encloses(rect):
 		return false
 	for hud: Rect2 in _hud_rects():
@@ -19,7 +24,7 @@ func _frame_case(point: Vector2, target: Vector2, label: String, capture: bool =
 	camera.reset_smoothing()
 	camera.force_update_scroll()
 	await _frames(6)
-	var person_visible := _visible_target(player.position, Vector2(48, 68))
+	var person_visible := _visible_target(player.position, Vector2(48, 80))
 	var target_visible := _visible_target(target, Vector2(32, 48))
 	_check(person_visible, "人物完整可见且不被 HUD 遮挡：" + label)
 	_check(target_visible, "鼠标标记目标完整可见且不被 HUD 遮挡：" + label)
@@ -39,6 +44,7 @@ func _frame_case(point: Vector2, target: Vector2, label: String, capture: bool =
 func _run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -55,7 +61,7 @@ func _run() -> void:
 		for frame in 60:
 			await _frames(1)
 			var screen: Vector2 = root.get_canvas_transform() * player.position
-			clear = clear and _visible_target(player.position, Vector2(48, 68)) and screen.distance_to(previous) < 24.0
+			clear = clear and _visible_target(player.position, Vector2(48, 80)) and screen.distance_to(previous) < 24.0
 			previous = screen
 		Input.action_release(action)
 		_check(clear, "连续移动进入/离开边缘时人物无遮挡且取景没有大幅跳变：" + action)
@@ -82,7 +88,7 @@ func _run() -> void:
 					await _frame_case(Vector2(x, 0) + corners[i], Vector2(x, 0) + targets[i], label, size.x == 960 and large and i == 3)
 	_check(game._save_progress(), "边角操作后正常保存")
 	await _resume_fixture()
-	_check(_visible_target(player.position, Vector2(48, 68)), "继续调查后人物取景恢复且无遮挡")
+	_check(_visible_target(player.position, Vector2(48, 80)), "继续调查后人物取景恢复且无遮挡")
 	game.road.cue.stop()
 	game.reservoir.cue.stop()
 	game.queue_free()

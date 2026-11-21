@@ -3,6 +3,9 @@ extends Node2D
 const Art := preload("res://scripts/art.gd")
 const EnvironmentProp := preload("res://scripts/environment_prop.gd")
 const DEFAULTS := {"receiver_target": "bridge", "latched": false, "cache_taken": false}
+const FENCE_H := preload("res://assets/art/reservoir/cage-fence-h.png")
+const FENCE_V := preload("res://assets/art/reservoir/cage-fence-v.png")
+const FENCE_V_SHORT := preload("res://assets/art/reservoir/cage-fence-v-short.png")
 const WALLS: Array[Rect2] = [Rect2(2120, 820, 340, 18), Rect2(2442, 820, 18, 240), Rect2(2120, 1042, 340, 18), Rect2(2120, 820, 18, 80), Rect2(2120, 980, 18, 80)]
 const GATE := Rect2(2120, 900, 18, 80)
 const RECEIVER := Vector2(2260, 940)
@@ -79,7 +82,7 @@ func nearby_activity(global_point: Vector2) -> String:
 func activity_name(id: String) -> String:
 	match id:
 		"reservoir_service_route":
-			return "把回声分线器接向检修笼" if receiver_target == "bridge" else "把回声分线器接回桥闸"
+			return "把回声分线器接向检修笼 · 现接桥闸" if receiver_target == "bridge" else "把回声分线器接回桥闸 · 现接检修笼"
 		"reservoir_service_latch":
 			return "释放内侧撑杆" if latched else "挂上内侧撑杆"
 		"reservoir_service_cache":
@@ -135,17 +138,16 @@ func _draw() -> void:
 	draw_polyline(cable, Color("283b36"), 5.0, true)
 	draw_polyline(cable, Color("9a956c"), 1.5, true)
 	draw_rect(Rect2(2116, 820, 348, 247), Color(0.06, 0.1, 0.08, 0.25))
-	Art.surface(self, Rect2(2120, 820, 340, 240), Color("5c6758"), 411)
+	# The ground plate's old concrete pad shows through; mesh fence images sit on the unchanged WALLS.
 	for rect in WALLS:
-		_draw_fence(rect, Color("8a8e79"))
+		_draw_fence(rect)
 	Art.sliding_gate(self, GATE, gate_open, Color("c1aa70"))
 	draw_rect(Rect2(2107, 917, 6, 42), Color("abc8b2") if gate_open else Color("c5a65f"))
 	Art.receiver(self, RECEIVER, remaining, 6.0, 40.0, Color("e0d7a7"))
 	var font := Art.font()
-	var status := "撑杆固定" if latched else ("响应 %.1f 秒" % remaining if remaining > 0.0 else ("防夹保持" if gate_open else "等待回声"))
-	draw_string(font, Vector2(2150, 785), "检修笼 · " + status, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("e0dac4"))
-	draw_string(font, Vector2(1780, 1420), "分线器 → " + ("桥闸" if receiver_target == "bridge" else "检修笼"), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("e0dac4"))
-	draw_string(font, POINTS.reservoir_service_latch + Vector2(-25, 45), "内侧撑杆", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("e0dac4"))
+	# Only the live response countdown stays in the scene; routing and latch state are in the approach prompts.
+	if remaining > 0.0 and not latched:
+		draw_string(font, Vector2(2150, 785), "检修笼 · 响应 %.1f 秒" % remaining, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("e0dac4"))
 
 func _draw_prop(canvas: CanvasItem, id: String) -> void:
 	if id == "reservoir_service_route":
@@ -157,13 +159,10 @@ func _draw_prop(canvas: CanvasItem, id: String) -> void:
 	else:
 		canvas.draw_rect(Rect2(-22, -12, 44, 24), Color("746a52"))
 
-func _draw_fence(rect: Rect2, tint: Color) -> void:
-	draw_rect(rect, tint.darkened(0.45))
+func _draw_fence(rect: Rect2) -> void:
 	if rect.size.x > rect.size.y:
-		for x in range(int(rect.position.x) + 4, int(rect.end.x), 20):
-			draw_line(Vector2(x, rect.position.y + 2), Vector2(x, rect.end.y - 2), tint, 3.0)
-		draw_line(rect.position + Vector2(0, 3), Vector2(rect.end.x, rect.position.y + 3), tint.lightened(0.18), 4.0)
+		draw_texture_rect(FENCE_H, Rect2(rect.position + Vector2(-2, -36), Vector2(344, 56)), false)
+	elif rect.size.y > 100.0:
+		draw_texture_rect(FENCE_V, Rect2(rect.position + Vector2(-2, -2), Vector2(22, 244)), false)
 	else:
-		for y in range(int(rect.position.y) + 4, int(rect.end.y), 20):
-			draw_line(Vector2(rect.position.x + 2, y), Vector2(rect.end.x - 2, y), tint, 3.0)
-		draw_line(rect.position + Vector2(3, 0), Vector2(rect.position.x + 3, rect.end.y), tint.lightened(0.18), 4.0)
+		draw_texture_rect(FENCE_V_SHORT, Rect2(rect.position + Vector2(-2, -2), Vector2(22, 84)), false)

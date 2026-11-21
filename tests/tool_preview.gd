@@ -13,6 +13,7 @@ func _hover(point: Vector2) -> void:
 func _run() -> void:
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -132,7 +133,13 @@ func _run() -> void:
 	_check(preview.active and preview.valid, "水库可测设施使用同一预览校验")
 	_mouse(MOUSE_BUTTON_LEFT, Vector2(4750, 1000))
 	await _frames(3)
-	_check(game.investigation.facts.has("reservoir_measurement") and game.hint.text.begins_with("测距器："), "水库实际点击仍写入原测距事实")
+	_check(game.investigation.facts.has("reservoir_measurement_bell_east") and game.hint.text.begins_with("测距器："), "水库实际点击写入对应钟口的测距事实")
+	var water_facts: Dictionary = game.investigation.to_data()
+	await _hover(Vector2(4770, 880))
+	_check(preview.active and not preview.valid and game.investigation.to_data() == water_facts, "水库空地预览无效且不取得设备读数")
+	_mouse(MOUSE_BUTTON_LEFT, Vector2(4770, 880))
+	await _frames(3)
+	_check("分线器" in game.hint.text and game.investigation.to_data() == water_facts, "水库空地点击说明可测设备，不覆盖既有读数")
 	game.reservoir.archive_found = true
 	game._travel_region("station")
 	_place(Vector2(6900, 1050))

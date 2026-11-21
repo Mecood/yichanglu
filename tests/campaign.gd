@@ -18,6 +18,7 @@ func _run() -> void:
 	)
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -27,7 +28,7 @@ func _run() -> void:
 	phase = "工厂配重与监测台"
 	await _factory_campaign()
 	phase = "水库检修笼"
-	await _interact_at(Vector2(460, 1200))
+	await _interact_at(game.world.ACTIVITIES.expedition)
 	_click_button(_activity_button("前往回声"))
 	await _frames(4)
 	await _service_journey()
@@ -50,30 +51,31 @@ func _run() -> void:
 	quit(1 if failures > 0 else 0)
 
 func _factory_campaign() -> void:
-	for point in [Vector2(700, 1000), Vector2(700, 670), Vector2(340, 670)]:
+	for point in [Vector2(700, 1000), Vector2(700, 670), Vector2(340, 670), Vector2(340, 540)]:
 		_check(await _walk_to(point), "从南门走向配重 %s" % point)
-	await _interact_at(Vector2(340, 460))
-	await _interact_at(Vector2(520, 400))
-	await _interact_at(Vector2(610, 540))
+	await _interact_at(game.district.POINTS.factory_weight)
+	await _interact_at(game.district.POINTS.factory_A)
+	await _interact_at(game.district.POINTS.factory_lamp)
 	_check(game.district.weight_location == "source" and not game.district.lamp_on, "取回唯一配重、放在 A 台并关车间灯")
 	_check(await _walk_to(Vector2(610, 395)), "对准工厂门洞")
 	_check(await _walk_to(Vector2(850, 395)), "映射负载打开工厂门，实际穿过")
-	await _interact_at(Vector2(900, 550))
+	await _interact_at(Vector2(875, 550))
 	await _frames(190)
 	_check(game.district.hoist.raised, "配重驱动绞盘到顶部扣")
-	_check(await _walk_to(Vector2(850, 400)), "沿检修坑西侧走到北缘")
-	await _interact_at(Vector2(970, 410))
+	_check(await _walk_to(game.district.POINTS.factory_B), "沿检修坑西侧走到北缘")
+	_check(await _walk_to(Vector2(910, 410)), "沿检修坑西侧绕过控制柱")
+	await _interact_at(game.district.hoist.POINTS.factory_recorder)
 	await _interact_at(Vector2(820, 525))
 	_check(game.district.met_lan and game.district.hoist.module_taken, "实际取记录器，并认识已经换岗的林岚")
 	_key(KEY_ESCAPE)
-	await _interact_at(Vector2(910, 245))
+	await _interact_at(game.district.POINTS.factory_archive + Vector2(0, 35))
 	for point in [Vector2(1100, 250), Vector2(1100, 670), Vector2(730, 1000)]:
 		_check(await _walk_to(point), "从东检修口回据点 %s" % point)
-	await _interact_at(Vector2(370, 1000))
+	await _interact_at(game.world.ACTIVITIES.workbench)
 	_click_button(_activity_button("安装现场"))
 	await _frames(3)
 	_key(KEY_ESCAPE)
-	_check(await _walk_to(Vector2(550, 1056)), "安装后实际走入两张设施桌的重叠交互区")
+	_check(await _walk_to(Vector2(470, 1000)), "安装后实际走入两张设施桌的重叠交互区")
 	await _frames(250)
 	_check(game.hint.text == "E  读取现场监测台", "安装后现场提示选中更近的监测台")
 	await _capture("campaign-nearest-monitor-preview")
@@ -81,7 +83,7 @@ func _factory_campaign() -> void:
 	await _frames(3)
 	_check(game.activity_panel.visible and game.activity_id == "monitor", "实际 E 与最近设施提示一致")
 	_key(KEY_ESCAPE)
-	await _interact_at(Vector2(550, 1120))
+	await _interact_at(game.world.ACTIVITIES.monitor)
 	_click_button(_activity_button("将当前"))
 	await _frames(3)
 	_check(game.monitor_installed and game.investigation.facts.has("monitor_snapshot"), "用实际取得物安装监测台并留快照")
@@ -101,7 +103,7 @@ func _road_campaign() -> void:
 	await _set_light(true)
 	_check(await _walk_to(Vector2(2120, 500), true), "开灯跨 M 回据点")
 	_check(await _arrive_at("B") and game.ending_returned, "带旧记录形成局部结论")
-	await _interact_at(Vector2(370, 1000))
+	await _interact_at(game.world.ACTIVITIES.workbench)
 	_click_button(_activity_button("领取"))
 	await _frames(3)
 	_check("已携带" in _activity_button("领取").text, "领取后工作台正确显示组件已携带")
@@ -121,9 +123,11 @@ func _road_campaign() -> void:
 	_check(await _walk_to(Vector2(2120, 590)), "沿接缝南侧回去")
 	_check(await _walk_to(Vector2(2120, 500), true), "恢复自然道路后回据点")
 	_check(await _arrive_at("B"), "自然道路返程仍有效")
+	for point: Vector2 in [Vector2(770, 1125), Vector2(790, 1040)]:
+		_check(await _walk_to(point), "从返回口沿弯路离开，避免再次跨线：%s" % point)
 
 func _water_campaign() -> void:
-	await _interact_at(Vector2(460, 1200))
+	await _interact_at(game.world.ACTIVITIES.expedition)
 	_click_button(_activity_button("前往回声"))
 	await _frames(4)
 	await _capture("campaign-water-arrival-preview")
@@ -155,7 +159,7 @@ func _choose(outcome: String) -> void:
 	_key(KEY_ESCAPE)
 
 func _station_campaign() -> void:
-	await _interact_at(Vector2(460, 1200))
+	await _interact_at(game.world.ACTIVITIES.expedition)
 	_click_button(_activity_button("前往山顶"))
 	await _frames(4)
 	await _capture("campaign-station-arrival-preview")
@@ -194,7 +198,7 @@ func _station_campaign() -> void:
 	await _resume_fixture()
 	_check(game.station.records_read and not game.station.met_shen and game.station.disposition == "unresolved", "继续保留先读纸、未见人、未选方案的独立状态")
 	await _interact_at(Vector2(7680, 720))
-	var reply: String = game.activity_content.get_child(1).text
+	var reply: String = _dialogue_text()
 	_check(game.station.met_shen and "先看桌上的校准纸" not in reply and "先与桌上的发送簿对照" not in reply, "后见沈砚承认纸本已经读过，不倒退提示步骤")
 	_check("记录终端" in game._exploration_hint() and "寻找" not in game._exploration_hint(), "实际见人后空地指引转向终端，不发布重复步骤")
 	_check("已核对两端纸本" in reply, "交谈呈现已经亲历的两端对照")
@@ -213,7 +217,7 @@ func _station_campaign() -> void:
 	_click_button(_activity_button("协作便车：山口"))
 	await _frames(4)
 	_check(game.region == "district", "沈砚协作便车返回山口")
-	for point in [Vector2(1060, 1140), Vector2(1100, 250), Vector2(850, 250), Vector2(850, 485)]:
+	for point in [Vector2(1060, 1140), Vector2(1100, 250), Vector2(850, 250), Vector2(780, 300), Vector2(770, 370), Vector2(700, 390), Vector2(780, 470), Vector2(850, 485)]:
 		_check(await _walk_to(point), "回到检修中林岚身边 %s" % point)
 	await _interact_at(Vector2(820, 525))
 	_click_button(_activity_button("协作便车：回声"))
@@ -247,7 +251,7 @@ func _outcomes_campaign() -> void:
 	for point in [Vector2(7400, 250), Vector2(6650, 250), Vector2(6550, 1100)]:
 		_check(await _walk_to(point), "封存后仍能离开校准站 %s" % point)
 	await _interact_at(Vector2(6550, 1200))
-	await _interact_at(Vector2(550, 1120))
+	await _interact_at(game.world.ACTIVITIES.monitor)
 	_click_button(_activity_button("将当前"))
 	await _frames(3)
 	_check("水库" in game._monitor_reading() and "校准站" in game._monitor_reading(), "同一监测台现在读取亲历的全部地区")

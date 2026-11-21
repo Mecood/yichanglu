@@ -26,12 +26,12 @@ func _check_lines(lines: Array[String], context: String) -> void:
 	_check(lines.size() > 2 and bad.is_empty(), "实际断行不以闭合标点开头：%s %s" % [context, bad])
 
 func _check_reference(label: Label, context: String) -> void:
-	var start: int = label.text.find(game.station.REPORT_REFERENCE)
-	_check(start >= 0, "实际正文保留完整端号/批次：" + context)
+	var start: int = label.text.find("山口样本 04-甲")
+	_check(start >= 0, "实际正文保留完整样本编号：" + context)
 	if start >= 0:
 		var first: Rect2 = label.get_character_bounds(start)
-		var last: Rect2 = label.get_character_bounds(start + game.station.REPORT_REFERENCE.length() - 1)
-		_check(is_equal_approx(first.position.y, last.position.y), "有足够宽度时端号/批次同一行：" + context)
+		var last: Rect2 = label.get_character_bounds(start + "山口样本 04-甲".length() - 1)
+		_check(is_equal_approx(first.position.y, last.position.y), "有足够宽度时样本编号同一行：" + context)
 
 func _run() -> void:
 	create_timer(180.0).timeout.connect(func() -> void:
@@ -40,6 +40,7 @@ func _run() -> void:
 	)
 	game = load("res://scenes/main.tscn").instantiate()
 	game.save_path = fixture_path
+	game.include_prologue = false
 	game.force_new_game = true
 	root.add_child(game)
 	current_scene = game
@@ -63,7 +64,7 @@ func _run() -> void:
 				_key(KEY_ESCAPE)
 			await _frames(4)
 			var context := "%dx%d-%s" % [dimensions.x, dimensions.y, "large" if large else "normal"]
-			game._open_document("archive_endpoint", "旧接收箱 · 留存报告")
+			game._open_document("archive_endpoint", "沈砚的实验残页 · 山口样本 04-甲")
 			await _frames(4)
 			var paper: Label = game.activity_content.get_child(2)
 			_check(paper.text.begins_with(game.world.ARCHIVE_REPORT), "纸本只调整排版，正文逐字保留：" + context)
@@ -75,8 +76,9 @@ func _run() -> void:
 			if large:
 				game._open_activity("shen")
 				await _frames(4)
-				_check_lines(_label_lines(game.activity_content.get_child(1)), "对话 " + context)
-				_check(root.get_visible_rect().encloses(game.activity_content.get_child(0).get_global_rect()), "对话初始标题可见：" + context)
+				var dialogue_lines := _label_lines(game.dialogue.body)
+				_check(not dialogue_lines.is_empty() and dialogue_lines.all(func(line: String) -> bool: return line[0] not in CLOSING), "对话短段按中文标点换行：" + context)
+				_check(root.get_visible_rect().encloses(game.dialogue.speaker.get_global_rect()), "对话说话者可见：" + context)
 				await _capture("typography-dialogue-" + context + "-preview")
 				_key(KEY_ESCAPE)
 				await _frames(3)
@@ -95,10 +97,11 @@ func _run() -> void:
 			var rows: Array[String] = []
 			for index in game.journal_text.get_line_count():
 				var span: Vector2i = game.journal_text.get_line_range(index)
-				var line: String = game.journal_text.text.substr(span.x, span.y - span.x).strip_edges()
+				# Line ranges index the displayed (parsed) text; the source now carries [font] tags for copied papers.
+				var line: String = game.journal_text.get_parsed_text().substr(span.x, span.y - span.x).strip_edges()
 				if not line.is_empty(): rows.append(line)
 			_check_lines(rows, "记录页 " + context)
-			_check(game.journal_text.text == game.investigation.render(), "记录页不插入软换行或不可见字符：" + context)
+			_check(game.journal_text.get_parsed_text() == game.investigation.render(), "记录页不插入软换行或不可见字符：" + context)
 			await _capture("typography-journal-" + context + "-preview")
 			_key(KEY_ESCAPE)
 			await _frames(3)
