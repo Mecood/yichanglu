@@ -1,5 +1,7 @@
 # 《异域调查录》项目资料包
 
+[English](README.en.md) · 简体中文
+
 版本：v0.54.2普通文书阅读补丁已通过总控发行验收，可试玩；旧包与存档身份保留。
 
 当前试玩：[0.54.2手动ZIP](exports/opening-v0.54.2-candidate/manual/YiyuInvestigation-Opening-macOS.zip)，SHA256 `4953c8c4c70fa7f761566cd9a21d2fba9b0c8befbbc242b340388ea4c71f8920`。
